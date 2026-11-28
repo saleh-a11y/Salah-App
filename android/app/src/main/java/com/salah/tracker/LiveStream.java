@@ -19,14 +19,12 @@ public class LiveStream extends Plugin {
         String slug = call.getString("slug", ""), name = call.getString("name", "Your masjid");
         int jm = slug.isEmpty() ? 0 : call.getInt("jm", 0), ot = slug.isEmpty() ? 0 : call.getInt("ot", 0);
         String win = call.getArray("win") == null ? LiveService.prefs(c).getString("win", "[]") : call.getArray("win").toString();
-        boolean was = LiveService.watchOn(c);
         String old = LiveService.prefs(c).getString("slug", "");
+        int ojm = LiveService.prefs(c).getInt("jm", 0), oot = LiveService.prefs(c).getInt("ot", 0);
         LiveService.prefs(c).edit().putString("slug", slug).putString("name", name).putInt("jm", jm).putInt("ot", ot).putString("win", win).remove("always").apply();
-        boolean on = jm > 0 || ot > 0;
-        if (on) {
-            if (LiveService.watching) LiveService.start(c, LiveService.A_WATCH, null);  // re-reads the masjid and decides whether to keep listening
-            else LiveService.arm(c);
-        } else if (was && LiveService.watching) LiveService.start(c, LiveService.A_UNWATCH, null);
+        if (!old.equals(slug) || ojm != jm || oot != ot) LiveService.prefs(c).edit().remove("nextCheck").apply();   // changed: check again soon
+        if (jm > 0 || ot > 0) LiveService.arm(c);
+        else LiveService.disarm(c);
         call.resolve();
     }
 
@@ -61,7 +59,7 @@ public class LiveStream extends Plugin {
         JSObject r = new JSObject();
         r.put("playing", LiveService.playing);
         r.put("waiting", LiveService.waiting);
-        r.put("watching", LiveService.watching);
+        r.put("watching", LiveService.watchOn(getContext()));
         call.resolve(r);
     }
 }

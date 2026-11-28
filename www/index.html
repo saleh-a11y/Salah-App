@@ -1294,6 +1294,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotif
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:6,d:'29 Nov 2026',t:'No more “Listening…” notification',items:[
+    '<b>Jumu’ah and bayān alerts</b> no longer keep a “Listening for … to go live” notification on your phone. The app now checks your masjid quietly in the background: every 2 minutes during Jumu’ah time and every 5 minutes for other bayāns.',
+    '<b>Good to know.</b> It can take a few minutes to notice that the masjid has gone live. The live adhān at salāh time isn’t affected.']},
   {n:5,d:'28 Nov 2026',t:'Smoother updates',items:[
     '<b>Fixes.</b> Updates now download reliably. Before, tapping Update the moment a new version came out could say “Download failed”.']},
   {n:4,d:'28 Nov 2026',t:'Live adhān: better connection',items:[
@@ -1391,7 +1394,7 @@ function renderLive(){
   $('#lvplay').textContent=LVPLAY?'■ Stop':'▶ Listen live';
   const mo=mainB(),mn=mo&&mo.name||'your masjid',ml=mo&&LV.s[mo.url];
   $('#lvot').innerHTML=[['jm',"Jumu’ah bayān and khutbah"],['ot','Other bayāns and talks']].map(([k,l])=>'<div class="lvr"><span>'+l+'</span><span class="sg" data-k="'+k+'">'+['Off','Notify','Play'].map((t,v)=>'<button data-m="'+v+'" class="'+(LV[k]===v?'on':'')+'"'+(v&&!ml?' disabled':'')+'>'+t+'</button>').join('')+'</span></div>').join('');
-  $('#lvots').textContent=!ml?'Your main masjid ('+mn+') needs a LiveMasjid stream for this.':'For your main masjid, '+mn+'. Notify sends “'+mn+' is live” with a Listen button; Play starts it by itself. Both work with the app closed. While the app listens it shows a quiet notification: with only Jumu’ah on, that’s just on Fridays from an hour before the Jumu’ah adhān; with other bayāns on, it listens all the time (a little more battery and data). Broadcasts at adhān and salāh time follow the setting above.';
+  $('#lvots').textContent=!ml?'Your main masjid ('+mn+') needs a LiveMasjid stream for this.':'For your main masjid, '+mn+'. Notify sends “'+mn+' is live” with a Listen button; Play starts it by itself. Both work with the app closed and without any extra notification: the app quietly checks every 2 minutes during Jumu’ah time (Fridays, from an hour before the Jumu’ah adhān) and every 5 minutes for other bayāns, so it can take a few minutes to notice. Broadcasts at adhān and salāh time follow the setting above.';
   $('#lvpr').innerHTML=P.slice(0,5).map((p,i)=>'<div class="lvr"><span>'+p+' <span class="mu" style="font-size:13px">'+AR[i]+'</span></span><span class="sg" data-i="'+i+'"><button data-v="0" class="'+(LV.pr[i]?'':'on')+'">Recorded</button><button data-v="1" class="'+(LV.pr[i]?'on':'')+'"'+(ml?'':' disabled')+'>Live</button></span></div>').join('');
   $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on the Today page to change this.':!NP.on?'Turn on prayer notifications above for this to work.':!NP.adh?'“Adhān at prayer time” is off, so salāhs set to Recorded stay quiet. Salāhs set to Live still play the masjid’s adhān (or the recording if it isn’t on air).':'Live listens for the masjid’s own adhān from 2 minutes before the board’s adhān time. If the masjid isn’t on air by 4 minutes after, the recorded adhān plays instead.';
 }

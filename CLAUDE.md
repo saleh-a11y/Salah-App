@@ -28,5 +28,7 @@ in the same commit as the change:
 ## Live from the masjid
 
 - Streams come from LiveMasjid: `https://relay.livemasjid.com:8443/<stream>` (200 = on air, 404 = off air).
-- Native side: `LiveService.java` (player, adhān-time waiting, background listening, alerts) and `LiveStream.java` (plugin).
-  The background listener follows the **main masjid** (`S.boards[0]`).
+- Native side: `LiveService.java` (player, adhān-time waiting, alerts) and `LiveStream.java` (plugin).
+- Jumu'ah / other-bayān alerts follow the **main masjid** (`S.boards[0]`). They are NOT a running service: a plain
+  exact alarm (id 989, kind `livewatch`, never "allow while idle" so it can't delay the adhān) runs a quick check
+  every 2 min in the Jumu'ah window / 5 min for other bayāns. The user didn't want a permanent "Listening…" notification.

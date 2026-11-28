@@ -1,5 +1,6 @@
 package com.salah.tracker;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -43,9 +44,10 @@ import java.net.URL;
  *  - PLAY: listen now (tapped in the app).
  *  - WAIT: at adhān time for a salāh set to "Live": listen for the masjid for a few minutes;
  *          if it doesn't come on air, play the recorded adhān instead.
- *  - WATCH: other broadcasts (Jumu'ah bayān and khutbah, other bayāns): checks every 45 seconds
- *          in the background and, per the person's choice, notifies them or plays it. Broadcasts
- *          during an adhān/salāh window are left to the adhān setting.
+ *  - Other broadcasts (Jumu'ah bayān and khutbah, other bayāns): no service and no notification
+ *          while waiting; an alarm runs a quick check (every 2 minutes in the Jumu'ah window, every
+ *          5 minutes for other bayāns) and, as chosen, notifies or plays. Broadcasts during an
+ *          adhān/salāh window are left to the adhān setting.
  * At adhān time the live stream stops by itself when the adhān is over: whichever comes first of
  * the masjid switching off its broadcast, 15 seconds of quiet after the adhān, or 5 minutes.
  * Only one sound at a time: the live stream waits while the recorded adhān plays, and the
@@ -73,8 +75,6 @@ public class LiveService extends Service {
     private PowerManager.WakeLock wl;
     private String slug = "", name = "Your masjid";
     private boolean manual = false, fg = false;
-    /** How the current broadcast was handled: null = not yet, s = salāh time, j = Jumu'ah, o = other, m = playing on request, x = stopped by the person. */
-    private String hk = null;
     private String cur = "", curName = "", shown = "";
     private long waitUntil = 0;
     private int checks = 0;
@@ -92,20 +92,42 @@ public class LiveService extends Service {
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
     }
 
-    /** After a reboot or app update: check again a little later (an alarm may start the player; boot may not). */
+    /** How the current broadcast was handled (kept in prefs, shared by the player and the background check):
+     *  null = not yet, s = salāh time, j = Jumu'ah, o = other, m = playing on request, x = stopped by the person. */
+    static String hk(Context c) { return prefs(c).getString("hk", null); }
+    static void hk(Context c, String v) { if (v == null) prefs(c).edit().remove("hk").apply(); else prefs(c).edit().putString("hk", v).apply(); }
+
+    /** After a reboot or app update: start the background checks again. */
     static void resume(Context c) {
         if (!watchOn(c) || prefs(c).getString("slug", "").isEmpty()) return;
-        AdhanPlayer.setAlarm(c, System.currentTimeMillis() + 30000, AdhanPlayer.alarmIntent(c, 989, "", "", "livewatch", null, -1));
+        setWatchAlarm(c, System.currentTimeMillis() + 30000);
     }
 
-    /** Should the background listener run now? "Other bayāns" on: always. Only Jumu'ah on: only in the Friday Jumu'ah window. */
-    static boolean needWatch(Context c, long now) {
-        SharedPreferences p = prefs(c);
-        if (p.getString("slug", "").isEmpty()) return false;
-        if (p.getInt("ot", 0) > 0) return true;
-        if (p.getInt("jm", 0) == 0) return false;
-        long[] w = nextJ(c, now);
-        return w != null && now >= w[0] - 60000 && now < w[1];
+    /** Settings changed (or the app opened): check soon, then keep checking on alarms. */
+    static void arm(Context c) {
+        if (!watchOn(c) || prefs(c).getString("slug", "").isEmpty()) { disarm(c); return; }
+        long now = System.currentTimeMillis(), nx = prefs(c).getLong("nextCheck", 0);
+        if (nx > now && nx < now + 6 * 60000L) return;          // already on its way
+        setWatchAlarm(c, now + 3000);
+    }
+
+    static void disarm(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) try { am.cancel(AdhanPlayer.alarmIntent(c, 989, "", "", "livewatch", null, -1)); } catch (Exception ignored) {}
+        prefs(c).edit().remove("nextCheck").apply();
+        cancelAlert(c);
+    }
+
+    /** A plain exact alarm, not "allow while idle": these checks must never use up the adhān's wake-ups in deep sleep. */
+    static void setWatchAlarm(Context c, long at) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = AdhanPlayer.alarmIntent(c, 989, "", "", "livewatch", null, -1);
+        try {
+            if (AdhanPlayer.canExact(c)) am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+            prefs(c).edit().putLong("nextCheck", at).apply();
+        } catch (Exception ignored) {}
     }
 
     /** The current or next Jumu'ah window from the times the app sent, or next Friday 11:30–14:30 if it hasn't sent any. */
@@ -133,19 +155,49 @@ public class LiveService extends Service {
         return null;
     }
 
-    /** Start listening if it's needed now; otherwise stop, and set an alarm for the next Jumu'ah if that's switched on. */
-    static void arm(Context c) {
-        long now = System.currentTimeMillis();
-        if (needWatch(c, now)) { if (!watching) start(c, A_WATCH, null); return; }
-        if (watching) start(c, A_SLEEP, null);
-        scheduleNext(c, now);
+    /** Is "now" inside the Jumu'ah window (from a minute before)? */
+    static boolean inJ(Context c, long now) {
+        long[] w = nextJ(c, now);
+        return w != null && now >= w[0] - 60000 && now < w[1];
     }
 
+    /** When to check next: every 2 min in the Jumu'ah window, every 5 min with other bayāns on, else at the next Jumu'ah. */
     static void scheduleNext(Context c, long now) {
         SharedPreferences p = prefs(c);
-        if (p.getInt("jm", 0) == 0 || p.getInt("ot", 0) > 0 || p.getString("slug", "").isEmpty()) return;
-        long[] w = nextJ(c, now + 60000);
-        if (w != null) AdhanPlayer.setAlarm(c, Math.max(now + 5000, w[0] - 60000), AdhanPlayer.alarmIntent(c, 989, "", "", "livewatch", null, -1));
+        if (p.getString("slug", "").isEmpty() || !watchOn(c)) return;
+        long next;
+        if (p.getInt("jm", 0) > 0 && inJ(c, now)) next = now + 2 * 60000L;
+        else if (p.getInt("ot", 0) > 0) next = now + 5 * 60000L;
+        else {
+            long[] w = nextJ(c, now + 60000);
+            if (w == null) return;
+            next = Math.max(now + 5000, w[0] - 60000);
+        }
+        setWatchAlarm(c, next);
+    }
+
+    /** One background check (runs on a worker thread from the alarm): is the main masjid live outside the adhān? */
+    static void check(Context c) {
+        long now = System.currentTimeMillis();
+        try {
+            SharedPreferences p = prefs(c);
+            String slug = p.getString("slug", "");
+            if (slug.isEmpty() || !watchOn(c) || playing || waiting) return;
+            if (p.getInt("ot", 0) == 0 && !(p.getInt("jm", 0) > 0 && inJ(c, now))) return;   // nothing to listen for now
+            boolean live = probe(slug) != null;
+            liveNow = live;
+            String h = hk(c);
+            if (!live) {
+                if (h != null) { hk(c, null); cancelAlert(c); }     // that broadcast is over
+                return;
+            }
+            String k = kindAt(c, now);
+            // a new broadcast, or one that carried on past salāh time into a bayān
+            if (h == null || (h.equals("s") && !k.equals("s"))) handle(c, k);
+        } catch (Exception ignored) {
+        } finally {
+            scheduleNext(c, now);
+        }
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
@@ -153,16 +205,18 @@ public class LiveService extends Service {
     /** Listening in the background is only needed if Jumu'ah or other broadcasts should notify or play. */
     static boolean watchOn(Context c) { SharedPreferences p = prefs(c); return p.getInt("jm", 0) > 0 || p.getInt("ot", 0) > 0; }
 
-    static void start(Context c, String action, Intent extras) {
+    static boolean start(Context c, String action, Intent extras) {
         Intent s = new Intent(c, LiveService.class).setAction(action);
         if (extras != null && extras.getExtras() != null) s.putExtras(extras.getExtras());
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(s);
             else c.startService(s);
+            return true;
         } catch (Exception e) {
             AdhanService.log(c, 0, "Live", "phone refused to start the live player: " + e.getClass().getSimpleName());
             // couldn't wait for the live adhān: play the recorded one so the salāh isn't missed
             if (A_WAIT.equals(action) && extras != null) recorded(c, extras);
+            return false;
         }
     }
 
@@ -171,47 +225,43 @@ public class LiveService extends Service {
         SharedPreferences p = prefs(this);
         slug = p.getString("slug", "");
         name = p.getString("name", "Your masjid");
-        String a = intent == null || intent.getAction() == null ? A_WATCH : intent.getAction(); // restarted by the system: carry on watching
-        boolean always = prefs(this).getInt("ot", 0) > 0;   // only "other bayāns" needs listening all the time
+        String a = intent == null || intent.getAction() == null ? "" : intent.getAction();
         if (!foreground()) return START_NOT_STICKY;
         h.post(() -> {
             switch (a) {
                 case A_STOP:
-                    if (playing) hk = "x";                  // don't start again until this broadcast ends
+                    if (playing) hk(this, "x");             // don't start again until this broadcast ends
                     stopPlayer();
                     waitUntil = 0; waiting = false; manual = false;
                     break;
                 case A_UNWATCH:
                     prefs(this).edit().putInt("jm", 0).putInt("ot", 0).apply();
-                    watching = false;
-                    break;
-                case A_SLEEP:
-                    watching = false;
+                    disarm(this);
                     break;
                 case A_PLAY:
-                    manual = true;
-                    cancelAlert();
+                    String auto = intent == null ? null : intent.getStringExtra("auto");   // started by the background check
+                    manual = auto == null;
+                    cancelAlert(this);
                     String os = intent == null ? null : intent.getStringExtra("slug");
                     if (playing && os != null && !os.equals(cur)) stopPlayer();   // a different masjid was asked for
                     cur = os != null && !os.isEmpty() ? os : slug;
                     curName = intent != null && intent.getStringExtra("name") != null ? intent.getStringExtra("name") : name;
-                    if (cur.equals(slug)) hk = "m";
+                    if (manual && cur.equals(slug)) hk(this, "m");
                     if (!playing && !cur.isEmpty()) startPlay(false);
                     break;
                 case A_WAIT:
                     waitUntil = System.currentTimeMillis() + WAIT_MS; waiting = true; checks = 0;
                     waitInfo = intent == null ? null : new Intent(intent);
                     break;
-                default: // A_WATCH
-                    watching = needWatch(this, System.currentTimeMillis());
-                    if (!watching) scheduleNext(this, System.currentTimeMillis());
+                default:
+                    break;
             }
-            if (!watching && a.equals(A_WATCH) && !playing && !waiting) { end(); return; }
+            if (!playing && !waiting && !manual) { end(); return; }
             update();
             h.removeCallbacks(tick);
             h.post(tick);
         });
-        return always ? START_STICKY : START_NOT_STICKY;
+        return START_NOT_STICKY;
     }
 
     /** startForeground right away (Android requires it within seconds of starting). */
@@ -233,15 +283,13 @@ public class LiveService extends Service {
     /** One check of the masjid's stream; runs on the background thread. */
     private void tick() {
         long now = System.currentTimeMillis();
-        if (watching && !needWatch(this, now)) { watching = false; scheduleNext(this, now); }   // Jumu'ah time is over
-        if (!playing && !waiting && !watching && !manual) { end(); return; }
+        if (!playing && !waiting && !manual) { end(); return; }
         if (!playing && !slug.isEmpty()) {
             boolean live = isLive(slug);
             liveNow = live;
             if (waiting) checks++;
             if (!live) {
-                if (hk != null) cancelAlert();          // that broadcast is over
-                hk = null;
+                if (hk(this) != null) { cancelAlert(this); hk(this, null); }   // that broadcast is over
                 if (waiting && now > waitUntil) {
                     AdhanService.log(this, waitInfo == null ? 0 : waitInfo.getIntExtra("id", 0), name, "not live at adhān time (" + checks + " checks, LiveMasjid: " + lastCheck + "): recorded adhān instead");
                     waiting = false; waitUntil = 0;
@@ -251,20 +299,14 @@ public class LiveService extends Service {
                 if (AdhanService.playing) { h.postDelayed(tick, 5000); return; } // let the recorded adhān finish first
                 if (silent()) {
                     AdhanService.log(this, 0, name, "live adhān: phone on silent, not played");
-                    waiting = false; waitUntil = 0; hk = "s";
+                    waiting = false; waitUntil = 0; hk(this, "s");
                 } else {
                     cur = slug; curName = name;
                     startPlay(true);                    // the adhān at prayer time stops when it's over
                 }
-            } else if (watching) {
-                String k = kindAt(now);
-                // a new broadcast, or one that carried on past salāh time into a bayān
-                if (hk == null || (hk.equals("s") && !k.equals("s"))) {
-                    if (!handle(k)) { h.postDelayed(tick, 5000); return; }
-                }
             }
         }
-        if (!playing && !waiting && !watching && !manual) { end(); return; }
+        if (!playing && !waiting && !manual) { end(); return; }
         update();
         h.postDelayed(tick, playing ? 30000 : waiting ? 5000 : 45000);
     }
@@ -272,10 +314,10 @@ public class LiveService extends Service {
     private boolean silent() { return am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL; }
 
     /** Salāh time (s), Jumu'ah bayān and khutbah (j) or any other time (o), from the windows the app sends. */
-    private String kindAt(long now) {
+    static String kindAt(Context c, long now) {
         String r = "o";
         try {
-            JSONArray a = new JSONArray(prefs(this).getString("win", "[]"));
+            JSONArray a = new JSONArray(prefs(c).getString("win", "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONArray w = a.getJSONArray(i);
                 if (now >= w.getLong(0) && now <= w.getLong(1)) { if ("j".equals(w.getString(2))) return "j"; r = "s"; }
@@ -284,43 +326,47 @@ public class LiveService extends Service {
         return r;
     }
 
-    /** The masjid went live outside the adhān: notify, play or ignore, as chosen. False = try again shortly. */
-    private boolean handle(String k) {
-        if (k.equals("s")) { hk = "s"; return true; }
-        int mode = prefs(this).getInt(k.equals("j") ? "jm" : "ot", 0);
-        if (mode == 0) { hk = k; return true; }
-        if (mode == 2 && !silent()) {
-            if (AdhanService.playing) return false;
-            hk = k; cur = slug; curName = name;
-            AdhanService.log(this, 0, name, k.equals("j") ? "live: Jumu'ah broadcast, playing" : "live: broadcast, playing");
-            startPlay(false);
-            return true;
+    /** The masjid went live outside the adhān: notify, play or ignore, as chosen. */
+    static void handle(Context c, String k) {
+        if (k.equals("s")) { hk(c, "s"); return; }
+        SharedPreferences p = prefs(c);
+        String name = p.getString("name", "Your masjid");
+        int mode = p.getInt(k.equals("j") ? "jm" : "ot", 0);
+        if (mode == 0) { hk(c, k); return; }
+        AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        boolean silent = am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        if (mode == 2 && !silent) {
+            if (AdhanService.playing) return;            // try again at the next check
+            hk(c, k);
+            AdhanService.log(c, 0, name, k.equals("j") ? "live: Jumu'ah broadcast, playing" : "live: broadcast, playing");
+            if (start(c, A_PLAY, new Intent().putExtra("auto", k))) return;
         }
-        hk = k;
-        alert(k);
-        return true;
+        hk(c, k);
+        alert(c, k);
     }
 
-    private void alert(String k) {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    static void alert(Context c, String k) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        Intent li = new Intent(this, LiveService.class).setAction(A_PLAY);
+        channels(c);
+        String name = prefs(c).getString("name", "Your masjid");
+        Intent li = new Intent(c, LiveService.class).setAction(A_PLAY);
         PendingIntent listen = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? PendingIntent.getForegroundService(this, 3, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
-                : PendingIntent.getService(this, 3, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                ? PendingIntent.getForegroundService(c, 3, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                : PendingIntent.getService(c, 3, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String body = k.equals("j") ? "The Jumu'ah bayān or khutbah is on. Tap Listen to hear it." : "A bayān or talk is on. Tap Listen to hear it.";
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH_ALERT)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_ALERT)
                 .setSmallIcon(R.drawable.ic_stat_salah).setColor(AdhanService.COLOR)
                 .setContentTitle("● " + name + " is live").setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT)
-                .setContentIntent(AdhanService.openApp(this)).setAutoCancel(true)
+                .setContentIntent(AdhanService.openApp(c)).setAutoCancel(true)
                 .addAction(0, "Listen", listen);
-        try { nm.notify(NOTE + 1, b.build()); AdhanService.log(this, 0, name, "live: notified"); } catch (Exception ignored) {}
+        try { nm.notify(NOTE + 1, b.build()); AdhanService.log(c, 0, name, "live: notified"); } catch (Exception ignored) {}
     }
 
-    private void cancelAlert() {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    static void cancelAlert(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) try { nm.cancel(NOTE + 1); } catch (Exception ignored) {}
     }
 
@@ -354,8 +400,8 @@ public class LiveService extends Service {
                     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                     try {
                         c.setInstanceFollowRedirects(false);
-                        c.setConnectTimeout(8000);
-                        c.setReadTimeout(8000);
+                        c.setConnectTimeout(7000);
+                        c.setReadTimeout(7000);
                         c.setRequestProperty("Icy-MetaData", "0");
                         c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) SalahTracker");
                         int code = c.getResponseCode();
@@ -444,7 +490,7 @@ public class LiveService extends Service {
     private void done(String why, String mark) {
         if (!playing) return;
         AdhanService.log(this, 0, name, why);
-        if (mark != null) hk = mark;
+        if (mark != null) hk(this, mark);
         stopPlayer();
         afterPlay();
     }
@@ -452,8 +498,7 @@ public class LiveService extends Service {
     /** The broadcast stopped or the person stopped it: go back to watching, or close. */
     private void afterPlay() {
         manual = false;
-        if (watching) { update(); h.removeCallbacks(tick); h.postDelayed(tick, 15000); }
-        else end();
+        end();
     }
 
     private void stopPlayer() {
@@ -478,7 +523,7 @@ public class LiveService extends Service {
     }
 
     private void update() {
-        wake(waiting || watching);
+        wake(waiting);
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         String k = playing + "|" + waiting + "|" + watching + "|" + adhanOnly + "|" + curName + "|" + name;
         if (k.equals(shown)) return;              // unchanged: leave it alone (if it was swiped away, it stays away)
