@@ -1294,6 +1294,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotif
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:4,d:'28 Nov 2026',t:'Live adhān: better connection',items:[
+    '<b>Live adhān.</b> The app now has a second way to reach your masjid’s live stream, in case the first one is blocked.',
+    '<b>See what happened.</b> If the recorded adhān plays instead of the live one, the adhān log (Settings → Prayer notifications) now says why. The Live card also shows the last check.']},
   {n:3,d:'28 Nov 2026',t:'Quieter background listening',items:[
     '<b>Jumu’ah only.</b> If only “Jumu’ah bayān and khutbah” is switched on, the app now listens just on Fridays around Jumu’ah, so the “Listening for … to go live” notification only shows then.',
     '<b>No more pop-ups.</b> That notification no longer keeps coming back. If you swipe it away, it stays away.']},
@@ -1323,7 +1326,7 @@ $('#wnall').onclick=()=>{showTab('today');renderNews(true);window.scrollTo({top:
 
 /* ---- live from the masjid: the board's LiveMasjid stream (relay.livemasjid.com:8443/<name>) ---- */
 const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('LiveStream'):null;
-let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0},LVON=false,LVPLAY=false,LVT=0;
+let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0},LVON=false,LVPLAY=false,LVT=0,LVDET='';
 try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
 const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
@@ -1371,7 +1374,7 @@ function liveCfg(){ // the background listener always follows the main masjid
   try{LSP.config(x)}catch(e){}}
 async function liveCheck(force){ // on air now? (checked at most once a minute while the app is open)
   if(!LSP||!liveSlug()||(!force&&Date.now()-LVT<6e4))return;LVT=Date.now();
-  try{const [r,st]=await Promise.all([LSP.check({slug:liveSlug()}),LSP.status()]);const on=!!(r&&r.live),pl=!!(st&&st.playing);
+  try{const [r,st]=await Promise.all([LSP.check({slug:liveSlug()}),LSP.status()]);const on=!!(r&&r.live),pl=!!(st&&st.playing);LVDET=r&&r.detail||'';
     if(on!==LVON||pl!==LVPLAY){LVON=on;LVPLAY=pl;cdKey='';try{renderCountdown()}catch(e){}}renderLive()}catch(e){}}
 async function liveToggle(){
   if(!LSP||!liveSlug())return;
@@ -1382,7 +1385,7 @@ function renderLive(){
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
-  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':'off air')+'<br><small>LiveMasjid stream: '+esc(o.slug)+(o.lm?' ('+esc(o.lm.slice(0,70))+')':'')+'</small>';$('#lvplay').disabled=false;$('#lvchg').hidden=false}
+  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air')+'<br><small>LiveMasjid stream: '+esc(o.slug)+(o.lm?' ('+esc(o.lm.slice(0,70))+')':'')+(LVDET&&!LVON?'<br>Last check: '+esc(LVDET)+' · '+new Date(LVT).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'')+'</small>';$('#lvplay').disabled=false;$('#lvchg').hidden=false}
   $('#lvplay').textContent=LVPLAY?'■ Stop':'▶ Listen live';
   const mo=mainB(),mn=mo&&mo.name||'your masjid',ml=mo&&LV.s[mo.url];
   $('#lvot').innerHTML=[['jm',"Jumu’ah bayān and khutbah"],['ot','Other bayāns and talks']].map(([k,l])=>'<div class="lvr"><span>'+l+'</span><span class="sg" data-k="'+k+'">'+['Off','Notify','Play'].map((t,v)=>'<button data-m="'+v+'" class="'+(LV[k]===v?'on':'')+'"'+(v&&!ml?' disabled':'')+'>'+t+'</button>').join('')+'</span></div>').join('');

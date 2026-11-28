@@ -37,6 +37,7 @@ public class LiveStream extends Plugin {
         new Thread(() -> {
             JSObject r = new JSObject();
             r.put("live", !slug.isEmpty() && LiveService.isLive(slug));
+            r.put("detail", LiveService.lastCheck);
             call.resolve(r);
         }).start();
     }

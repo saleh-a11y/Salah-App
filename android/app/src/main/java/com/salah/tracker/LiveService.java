@@ -24,6 +24,9 @@ import androidx.media3.exoplayer.RenderersFactory;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -54,7 +57,7 @@ public class LiveService extends Service {
             A_WAIT = "com.salah.tracker.LIVE_WAIT", A_WATCH = "com.salah.tracker.LIVE_WATCH", A_UNWATCH = "com.salah.tracker.LIVE_UNWATCH",
             A_SLEEP = "com.salah.tracker.LIVE_SLEEP";
     static final String PREFS = "live_stream", CH_LIVE = "live_play", CH_WATCH = "live_watch", CH_ALERT = "live_alert";
-    static final String RELAY = "https://relay.livemasjid.com:8443/";
+    static final String RELAY = "https://relay.livemasjid.com:8443/", RELAY_HTTP = "http://relay.livemasjid.com:8000/";
     static final int NOTE = 7900;
     static final long WAIT_MS = 6 * 60 * 1000L;            // listen from 2 min before the adhān to 4 min after
     static final long ADHAN_MAX = 5 * 60 * 1000L, QUIET_MS = 15000L, HEARD_MS = 20000L;
@@ -74,6 +77,7 @@ public class LiveService extends Service {
     private String hk = null;
     private String cur = "", curName = "", shown = "";
     private long waitUntil = 0;
+    private int checks = 0;
     private Intent waitInfo;
     private final Runnable tick = this::tick, guard = this::guard;
 
@@ -195,7 +199,7 @@ public class LiveService extends Service {
                     if (!playing && !cur.isEmpty()) startPlay(false);
                     break;
                 case A_WAIT:
-                    waitUntil = System.currentTimeMillis() + WAIT_MS; waiting = true;
+                    waitUntil = System.currentTimeMillis() + WAIT_MS; waiting = true; checks = 0;
                     waitInfo = intent == null ? null : new Intent(intent);
                     break;
                 default: // A_WATCH
@@ -234,11 +238,12 @@ public class LiveService extends Service {
         if (!playing && !slug.isEmpty()) {
             boolean live = isLive(slug);
             liveNow = live;
+            if (waiting) checks++;
             if (!live) {
                 if (hk != null) cancelAlert();          // that broadcast is over
                 hk = null;
                 if (waiting && now > waitUntil) {
-                    AdhanService.log(this, waitInfo == null ? 0 : waitInfo.getIntExtra("id", 0), name, "not live at adhān time: recorded adhān instead");
+                    AdhanService.log(this, waitInfo == null ? 0 : waitInfo.getIntExtra("id", 0), name, "not live at adhān time (" + checks + " checks, LiveMasjid: " + lastCheck + "): recorded adhān instead");
                     waiting = false; waitUntil = 0;
                     if (waitInfo != null) recorded(this, waitInfo);
                 }
@@ -331,23 +336,53 @@ public class LiveService extends Service {
         }
     }
 
-    /** Icecast answers 200 with audio while the masjid is on air, 404 when it isn't. Only the headers are read. */
-    static boolean isLive(String slug) {
-        HttpURLConnection c = null;
-        try {
-            c = (HttpURLConnection) new URL(RELAY + slug).openConnection();
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            c.setRequestProperty("Icy-MetaData", "0");
-            c.setRequestProperty("User-Agent", "SalahTracker");
-            int code = c.getResponseCode();
-            String ct = c.getContentType();
-            return code == 200 && (ct == null || ct.startsWith("audio") || ct.contains("ogg") || ct.contains("mpeg") || ct.contains("octet"));
-        } catch (Exception e) {
-            return false;
-        } finally {
-            if (c != null) try { c.disconnect(); } catch (Exception ignored) {}
+    /** What LiveMasjid answered last time, for the adhān log and the app ("HTTP 404 · off air", "couldn't connect: …"). */
+    static volatile String lastCheck = "";
+    /** Where the stream actually plays from (after any redirect), when it's on air. */
+    static volatile String liveUrl = "";
+
+    static boolean isLive(String slug) { return probe(slug) != null; }
+
+    /** Icecast answers 200 with audio while the masjid is on air, 404 when it isn't. Only the headers are read.
+     *  Tries the secure relay first, then the plain one if the secure one can't be reached; follows redirects. */
+    static String probe(String slug) {
+        String err = null;
+        for (String base : new String[]{RELAY, RELAY_HTTP}) {
+            String url = base + slug;
+            try {
+                for (int hop = 0; hop < 4; hop++) {
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    try {
+                        c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(8000);
+                        c.setReadTimeout(8000);
+                        c.setRequestProperty("Icy-MetaData", "0");
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) SalahTracker");
+                        int code = c.getResponseCode();
+                        String ct = c.getContentType();
+                        if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+                            url = new URL(new URL(url), c.getHeaderField("Location")).toString();
+                            continue;
+                        }
+                        if (code == 200 && (ct == null || ct.startsWith("audio") || ct.contains("ogg") || ct.contains("mpeg") || ct.contains("octet") || ct.contains("aac"))) {
+                            lastCheck = "on air";
+                            liveUrl = url;
+                            return url;
+                        }
+                        lastCheck = "HTTP " + code + (code == 404 ? " · off air" : "") + (ct != null ? " · " + ct : "");
+                        return null;                    // the server answered: it's simply not on air
+                    } finally {
+                        try { c.disconnect(); } catch (Exception ignored) {}
+                    }
+                }
+                lastCheck = "too many redirects";
+                return null;
+            } catch (Exception e) {
+                err = e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : "");
+            }
         }
+        lastCheck = "couldn't connect · " + (err == null ? "" : err.length() > 90 ? err.substring(0, 90) : err);
+        return null;
     }
 
     private void startPlay(boolean adhan) {
@@ -362,6 +397,8 @@ public class LiveService extends Service {
                     new MediaCodecAudioRenderer(ctx, MediaCodecSelector.DEFAULT, handler, audio,
                             new DefaultAudioSink.Builder(ctx).setAudioProcessors(chain).build())};
             xp = new ExoPlayer.Builder(ctx, rf)
+                    .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(ctx,
+                            new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setUserAgent("Mozilla/5.0 (Linux; Android) SalahTracker"))))
                     .setLooper(ht.getLooper())
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
                     .setHandleAudioBecomingNoisy(true)
@@ -378,7 +415,8 @@ public class LiveService extends Service {
                     if (!go && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) h.post(() -> done("live: stopped (sound taken or headphones out)", "x"));
                 }
             });
-            xp.setMediaItem(MediaItem.fromUri(RELAY + (cur.isEmpty() ? slug : cur)));
+            String s0 = cur.isEmpty() ? slug : cur, src = probe(s0);
+            xp.setMediaItem(MediaItem.fromUri(src != null ? src : RELAY + s0));
             playing = true; waiting = false; waitUntil = 0;       // the masjid's adhān is on: no recorded fallback
             xp.prepare();
             xp.setPlayWhenReady(true);

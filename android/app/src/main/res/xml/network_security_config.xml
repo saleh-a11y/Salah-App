@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything stays HTTPS-only, except LiveMasjid's audio relays, which may hand the stream over plain http. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">livemasjid.com</domain>
+    </domain-config>
+</network-security-config>
