@@ -31,4 +31,10 @@ in the same commit as the change:
 - Native side: `LiveService.java` (player, adhān-time waiting, alerts) and `LiveStream.java` (plugin).
 - Jumu'ah / other-bayān alerts follow the **main masjid** (`S.boards[0]`). They are NOT a running service: a plain
   exact alarm (id 989, kind `livewatch`, never "allow while idle" so it can't delay the adhān) runs a quick check
-  every 2 min in the Jumu'ah window / 5 min for other bayāns. The user didn't want a permanent "Listening…" notification.
+  every 2 min in the Jumu'ah window / 10 min for other bayāns (resting 23:30–03:30). The user didn't want a permanent "Listening…" notification.
+
+## Adhān alarms
+
+- Adhān and live-adhān alarms are booked with `AlarmManager.setAlarmClock` (`AdhanPlayer.setClock`). Don't change
+  them back to `setExactAndAllowWhileIdle`: on the user's Samsung the Fajr alarm was never delivered after a night's
+  deep sleep. Other reminders use ordinary exact alarms.

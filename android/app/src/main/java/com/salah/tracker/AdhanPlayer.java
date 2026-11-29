@@ -85,6 +85,11 @@ public class AdhanPlayer extends Plugin {
             if (next != null) r.put("next", new JSObject(next.toString()));
             r.put("log", new JSArray(p.getString("log", "[]")));
         } catch (Exception ignored) {}
+        try {   // is our next adhān booked with Android as an alarm clock?
+            AlarmManager alm = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            AlarmManager.AlarmClockInfo ni = alm == null ? null : alm.getNextAlarmClock();
+            if (ni != null && ni.getShowIntent() != null && c.getPackageName().equals(ni.getShowIntent().getCreatorPackage())) r.put("clockNext", ni.getTriggerTime());
+        } catch (Exception ignored) {}
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         if (am != null) {
             r.put("ringer", am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL ? "sound" : am.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE ? "vibrate" : "silent");
@@ -215,7 +220,9 @@ public class AdhanPlayer extends Plugin {
                 String kind = o.optString("kind", "adhan"), d = o.optString("d", null);
                 int pr = o.optInt("p", -1);
                 if (!kind.equals("adhan") && !kind.equals("live") && Ticks.has(c, d, pr)) continue;
-                setAlarm(c, at, alarmIntent(c, o.optInt("id"), o.optString("title"), o.optString("body"), kind, d, pr));
+                PendingIntent pi = alarmIntent(c, o.optInt("id"), o.optString("title"), o.optString("body"), kind, d, pr);
+                if (kind.equals("adhan") || kind.equals("live")) setClock(c, at, pi);   // the adhān must never be held back
+                else setAlarm(c, at, pi);
             }
         } catch (Exception ignored) {}
     }
@@ -224,6 +231,20 @@ public class AdhanPlayer extends Plugin {
         Intent i = new Intent(c, AdhanReceiver.class).setAction("com.salah.tracker.ADHAN." + id);
         i.putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind).putExtra("d", d).putExtra("p", p);
         return PendingIntent.getBroadcast(c, RC_BASE + id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * The adhān is booked as an "alarm clock": the one kind of alarm Android (and Samsung's deep sleep) never delays
+     * or drops, even after the phone has been still for hours, as before Fajr. It shows a small alarm icon with the
+     * next adhān time. Falls back to an ordinary exact alarm if the phone doesn't allow it.
+     */
+    static void setClock(Context c, long at, PendingIntent pi) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        if (canExact(c)) {
+            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, AdhanService.openApp(c)), pi); return; } catch (Exception ignored) {}
+        }
+        setAlarm(c, at, pi);
     }
 
     static void setAlarm(Context c, long at, PendingIntent pi) {

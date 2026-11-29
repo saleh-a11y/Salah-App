@@ -47,7 +47,7 @@ import java.net.URL;
  *  - Other broadcasts (Jumu'ah bayān and khutbah, other bayāns): no service and no notification
  *          while waiting; an alarm runs a quick check (every 2 minutes in the Jumu'ah window, every
  *          5 minutes for other bayāns) and, as chosen, notifies or plays. Broadcasts during an
- *          adhān/salāh window are left to the adhān setting.
+ *          adhān/salāh window are left to the adhān setting. (Other bayāns: every 10 min, resting 23:30–03:30.)
  * At adhān time the live stream stops by itself when the adhān is over: whichever comes first of
  * the masjid switching off its broadcast, 15 seconds of quiet after the adhān, or 5 minutes.
  * Only one sound at a time: the live stream waits while the recorded adhān plays, and the
@@ -167,7 +167,17 @@ public class LiveService extends Service {
         if (p.getString("slug", "").isEmpty() || !watchOn(c)) return;
         long next;
         if (p.getInt("jm", 0) > 0 && inJ(c, now)) next = now + 2 * 60000L;
-        else if (p.getInt("ot", 0) > 0) next = now + 5 * 60000L;
+        else if (p.getInt("ot", 0) > 0) {
+            next = now + 10 * 60000L;                    // other bayāns: every 10 minutes, and rest 23:30–03:30
+            Calendar q = Calendar.getInstance();
+            q.setTimeInMillis(next);
+            int hm = q.get(Calendar.HOUR_OF_DAY) * 60 + q.get(Calendar.MINUTE);
+            if (hm >= 23 * 60 + 30 || hm < 3 * 60 + 30) {
+                if (hm >= 23 * 60 + 30) q.add(Calendar.DAY_OF_YEAR, 1);
+                q.set(Calendar.HOUR_OF_DAY, 3); q.set(Calendar.MINUTE, 30); q.set(Calendar.SECOND, 0);
+                next = q.getTimeInMillis();
+            }
+        }
         else {
             long[] w = nextJ(c, now + 60000);
             if (w == null) return;
