@@ -28,6 +28,18 @@ public class LiveStream extends Plugin {
         call.resolve();
     }
 
+    /** Test: in a minute, wake the phone with an alarm and listen for the live adhān, exactly like at salāh time. */
+    @PluginMethod
+    public void testWait(PluginCall call) {
+        Context c = getContext();
+        long at = System.currentTimeMillis() + Math.max(10, call.getInt("seconds", 60)) * 1000L;
+        AdhanPlayer.setClock(c, at, AdhanPlayer.alarmIntent(c, 988, "Test · live adhān", "Testing the live adhān", "live", null, -1));
+        AdhanService.log(c, 988, "Test", "live adhān test set");
+        JSObject r = new JSObject();
+        r.put("at", at);
+        call.resolve(r);
+    }
+
     /** Is this stream on air right now? */
     @PluginMethod
     public void check(PluginCall call) {

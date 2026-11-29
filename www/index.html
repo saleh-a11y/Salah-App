@@ -806,6 +806,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 <h2 class="serif">Live from your masjid</h2>
 <p class="mu" id="lvst" style="margin:0 0 10px"></p>
 <div class="row"><button class="pri" id="lvplay">▶ Listen live</button><button id="lvchg">Change stream</button></div>
+<div class="row" style="margin-top:8px"><button id="lvtest">Test the live adhān (in 1 minute)</button></div><small class="mu" id="lvtmsg"></small>
 <div id="lvedit" hidden style="margin-top:10px"><p class="mu" style="margin:0 0 6px;font-size:13px">Paste the masjid's LiveMasjid link (e.g. livemasjid.com/beyerspark) or just its name on LiveMasjid.</p><input id="lvin" type="text" placeholder="livemasjid.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"><div class="row" style="margin-top:8px"><button class="pri" id="lvsave">Save</button><button id="lvcan">Cancel</button></div><small id="lvmsg" class="mu"></small></div>
 <h3 style="margin:16px 0 4px;font-size:15px">At adhān time, play</h3>
 <div id="lvpr"></div>
@@ -1294,6 +1295,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotif
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:8,d:'29 Nov 2026',t:'Test the live adhān',items:[
+    '<b>Try it yourself.</b> Settings → Live from your masjid → “Test the live adhān (in 1 minute)”. Lock your screen and it should start by itself when your masjid is live.']},
   {n:7,d:'29 Nov 2026',t:'Fajr adhān fix',items:[
     '<b>Adhān can’t be held back.</b> Your phone could hold back the adhān after hours of sleep, which is why Fajr didn’t play. The adhān is now booked like an alarm clock, which phones never hold back. You’ll see a small ⏰ icon showing the next adhān.',
     '<b>Check it.</b> Settings → Prayer notifications → Adhān check shows “Booked with Android as an alarm” for the next adhān.',
@@ -1403,6 +1406,7 @@ function renderLive(){
   $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on the Today page to change this.':!NP.on?'Turn on prayer notifications above for this to work.':!NP.adh?'“Adhān at prayer time” is off, so salāhs set to Recorded stay quiet. Salāhs set to Live still play the masjid’s adhān (or the recording if it isn’t on air).':'Live listens for the masjid’s own adhān from 2 minutes before the board’s adhān time. If the masjid isn’t on air by 4 minutes after, the recorded adhān plays instead.';
 }
 $('#lvplay').onclick=liveToggle;
+$('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot});const r=await LSP.testWait({seconds:60});$('#lvtmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#lvtmsg').textContent='Couldn’t set the test.'}};
 document.addEventListener('click',e=>{if(e.target.closest('#lvchip')){e.stopPropagation();liveToggle()}},true);
 $('#lvpr').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const i=+b.parentElement.dataset.i;LV.pr[i]=+b.dataset.v;saveLV();renderLive();queueNotifs()};
 $('#lvot').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;LV[b.parentElement.dataset.k]=+b.dataset.m;saveLV();liveCfg();renderLive()};
