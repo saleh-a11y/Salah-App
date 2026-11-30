@@ -668,6 +668,9 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .hsheet .fmtop h3{flex:1;margin:0}.hsheet .fmtop button{border:0;background:none;font-size:20px;color:inherit;padding:4px 8px}
 .hbody{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 4px 6px}
 #hsum.bad{color:#b4552d;font-weight:600}#hsum.good{color:var(--em)}
+html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
+.ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain}
+.hsheet .hbody{flex:1;min-height:0;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -1354,6 +1357,9 @@ $('#hrows').onclick=async e=>{
   setTimeout(healthCheck,1500)};
 $('#hre').onclick=()=>{$('#hsum2').textContent='Checking…';healthCheck()};
 function hOpen(){$('#hov').hidden=false;healthCheck()}
+/* while any pop-up panel is open, the page behind it stays still */
+(()=>{const sync=()=>document.documentElement.classList.toggle('ovopen',[...document.querySelectorAll('.ov')].some(o=>!o.hidden));
+  const mo=new MutationObserver(sync);document.querySelectorAll('.ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['hidden']}));sync()})();
 function hClose(){$('#hov').hidden=true}
 $('#hopen').onclick=hOpen;$('#hx').onclick=hClose;
 $('#hov').onclick=e=>{if(e.target.id==='hov')hClose()};
@@ -1363,6 +1369,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',items:[
+    '<b>Fixes.</b> When a panel is open (like the adhān check or the Qibla), scrolling it no longer moves the page behind.']},
   {n:10,d:'30 Nov 2026',t:'Tidier adhān check',items:[
     '<b>Adhān health</b> is now a short line in Settings with one button. Tap <b>Open the adhān check</b> to see all the ticks.']},
   {n:9,d:'30 Nov 2026',t:'Adhān health check',items:[
