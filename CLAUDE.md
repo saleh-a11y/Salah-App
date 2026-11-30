@@ -24,8 +24,12 @@ in the same commit as the change:
 
 ## Report a problem
 
-- More › Report a problem (`#rpov`) builds a message with the person's words plus app details and opens WhatsApp to
-  `REPORT_TO` in `www/index.html` (digits with country code). If `REPORT_TO` is empty it uses the phone's share sheet.
+- More › Report a problem (`#rpov`) posts the person's words plus app details as an issue in the **private**
+  repository `saleh-a11y/salah-reports` (the app's own repo is public, so reports must not go there).
+- The key is the Actions secret `REPORT_TOKEN` (fine-grained, Issues read/write on salah-reports only), put into
+  `const RPT` by the build. Without it, or if GitHub refuses it, the app falls back to the phone's share menu and
+  the adhān check shows "the reports key needs renewing".
+- To read reports: `gh api repos/saleh-a11y/salah-reports/issues` (the repo may need adding to the session first).
 
 ## Qur'ān reader
 

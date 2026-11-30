@@ -50,6 +50,7 @@ jobs:
       - name: Stamp build number
         env:
           APP_READ_TOKEN: ${{ secrets.APP_READ_TOKEN }}
+          REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
         run: |
           N=${{ github.run_number }}
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
@@ -61,6 +62,12 @@ jobs:
             sed -i "s|const GHT='__GHT__'|const GHT='$APP_READ_TOKEN'|" www/index.html www/quran.html
             grep -q "const GHT='__GHT__'" www/index.html www/quran.html && exit 1
             echo "Read-only GitHub key added."
+          fi
+          # "Report a problem": a key that may only post issues to the private salah-reports repository.
+          if [ -n "$REPORT_TOKEN" ]; then
+            sed -i "s|const RPT='__RPT__'|const RPT='$REPORT_TOKEN'|" www/index.html
+            grep -q "const RPT='__RPT__'" www/index.html && exit 1
+            echo "Reports key added."
           fi
           grep -q "const BUILD='$N'" www/index.html
           sed -i -E "s/versionCode [0-9]+/versionCode $N/; s/versionName \"[^\"]*\"/versionName \"1.$N\"/" android/app/build.gradle
