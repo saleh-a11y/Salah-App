@@ -737,9 +737,6 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <details class="snd"><summary>Sunnah &amp; nafl <span id="snc" class="mu"></span></summary><div id="sn"></div></details></div>
 <div class="card slim" id="slim">
 <button class="srow" id="slk"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span><span class="st"><b>Qur'ān</b><small></small></span><span class="chev">›</span></button>
-<button class="srow" id="slq" hidden><span class="si">↺</span><span class="st"><b>Qaḍā today</b><small></small></span><span class="chev">›</span></button>
-<button class="srow" id="sld"><span class="si">✦</span><span class="st"><b>Adhkār</b><small></small></span><span class="chev">›</span></button>
-<button class="srow" id="sln"><span class="si" lang="ar">۞</span><span class="st"><b>Name of Allah for today</b><small></small></span><span class="chev">›</span></button>
 </div>
 <div class="card qz-today" id="qzt" hidden></div>
 </div>
@@ -1440,7 +1437,8 @@ const NEWS=[
   {n:14,d:'30 Nov 2026',t:'Qur’ān every day',items:[
     '<b>Continue reading.</b> Today now has a Qur’ān line. Tap it to open the Qur’ān on the page where you stopped.',
     '<b>Plan a khatam.</b> Choose when you want to finish the whole Qur’ān, or how many pages a day, and the app works out each day’s pages. Go to More › Qur’ān › Plan a khatam.',
-    '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.']},
+    '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.',
+    '<b>Tidier Today.</b> Qaḍā is in the Tracker tab, and adhkār and the Name of Allah are at the top of the Adhkār tab, so they are no longer repeated on Today.']},
   {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
     '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
     '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
@@ -2184,15 +2182,9 @@ $('#lkon').onchange=async e=>{
 
 /* qaḍā on the Today page */
 function renderSlim(){ // Today's compact card: one line each, the full thing one tap away
-  try{const el=$('#slq'),C=qzCalc(),on=!!(C.rt||qzOn());el.hidden=!on;if(on){const per=qzPace(),done=qlToday();el.querySelector('small').textContent=C.rt?done+' of '+per+' made up'+(done>=per?' ✓':''):'All made up, alḥamdulillāh'}}catch(e){}
-  try{const h=dkHist()[ymd(today0())]||'';$('#sld').querySelector('small').textContent='Morning '+(h.includes('m')?'✓':'not yet')+' · Evening '+(h.includes('e')?'✓':'not yet')}catch(e){}
-  try{const n=NM[nmToday()];$('#sln').querySelector('small').textContent=n[2]+' · '+n[3]}catch(e){}
   try{const[t,m]=qrLine(),el=$('#slk');el.querySelector('b').textContent=t;el.querySelector('small').textContent=m}catch(e){}
 }
-$('#slq').onclick=()=>showTab('track');
 $('#slk').onclick=()=>{if(KH.finishedToday()&&!KH.plan())khOpen();else qrOpenAt(KH.continuePage())};
-$('#sld').onclick=()=>{const h=dkHist()[ymd(today0())]||'';DKS=h.includes('m')&&!h.includes('e')?'e':(new Date().getHours()>=12&&!h.includes('e')?'e':'m');showTab('dhikr')};
-$('#sln').onclick=()=>{showTab('dhikr');DKS='n';renderDhikr();nmOpen(nmToday()+1)};
 function mjOpen(){$('#mjov').hidden=false}function mjClose(){$('#mjov').hidden=true}
 document.addEventListener('click',e=>{if(e.target.closest('#mjopen'))mjOpen()});
 $('#mjx').onclick=mjClose;$('#mjov').onclick=e=>{if(e.target.id==='mjov')mjClose()};
