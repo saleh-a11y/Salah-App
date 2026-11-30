@@ -673,6 +673,12 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .hsheet .hbody{flex:1;min-height:0;overscroll-behavior:contain}
 #roem{margin-top:10px;font-size:14px}#roem ol{margin:6px 0 0;padding-left:20px;line-height:1.45}#roem li{margin:5px 0}
 #p_today #tdots,#p_today #qzt{display:none!important}
+.khs h4{font-family:"Marcellus",Georgia,serif;font-weight:400;font-size:18px;margin:14px 0 6px}.khs .chips button.on,.khs .seg button.on{background:var(--em);border-color:var(--em);color:#fbf4e2}
+.khs input[type=date],.khs input[type=number]{border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit;min-height:44px}
+.khs .chips input[type=date]{flex:1;min-width:150px}.kh-sum{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(31,122,77,.08);font-size:15px;line-height:1.45}.kh-sum b{color:var(--em)}
+.kh-big{font-family:"Marcellus",Georgia,serif;font-size:30px;margin:4px 0 8px}.kh-big small{font-size:15px;color:var(--mu,#7a7466)}.khs .bar,#qrkh .bar{height:10px;border-radius:5px}.khs .bar i,#qrkh .bar i{background:var(--em)}
+.kh-today{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:16px}.kh-today b{color:var(--em)}.kh-pg{display:flex;gap:8px;margin-top:8px}.kh-pg input{flex:1;min-width:0}
+.kh-note{font-size:13.5px;line-height:1.45;margin:6px 0 0}.khs .row{flex-wrap:wrap;margin-top:12px}#qrkh{margin:-2px 0 12px}#qrkh p{margin:6px 0 0;font-size:14px}
 .slim{padding:4px 14px}.srow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid var(--bd);background:none;font:inherit;color:inherit;text-align:left}
 .srow:last-child{border-bottom:0}.si{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(31,122,77,.1);color:var(--em);font-size:16px}
 .st{flex:1;display:flex;flex-direction:column;min-width:0}.st small{color:var(--mu,#7a7466);font-size:13px;margin-top:2px}.chev{color:var(--gold);font-size:22px;line-height:1}
@@ -730,6 +736,7 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <div class="card" id="tcard"><h2 class="serif">Today's prayers</h2><p id="tdate" class="mu" style="margin:-2px 0 10px"></p><div id="tdots" class="tdots" role="img"></div><p id="hjt"></p><div id="tl"></div><small id="tm"></small><button id="exb" class="exb" hidden></button><div id="kahf" class="kahf" hidden></div>
 <details class="snd"><summary>Sunnah &amp; nafl <span id="snc" class="mu"></span></summary><div id="sn"></div></details></div>
 <div class="card slim" id="slim">
+<button class="srow" id="slk"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span><span class="st"><b>Qur'ān</b><small></small></span><span class="chev">›</span></button>
 <button class="srow" id="slq" hidden><span class="si">↺</span><span class="st"><b>Qaḍā today</b><small></small></span><span class="chev">›</span></button>
 <button class="srow" id="sld"><span class="si">✦</span><span class="st"><b>Adhkār</b><small></small></span><span class="chev">›</span></button>
 <button class="srow" id="sln"><span class="si" lang="ar">۞</span><span class="st"><b>Name of Allah for today</b><small></small></span><span class="chev">›</span></button>
@@ -812,7 +819,7 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <p id="hjsrc" class="mu"></p>
 </div>
 <div class="pane" id="p_more" hidden>
-<div class="card"><h2 class="serif">Qur'ān</h2><p class="mu" style="margin:0 0 10px" id="qrinfo">The 13-line Indo-Pak muṣḥaf, page by page. Works offline.</p><button class="pri" id="qropen" style="width:100%">Open the Qur'ān</button></div>
+<div class="card"><h2 class="serif">Qur'ān</h2><p class="mu" style="margin:0 0 10px" id="qrinfo">The 13-line Indo-Pak muṣḥaf, page by page. Works offline.</p><div id="qrkh"></div><div class="row"><button class="pri" id="qropen">Open the Qur'ān</button><button id="khbtn">Plan a khatam</button></div></div>
 <div class="card"><h2 class="serif">Qibla</h2><p class="mu" style="margin:0 0 10px">A compass that points to the Ka‘bah. Also on the compass button at the top of every page.</p><button class="pri" id="qbopen" style="width:100%">Open the Qibla compass</button></div>
 <div class="card" id="hcard" hidden><h2 class="serif">Adhān health</h2><p class="mu" id="hsum" style="margin:0 0 10px"></p><button class="pri" id="hopen" style="width:100%">Open the adhān check</button></div>
 <div class="card" id="ncard">
@@ -876,6 +883,10 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="khov" hidden><div class="sheet fmsheet hsheet khs" role="dialog" aria-labelledby="kht">
+<div class="fmtop"><h3 id="kht">Khatam plan</h3><button id="khx" aria-label="Close">✕</button></div>
+<div class="hbody" id="khb"></div>
+</div></div>
 <div class="ov" id="mjov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="mjt">
 <div class="fmtop"><h3 id="mjt">Masjid times</h3><button id="mjx" aria-label="Close">✕</button></div>
 <div class="hbody"><div id="mj"></div></div>
@@ -939,6 +950,7 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 
 <div class="ov" id="ov" hidden><div class="sheet"><h3 id="st"></h3><p id="sth" class="mu" style="text-align:center;margin:-6px 0 8px;font-size:13px"></p><div id="sl"></div><small id="sm"></small><div class="row"><button data-a="all">All prayed</button><button data-a="clr">Clear</button><button class="pri" data-a="done">Done</button></div></div></div>
 
+<script src="khatam.js"></script>
 <script>
 const P=['Fajr','Dhuhr','Asr','Maghrib','Isha'],AR=['الفجر','الظهر','العصر','المغرب','العشاء'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -1264,6 +1276,10 @@ function planNotifs(){
     if(at.getTime()>now+30000)out.push({id:940+i,title:n+' time changes tomorrow',body:'From tomorrow ('+fmt(d)+'), '+n+' at '+(S.bname||'your masjid')+' is at '+c.t+'.',schedule:{at,allowWhileIdle:true}})});
   if(NP.jum)for(let k=0;k<8;k++){const d=addDays(t0,k);if(d.getDay()!==5)continue;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0),j=S.board?jamaah(1,true,d):null;
     if(at.getTime()>now+30000)out.push({id:910+k,title:"Jumu'ah Mubārak ✦",body:'Read Sūrah al-Kahf today, make ghusl and go early.'+(j?' Khutbah at '+hm(j.t)+' · '+(S.bname||'your masjid')+'.':''),schedule:{at,allowWhileIdle:true}})}
+  /* the khatam plan: one reminder a day after Fajr or Esha, skipped once today's pages are read */
+  try{const st=KH.status(),rm=KH.reminder();if(st&&rm){const i=rm==='f'?0:4;for(let k=0;k<7;k++){const d=addDays(t0,k);if(k===0&&st.done>=st.target)continue;
+    const W=win(d),j=S.board?jamaah(i,d.getDay()===5,d):null,mins=j?j.t+20:W[i][0]+30,at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(mins));
+    if(at.getTime()>now+30000)out.push({id:960+k,title:"Your Qur'ān for today",body:k===0?(st.target-st.done)+' page'+(st.target-st.done>1?'s':'')+' left for today · continue from page '+st.next+'.':'About '+st.target+' pages today. Tap to continue reading.',schedule:{at,allowWhileIdle:true},extra:{q:1}})}}}catch(e){}
   let lb=0;try{lb=+localStorage.getItem('salah_lastbk')||0}catch(e){}
   if(lb){const d=new Date(lb+7*864e5),due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),19,0);if(due.getTime()>now+30000)out.push({id:900,title:'Time to back up',body:'It’s been a week since your last Salah Tracker backup. Open the app and tap Back up now.',schedule:{at:due,allowWhileIdle:true}})}
   return out.sort((a,b)=>a.schedule.at-b.schedule.at);
@@ -1421,6 +1437,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:14,d:'30 Nov 2026',t:'Qur’ān every day',items:[
+    '<b>Continue reading.</b> Today now has a Qur’ān line. Tap it to open the Qur’ān on the page where you stopped.',
+    '<b>Plan a khatam.</b> Choose when you want to finish the whole Qur’ān, or how many pages a day, and the app works out each day’s pages. Go to More › Qur’ān › Plan a khatam.',
+    '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.']},
   {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
     '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
     '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
@@ -1572,7 +1592,7 @@ async function backupData(){
   for(const y of new Set([...Object.keys(S.yrs),...Object.keys(S.yx),...Object.keys(S.yn),...Object.keys(S.yo)]))if(S.yrs[y]||S.yx[y]||S.yn[y]||S.yo[y])years[y]=yearDoc(y);
   if(!ref)for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^salah_y(\d{4})$/.exec(k||'');if(m&&!years[m[1]]){try{const o=JSON.parse(localStorage.getItem(k));if(o&&YRE.test(o.m||'')){years[m[1]]={m:o.m,l:YRE.test(o.l||'')?o.l:'0'.repeat(366)};for(const q in XK)if(YRE.test(o[q]||''))years[m[1]][q]=o[q]}}catch(e){}}}
   let dhikr={};try{dhikr=JSON.parse(lsGet('salah_dhikr_h'))||{}}catch(e){}
-  return{app:'salah-tracker',format:1,created:new Date().toISOString(),build:BUILD,settings:setDoc(),years,notif:NP,theme:lsGet('salah_theme'),dhikr,names:lsGet('salah_names'),mydk:MY,live:LV};
+  return{app:'salah-tracker',format:1,created:new Date().toISOString(),build:BUILD,settings:setDoc(),years,notif:NP,theme:lsGet('salah_theme'),dhikr,names:lsGet('salah_names'),mydk:MY,live:LV,quran:KH.dump()};
 }
 function markBackup(){lsSet('salah_lastbk',String(Date.now()));renderBackup();if(typeof queueNotifs==='function')queueNotifs()}
 let bkBusy=false;
@@ -1641,6 +1661,7 @@ $('#bkok').onclick=async()=>{
     if(o.live&&typeof o.live==='object')lsSet('salah_live',JSON.stringify({s:o.live.s&&typeof o.live.s==='object'?o.live.s:{},pr:Array.isArray(o.live.pr)?o.live.pr:[0,0,0,0,0],jm:+o.live.jm||0,ot:+o.live.ot||0,always:!!o.live.always}));
     if(o.notif&&typeof o.notif==='object')lsSet('salah_notif',JSON.stringify({on:!!o.notif.on,pre:o.notif.pre!==false,jam:o.notif.jam!==false,end:o.notif.end!==false,jum:o.notif.jum!==false,rm:o.notif.rm!==false}));
     if(o.theme==='dark'||o.theme==='light')lsSet('salah_theme',o.theme);
+    try{if(o.quran)KH.load(o.quran)}catch(e){}
     if(/^[01]{99}$/.test(o.names||''))lsSet('salah_names',o.names);
     if(Array.isArray(o.mydk))lsSet('salah_mydk',JSON.stringify(o.mydk.filter(myValid).slice(0,200)));
     if(o.dhikr&&typeof o.dhikr==='object'){const h={};for(const [k,v] of Object.entries(o.dhikr))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&/^(me|m|e)$/.test(v))h[k]=v;lsSet('salah_dhikr_h',JSON.stringify(h))}
@@ -2166,8 +2187,10 @@ function renderSlim(){ // Today's compact card: one line each, the full thing on
   try{const el=$('#slq'),C=qzCalc(),on=!!(C.rt||qzOn());el.hidden=!on;if(on){const per=qzPace(),done=qlToday();el.querySelector('small').textContent=C.rt?done+' of '+per+' made up'+(done>=per?' ✓':''):'All made up, alḥamdulillāh'}}catch(e){}
   try{const h=dkHist()[ymd(today0())]||'';$('#sld').querySelector('small').textContent='Morning '+(h.includes('m')?'✓':'not yet')+' · Evening '+(h.includes('e')?'✓':'not yet')}catch(e){}
   try{const n=NM[nmToday()];$('#sln').querySelector('small').textContent=n[2]+' · '+n[3]}catch(e){}
+  try{const[t,m]=qrLine(),el=$('#slk');el.querySelector('b').textContent=t;el.querySelector('small').textContent=m}catch(e){}
 }
 $('#slq').onclick=()=>showTab('track');
+$('#slk').onclick=()=>{if(KH.finishedToday()&&!KH.plan())khOpen();else qrOpenAt(KH.continuePage())};
 $('#sld').onclick=()=>{const h=dkHist()[ymd(today0())]||'';DKS=h.includes('m')&&!h.includes('e')?'e':(new Date().getHours()>=12&&!h.includes('e')?'e':'m');showTab('dhikr')};
 $('#sln').onclick=()=>{showTab('dhikr');DKS='n';renderDhikr();nmOpen(nmToday()+1)};
 function mjOpen(){$('#mjov').hidden=false}function mjClose(){$('#mjov').hidden=true}
@@ -3176,14 +3199,93 @@ window.qrBars=function(){const d=document.createElement('div');d.style.cssText='
   return {t,b}};
 function qrOpen(){const o=$('#qrov');if(!o.firstChild)o.innerHTML='<iframe src="quran.html" title="Qur\'ān" style="border:0;width:100%;height:100%"></iframe>';o.hidden=false;document.body.style.overflow='hidden';
   try{const w=o.firstChild.contentWindow,q=qrBars();if(w&&w.qrInsets)w.qrInsets(q.t,q.b)}catch(e){}}
-function qrClose(){$('#qrov').hidden=true;document.body.style.overflow='';try{const n=+localStorage.getItem('q_page');if(n)$('#qrinfo').textContent='Continue from page '+n+' of 847.'}catch(e){}}
+function qrClose(){$('#qrov').hidden=true;document.body.style.overflow='';renderQuran();try{if(KH.plan()&&KH.reminder())queueNotifs()}catch(e){}}
+function qrOpenAt(p){try{localStorage.setItem('q_page',String(p))}catch(e){}try{const f=$('#qrov iframe');if(f&&f.contentWindow&&f.contentWindow.qrGo)f.contentWindow.qrGo(p)}catch(e){}qrOpen()}
+window.qrRead=()=>{clearTimeout(qrRT);qrRT=setTimeout(renderQuran,300)};let qrRT=0;
+/* ---- Qur'ān daily: continue reading and the khatam plan (the shared code is in khatam.js) ---- */
+let QIDX=null;fetch('quran/index.json').then(r=>r.json()).then(d=>{QIDX=d;renderQuran()}).catch(()=>{});
+const qrSur=p=>QIDX&&QIDX.p&&QIDX.p[p-1]?' · '+KH.SUR[QIDX.p[p-1][0]-1]:'';
+function qrLine(){ // Today: the Qur'ān in one line
+  if(KH.finishedToday())return['Khatam complete ✓','Mā shā’ Allāh. Plan another one any time.'];
+  const st=KH.status();
+  if(st){if(st.late)return["Qur'ān",'Finish date passed · '+st.left+' pages left · page '+st.next];
+    if(st.done>=st.target)return["Qur'ān",'Today’s '+st.target+' pages done ✓ · next page '+st.next];
+    return["Qur'ān",st.done?st.done+' of '+st.target+' pages today · page '+st.next:'Today '+st.target+' pages · from page '+st.next]}
+  const n=KH.lastPage(),r=KH.readToday();
+  if(n>1||r)return["Qur'ān",'Continue from page '+n+qrSur(n)+(r?' · '+r+' page'+(r>1?'s':'')+' today':'')];
+  return["Qur'ān",'Open the 13-line muṣḥaf'];
+}
+function renderQuran(){
+  try{const st=KH.status(),n=KH.lastPage(),h=KH.history();
+    $('#qrinfo').textContent=st?'Khatam: page '+st.next+' of 847 · finish by '+fmt(KH.day(st.k.e)):KH.finishedToday()?'Khatam complete ✓ Mā shā’ Allāh.':n>1?'Continue from page '+n+' of 847.':'The 13-line Indo-Pak muṣḥaf, page by page. Works offline.';
+    $('#qrkh').innerHTML=st?'<span class="bar"><i style="width:'+Math.max(2,st.pct)+'%"></i></span><p>'+(st.done>=st.target?'Today’s '+st.target+' pages are done ✓':'Today: '+st.done+' of '+st.target+' pages')+'</p>':h.length?'<p class="mu" style="margin:0">Khatams completed: '+h.length+'</p>':'';
+    $('#khbtn').textContent=st?'Khatam plan':'Plan a khatam';$('#qropen').textContent=st?'Continue':"Open the Qur'ān"}catch(e){}
+  try{renderSlim()}catch(e){}
+  try{if(!$('#khov').hidden&&KM==='v')khRender()}catch(e){}
+}
+/* the khatam sheet: 'v' shows the plan, 's' sets it up */
+let KM='s',KF=1,KBY='d',KD='',KDN=30,KP=0;
+const KDAYS=[[30,'1 month'],[60,'2 months'],[90,'3 months'],[180,'6 months'],[365,'1 year']],KPPD=[[2,'2'],[5,'5'],[10,'10'],[20,'20'],[29,'1 juz']];
+function khOpen(){KM=KH.plan()?'v':'s';if(KM==='s')khReset();$('#khov').hidden=false;khRender()}
+function khClose(){$('#khov').hidden=true;renderQuran()}
+window.khOpen=khOpen;
+/* tapping the Qur'ān reminder opens the Qur'ān where you stopped */
+try{if(LN)Promise.resolve(LN.addListener('localNotificationActionPerformed',a=>{try{const x=a&&a.notification&&a.notification.extra;if(x&&x.q)setTimeout(()=>qrOpenAt(KH.continuePage()),400)}catch(e){}})).catch(()=>{})}catch(e){}
+function khReset(){const k=KH.plan();KF=k?Math.min(847,k.n):KH.lastPage()>1?KH.lastPage():1;KBY='d';KDN=k?0:30;KD=k?k.e:'';KP=0}
+function khEnd(){return KBY==='p'?KH.endFor(KF,KP||5):KDN?KH.ymd(addDays(today0(),KDN-1)):KD||KH.ymd(addDays(today0(),29))}
+function juzWord(pd){const j=pd/28.2;return j>=.9?' (about '+(Math.round(j)===1?'1 juz':Math.round(j)+' juz')+')':j>=.45?' (about half a juz)':''}
+function khRender(){const b=$('#khb'),k=KH.plan(),st=KH.status(),rm=KH.reminder(),hist=KH.history();
+  const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'"'+(String(o[0])===String(cur)?' class="on"':'')+'>'+o[1]+'</button>').join('')+'</div>';
+  const remind='<h4>Daily reminder</h4>'+seg('khr',[['','Off'],['f','After Fajr'],['e','After Esha']],rm)+'<p class="mu kh-note">Skipped on days you have already read your pages.</p>';
+  $('#kht').textContent=KM==='v'?'Your khatam':k?'Change the plan':'Plan a khatam';
+  if(KM==='v'&&st){
+    const d0=KH.day(st.k.d0),late=st.late,up=!late&&st.target>Math.ceil(st.pp*1.25)&&st.done<st.target;
+    b.innerHTML='<div class="kh-big">Page '+st.next+' <small>of 847'+qrSur(st.next)+'</small></div><span class="bar"><i style="width:'+Math.max(2,st.pct)+'%"></i></span>'
+      +'<p class="mu kh-note">'+st.pct+'% read · started '+fmt(d0)+'</p>'
+      +'<div class="kh-today">'+(st.done>=st.target?'<b>✓</b> Today’s '+st.target+' pages are done. Mā shā’ Allāh.':'Today: <b>'+st.done+' of '+st.target+'</b> pages')+'</div>'
+      +'<p class="kh-note">'+(late?'Your finish date ('+fmt(KH.day(st.k.e))+') has passed. Pick a new date to keep going.':'Finish by <b>'+fmt(KH.day(st.k.e))+'</b> · '+st.daysLeft+' day'+(st.daysLeft>1?'s':'')+' left')+'</p>'
+      +(up?'<p class="mu kh-note">Some days were missed, so each day’s share went up a little. You can give yourself more time with “Change the finish date”.</p>':'')
+      +'<div class="row"><button class="pri" id="khgo">Continue from page '+st.next+'</button></div>'
+      +remind
+      +'<h4>Reading from a printed muṣḥaf?</h4><p class="mu kh-note">Tell the app which page you are on now.</p><div class="kh-pg"><input type="number" id="khpg" inputmode="numeric" min="1" max="847" placeholder="Page 1–847"><button id="khpgs">Save</button></div>'
+      +'<div class="row"><button id="khchg">Change the finish date</button><button id="khstop">Stop the plan</button></div>';
+    return}
+  const from=[[1,'Page 1']];const here=k?Math.min(847,k.n):KH.lastPage();if(here>1)from.push([here,'Page '+here+(k?' (your khatam)':' (where you are)')]);
+  if(!from.some(o=>o[0]===KF))KF=from[from.length-1][0];
+  const end=khEnd(),pd=KBY==='p'?(KP||5):KH.perDayFor(KF,end);
+  b.innerHTML='<p class="mu kh-note" style="margin-top:0">Choose when you would like to finish the whole Qur’ān. The app works out the pages for each day and keeps your place.</p>'
+    +(from.length>1?'<h4>Start from</h4>'+seg('khf',from,KF):'')
+    +'<h4>Finish</h4>'+seg('khby',[['d','By a date'],['p','Pages a day']],KBY)
+    +(KBY==='d'?'<div class="chips" id="khd">'+KDAYS.map(o=>'<button data-v="'+o[0]+'"'+(KDN===o[0]?' class="on"':'')+'>'+o[1]+'</button>').join('')+'<input type="date" id="khdt" aria-label="Pick a finish date" min="'+KH.today()+'" value="'+(KDN?'':KD)+'"></div>'
+      :'<div class="chips" id="khp">'+KPPD.map(o=>'<button data-v="'+o[0]+'"'+((KP||5)===o[0]?' class="on"':'')+'>'+o[1]+'</button>').join('')+'</div>')
+    +'<p class="kh-sum">About <b>'+pd+' page'+(pd>1?'s':'')+' a day</b>'+juzWord(pd)+'. You will finish by <b>'+fmt(KH.day(end))+'</b>.</p>'
+    +remind
+    +'<div class="row">'+(k?'<button id="khback">Cancel</button>':'')+'<button class="pri" id="khstart">'+(k?'Save':'Start the plan')+'</button></div>'
+    +(hist.length?'<p class="mu kh-note" style="margin-top:12px">Khatams completed with the app: '+hist.length+' · the last on '+fmt(KH.day(hist[hist.length-1].e))+'</p>':'');
+}
+$('#khb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement&&b.parentElement.id,v=b.dataset.v;
+  if(g==='khr'){KH.setReminder(v);khRender();queueNotifs();return}
+  if(g==='khf'){KF=+v;khRender();return}
+  if(g==='khby'){KBY=v;khRender();return}
+  if(g==='khd'){KDN=+v;KD='';khRender();return}
+  if(g==='khp'){KP=+v;khRender();return}
+  if(b.id==='khstart'){KH.start(KF,khEnd());KM='v';khRender();renderQuran();queueNotifs();return}
+  if(b.id==='khback'){KM='v';khRender();return}
+  if(b.id==='khchg'){khReset();KM='s';khRender();return}
+  if(b.id==='khgo'){khClose();qrOpenAt(KH.continuePage());return}
+  if(b.id==='khpgs'){const p=Math.round(+$('#khpg').value);if(p>=1&&p<=847){KH.setPage(p);try{localStorage.setItem('q_page',String(p))}catch(x){}khRender();renderQuran()}else $('#khpg').placeholder='Enter 1 to 847';return}
+  if(b.id==='khstop'){if(b.dataset.ok){KH.stop();KM='s';khReset();khRender();renderQuran();queueNotifs()}else{b.dataset.ok=1;b.textContent='Tap again to stop'}return}};
+$('#khb').addEventListener('change',e=>{if(e.target.id==='khdt'&&e.target.value){KD=e.target.value;KDN=0;khRender()}});
+$('#khx').onclick=khClose;$('#khov').onclick=e=>{if(e.target.id==='khov')khClose()};
+$('#khbtn').onclick=khOpen;
+renderQuran();
 window.qrClose=qrClose;
-$('#qrbtn').onclick=qrOpen;$('#qropen').onclick=qrOpen;
-try{const n=+localStorage.getItem('q_page');if(n>1)$('#qrinfo').textContent='Continue from page '+n+' of 847.'}catch(e){}
+$('#qrbtn').onclick=qrOpen;$('#qropen').onclick=()=>qrOpenAt(KH.continuePage());
 window.salahBack=function(){
   if(!$('#qrov').hidden){try{const f=$('#qrov iframe');if(f&&f.contentWindow.qrBack&&f.contentWindow.qrBack())return true}catch(e){}qrClose();return true}
   if(!$('#lock').hidden)return false;
   if(!$('#mjov').hidden){mjClose();return true}
+  if(!$('#khov').hidden){khClose();return true}
   if(!$('#rov').hidden){rClose();return true}
   if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}

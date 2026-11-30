@@ -108,6 +108,10 @@ body.calm .foot{opacity:0;transform:translateY(100%);pointer-events:none}
 body.calm .toast{top:calc(var(--sat) + 14px)}
 .hint{position:fixed;left:50%;bottom:calc(var(--sab) + 150px);transform:translateX(-50%);background:rgba(11,61,39,.92);color:#f6efdc;font-size:13px;padding:8px 16px;border-radius:999px;z-index:7;pointer-events:none;transition:opacity .5s;white-space:nowrap}
 .ov .sheet{padding-bottom:var(--sab)}
+.kh p{margin:0 0 8px;line-height:1.45}.kbar{height:6px;border-radius:3px;background:rgba(184,145,63,.25);overflow:hidden;margin:0 0 10px}.kbar i{display:block;height:100%;background:#1f7a4d;border-radius:3px}
+.kdone{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(6,32,22,.82);padding:24px}.kdone>div{background:#fffdf6;color:#1d2a22;border:1px solid rgba(184,145,63,.6);border-radius:22px;padding:26px 22px;text-align:center;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.kdone .kd-ar{font-family:"Amiri Quran","Amiri",serif;font-size:30px;color:#9a7426;margin-bottom:6px}.kdone h3{margin:0 0 8px;font-size:22px}.kdone p{margin:0 0 10px;line-height:1.5}.kdone button{margin-top:6px;padding:12px 22px;border-radius:999px;border:0;background:#1f7a4d;color:#fbf4e2;font:inherit;font-weight:600}
+:root[data-theme="dark"] .kdone>div{background:#0f241b;color:#efe6cf}
 </style></head>
 <body>
 <div class="top"><button class="ib" id="cls" aria-label="Close">✕</button><b id="ttl">Al-Fātiḥah</b><small id="jz"></small>
@@ -117,8 +121,10 @@ body.calm .toast{top:calc(var(--sat) + 14px)}
 <div id="stage"><div class="toast" id="toast"></div><div class="book" id="book"></div></div>
 <div class="hint" id="hint">Tap the middle of the page for the menu</div>
 <div class="foot"><span class="pn" id="pn" role="button" tabindex="0" aria-label="Go to page"></span><input type="range" id="sl" min="1" max="847" value="1" aria-label="Scroll through pages"><div class="bubble" id="bub" hidden></div></div>
+<div class="kdone" id="kdone" hidden><div><div class="kd-ar" lang="ar">صَدَقَ اللّٰهُ الْعَظِيْمُ</div><h3>Khatam complete</h3><p>Mā shā’ Allāh. You have read the whole Qur’ān. May Allah accept it from you.</p><p id="khn"></p><button id="kdok">Alḥamdulillāh</button></div></div>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-label="Qur'ān index">
  <div class="sh-top"><h3>Index</h3><button class="sh-x" id="ovx" aria-label="Close index">✕</button></div>
+ <div class="src kh" id="khbox"></div>
  <div class="src" id="src" hidden>
   <p id="srcInfo"></p>
   <div class="r"><button id="cGet">Download colour pages</button><button id="cDel" hidden>Remove colour pages</button></div>
@@ -128,8 +134,9 @@ body.calm .toast{top:calc(var(--sat) + 14px)}
  <div class="tabs3" role="tablist"><button data-t="s" class="on">Surahs</button><button data-t="j">Juz</button><button data-t="b">Bookmarks</button></div>
  <div class="list" id="list"></div>
 </div></div>
+<script src="khatam.js"></script>
 <script>
-const SUR=["Al-Fātiḥah","Al-Baqarah","Āl ʿImrān","An-Nisāʾ","Al-Māʾidah","Al-Anʿām","Al-Aʿrāf","Al-Anfāl","At-Tawbah","Yūnus","Hūd","Yūsuf","Ar-Raʿd","Ibrāhīm","Al-Ḥijr","An-Naḥl","Al-Isrāʾ","Al-Kahf","Maryam","Ṭā Hā","Al-Anbiyāʾ","Al-Ḥajj","Al-Muʾminūn","An-Nūr","Al-Furqān","Ash-Shuʿarāʾ","An-Naml","Al-Qaṣaṣ","Al-ʿAnkabūt","Ar-Rūm","Luqmān","As-Sajdah","Al-Aḥzāb","Sabaʾ","Fāṭir","Yā Sīn","Aṣ-Ṣāffāt","Ṣād","Az-Zumar","Ghāfir","Fuṣṣilat","Ash-Shūrā","Az-Zukhruf","Ad-Dukhān","Al-Jāthiyah","Al-Aḥqāf","Muḥammad","Al-Fatḥ","Al-Ḥujurāt","Qāf","Adh-Dhāriyāt","Aṭ-Ṭūr","An-Najm","Al-Qamar","Ar-Raḥmān","Al-Wāqiʿah","Al-Ḥadīd","Al-Mujādilah","Al-Ḥashr","Al-Mumtaḥanah","Aṣ-Ṣaff","Al-Jumuʿah","Al-Munāfiqūn","At-Taghābun","Aṭ-Ṭalāq","At-Taḥrīm","Al-Mulk","Al-Qalam","Al-Ḥāqqah","Al-Maʿārij","Nūḥ","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyāmah","Al-Insān","Al-Mursalāt","An-Nabaʾ","An-Nāziʿāt","ʿAbasa","At-Takwīr","Al-Infiṭār","Al-Muṭaffifīn","Al-Inshiqāq","Al-Burūj","Aṭ-Ṭāriq","Al-Aʿlā","Al-Ghāshiyah","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Aḍ-Ḍuḥā","Ash-Sharḥ","At-Tīn","Al-ʿAlaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-ʿĀdiyāt","Al-Qāriʿah","At-Takāthur","Al-ʿAṣr","Al-Humazah","Al-Fīl","Quraysh","Al-Māʿūn","Al-Kawthar","Al-Kāfirūn","An-Naṣr","Al-Masad","Al-Ikhlāṣ","Al-Falaq","An-Nās"];
+const SUR=KH.SUR;
 const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 let Q=null,P=1,BM=[],PINFO=[],SSTART=[],JSTART=[],TAB='s';
 const $=s=>document.querySelector(s),N=847;
@@ -196,10 +203,19 @@ function prefetch(){if(PDF){render(P+1);render(P-1)}}
 const book=$('#book');let cur,under=null,busy=false;
 function mk(cls){const d=document.createElement('div');d.className='page '+(cls||'');book.appendChild(d);return d}
 function calm(on){document.body.classList.toggle('calm',on);if(on){const h=$('#hint');if(h&&!h.dataset.seen){h.dataset.seen=1;setTimeout(()=>h.style.opacity=0,3500)}}}
-function show(p){book.innerHTML='';cur=mk();draw(cur,p);under=null;P=p;bar();save();prefetch()}
+function show(p,jump){if(!jump&&PDF&&p===P+1)didRead(P);clearTimeout(lastT);if(p===N)lastT=setTimeout(()=>{if(P===N)didRead(N)},20000);
+  book.innerHTML='';cur=mk();draw(cur,p);under=null;P=p;bar();save();prefetch()}
+/* reading log and khatam: a page counts once you turn on past it (the last page after 20 seconds) */
+let lastT=0;
+function didRead(p){let r=null;try{r=KH.read(p)}catch(e){}
+  if(r==='goal'){const st=KH.status();setTimeout(()=>toast('Today’s '+st.target+' pages done ✓  Mā shā’ Allāh',3200),1500)}
+  if(r==='done')setTimeout(khDone,600);
+  try{parent.qrRead&&parent.qrRead()}catch(e){}}
+function khDone(){const n=KH.history().length;$('#khn').textContent=n>1?'That’s khatam number '+n+'.':'';$('#kdone').hidden=false}
+window.qrGo=p=>{p=Math.min(N,Math.max(1,Math.round(+p)||1));if(PDF&&Q){if(p!==P){calm(false);show(p,true)}}else P=p};
 function bar(){const i=PINFO[P];$('#ttl').textContent=SUR[i.s-1];$('#jz').textContent='Juz '+i.j;$('#pn').textContent=P+' / '+N;$('#sl').value=P;
   const on=BM.some(b=>b.p===P);$('#bm').classList.toggle('on',on);$('#bm').setAttribute('aria-pressed',on)}
-let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
+let tt;function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||1800)}
 function crossed(a,b){ // tell the reader when a turn enters a new surah or juz
   const h=Q.h[b-1];
   if(h&&b>a)toast('Sūrah '+SUR[h-1]+' begins');else if(PINFO[a].j!==PINFO[b].j)toast('Juz '+PINFO[b].j);}
@@ -251,7 +267,16 @@ function list(){const L=$('#list');let h='';
   if(TAB==='b')h=BM.length?BM.map(b=>'<button class="row" data-p="'+b.p+'"><span class="no">🔖</span><span class="nm">Page '+b.p+'<small>'+SUR[PINFO[b.p].s-1]+' · Juz '+PINFO[b.p].j+' · '+new Date(b.t).toLocaleDateString()+'</small></span><span class="pg" data-del="'+b.p+'" aria-label="Remove bookmark">✕</span></button>').join(''):'<div class="empty">No bookmarks yet. Tap 🔖 at the top to bookmark a page.</div>';
   L.innerHTML=h;const c=L.querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
   document.querySelectorAll('.tabs3 button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB))}
-function openIdx(){$('#ov').hidden=false;list();srcUI();openIdxSrc()}function closeIdx(){$('#ov').hidden=true}
+function khUI(){const b=$('#khbox'),st=KH.status();
+  if(!st){b.innerHTML='<p><b>Khatam plan</b><br>Pick a date to finish the whole Qur’ān and the app works out a few pages for each day.</p><div class="r"><button id="khplan">Plan a khatam</button></div>';return}
+  const d=st.done>=st.target;
+  b.innerHTML='<p><b>Khatam · page '+st.next+' of '+N+'</b><br>'+(d?'Today’s '+st.target+' pages are done ✓':'Today: '+st.done+' of '+st.target+' pages')+'</p><div class="kbar"><i style="width:'+Math.max(2,st.pct)+'%"></i></div>'
+   +'<div class="r">'+(P!==st.next?'<button id="khgo">Go to page '+st.next+'</button>':'')+(P!==st.next?'<button id="khmv">My khatam is here (page '+P+')</button>':'<button id="khplan">Khatam plan</button>')+'</div>'}
+$('#khbox').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='khgo'){closeIdx();show(KH.status().next,true)}
+  if(b.id==='khmv'){if(b.dataset.ok){KH.setPage(P);toast('Your khatam continues from page '+P);khUI();try{parent.qrRead&&parent.qrRead()}catch(x){}}else{b.dataset.ok=1;b.textContent='Tap again to move it to page '+P}}
+  if(b.id==='khplan'){try{parent.qrClose();parent.khOpen()}catch(x){}}};
+function openIdx(){$('#ov').hidden=false;khUI();list();srcUI();openIdxSrc()}function closeIdx(){$('#ov').hidden=true}
 $('#idx').onclick=openIdx;$('#pn').onclick=()=>{openIdx();setTimeout(()=>$('#jp').focus(),50)};$('#ovx').onclick=closeIdx;
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeIdx()};
 document.querySelector('.tabs3').onclick=e=>{const b=e.target.closest('button');if(b){TAB=b.dataset.t;list()}};
@@ -290,7 +315,8 @@ $('#cDel').onclick=async()=>{if(PV==='colour')await usePV('plain');try{CST=await
 async function openIdxSrc(){await cStatus();srcUI()}
 
 /* the phone's back button closes the index before it closes the reader */
-window.qrBack=()=>{if(!$('#ov').hidden){closeIdx();return true}return false};
+window.qrBack=()=>{if(!$('#kdone').hidden){$('#kdone').hidden=true;return true}if(!$('#ov').hidden){closeIdx();return true}return false};
+$('#kdok').onclick=()=>{$('#kdone').hidden=true};
 $('#cls').onclick=()=>{try{parent.qrClose()}catch(e){history.back()}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(PDF)show(P)},200)});
 fetch('quran/index.json').then(r=>r.json()).then(async d=>{Q=d;index();bar();cur=mk();cur.classList.add('scan');cur.innerHTML='<div class="wait">Opening the Qur\'ān…</div>';
