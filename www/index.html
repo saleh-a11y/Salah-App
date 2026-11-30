@@ -665,6 +665,9 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .hr button[data-ack]{background:none;color:inherit;border-color:var(--bd)}
 .hwarn{border-color:#e0a46b;background:linear-gradient(180deg,#fff7ec,#fdecd8)}.hwarn b{color:#9a4a1e}
 [data-theme="dark"] .hwarn{background:linear-gradient(180deg,#2b221a,#241c15)}[data-theme="dark"] .hwarn b{color:#f0b37e}
+.hsheet .fmtop h3{flex:1;margin:0}.hsheet .fmtop button{border:0;background:none;font-size:20px;color:inherit;padding:4px 8px}
+.hbody{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 4px 6px}
+#hsum.bad{color:#b4552d;font-weight:600}#hsum.good{color:var(--em)}
 </style>
 </head>
 <body>
@@ -796,13 +799,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 <div class="pane" id="p_more" hidden>
 <div class="card"><h2 class="serif">Qur'ān</h2><p class="mu" style="margin:0 0 10px" id="qrinfo">The 13-line Indo-Pak muṣḥaf, page by page. Works offline.</p><button class="pri" id="qropen" style="width:100%">Open the Qur'ān</button></div>
 <div class="card"><h2 class="serif">Qibla</h2><p class="mu" style="margin:0 0 10px">A compass that points to the Ka‘bah. Also on the compass button at the top of every page.</p><button class="pri" id="qbopen" style="width:100%">Open the Qibla compass</button></div>
-<div class="card" id="hcard" hidden>
-<h2 class="serif">Adhān health</h2>
-<p id="hsum" style="margin:0 0 6px;font-weight:600"></p>
-<div id="hrows"></div>
-<div class="row" style="margin-top:10px"><button id="hre">Check again</button></div>
-<small class="mu">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small>
-</div>
+<div class="card" id="hcard" hidden><h2 class="serif">Adhān health</h2><p class="mu" id="hsum" style="margin:0 0 10px"></p><button class="pri" id="hopen" style="width:100%">Open the adhān check</button></div>
 <div class="card" id="ncard">
 <h2 class="serif">Prayer notifications</h2>
 <p id="nst" class="mu"></p>
@@ -864,6 +861,12 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="hov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="hovt">
+<div class="fmtop"><h3 id="hovt">Adhān health</h3><button id="hx" aria-label="Close">✕</button></div>
+<div class="hbody"><p id="hsum2" style="margin:0 0 4px;font-weight:600"></p><div id="hrows"></div>
+<div class="row" style="margin-top:10px"><button id="hre">Check again</button></div>
+<small class="mu">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small></div>
+</div></div>
 <div class="ov" id="qbov" hidden><div class="sheet qbsheet" role="dialog" aria-labelledby="qbt">
 <div class="fmtop"><h3 id="qbt">Qibla</h3><button id="qbx" aria-label="Close">✕</button></div>
 <div id="qbdial"></div>
@@ -1328,7 +1331,9 @@ function renderHealth(){
   if(!HL||!S.pub){card.hidden=true;warn.hidden=true;return}
   card.hidden=false;
   const rows=(HL.rows||[]).concat(hExtra()),miss=HL.missed||[],bad=rows.filter(r=>!r.ok&&r.sev==='bad'),wrn=rows.filter(r=>!r.ok&&r.sev!=='bad'),n=bad.length+miss.length;
-  $('#hsum').textContent=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
+  const sum=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
+  $('#hsum').textContent=sum;$('#hsum').className=n?'bad':'good';$('#hsum2').textContent=sum;
+  $('#hopen').textContent=n?'Fix the adhān ('+n+')':'Open the adhān check';
   const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',board:'Refresh',backup:'Back up',update:'Update'};
   const t=x=>String(x||'').replace(/\s*·.*$/,'');
   $('#hrows').innerHTML=miss.map(m=>'<div class="hr bad"><i>!</i><span><b>'+esc(t(m.title))+' didn’t play</b> ('+esc(hWhen(m.at))+').<br><small class="mu">Likely reason: '+esc(m.reason)+'</small></span><button data-ack="'+esc(m.key)+'">Got it</button></div>').join('')
@@ -1347,13 +1352,19 @@ $('#hrows').onclick=async e=>{
     else if(f==='update'){const u=$('#ug');u&&u.click()}
   }catch(x){}
   setTimeout(healthCheck,1500)};
-$('#hre').onclick=()=>{$('#hsum').textContent='Checking…';healthCheck()};
-document.addEventListener('click',e=>{if(e.target.closest('#hgo')){showTab('more');setTimeout(()=>{const c=$('#hcard');c&&c.scrollIntoView({behavior:'smooth',block:'start'})},250)}});
+$('#hre').onclick=()=>{$('#hsum2').textContent='Checking…';healthCheck()};
+function hOpen(){$('#hov').hidden=false;healthCheck()}
+function hClose(){$('#hov').hidden=true}
+$('#hopen').onclick=hOpen;$('#hx').onclick=hClose;
+$('#hov').onclick=e=>{if(e.target.id==='hov')hClose()};
+document.addEventListener('click',e=>{if(e.target.closest('#hgo'))hOpen()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healthCheck,1500)});
 
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:10,d:'30 Nov 2026',t:'Tidier adhān check',items:[
+    '<b>Adhān health</b> is now a short line in Settings with one button. Tap <b>Open the adhān check</b> to see all the ticks.']},
   {n:9,d:'30 Nov 2026',t:'Adhān health check',items:[
     '<b>Adhān health.</b> Settings now starts with one card that checks everything the adhān needs: the alarm is booked, battery, notifications and volumes. Anything wrong has a Fix button.',
     '<b>Warned in time.</b> Every night at 21:00 your phone checks again. If something would stop Fajr, you get a warning while there’s still time to fix it.',
@@ -3094,6 +3105,7 @@ try{const n=+localStorage.getItem('q_page');if(n>1)$('#qrinfo').textContent='Con
 window.salahBack=function(){
   if(!$('#qrov').hidden){try{const f=$('#qrov iframe');if(f&&f.contentWindow.qrBack&&f.contentWindow.qrBack())return true}catch(e){}qrClose();return true}
   if(!$('#lock').hidden)return false;
+  if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}
   if(!$('#qzov').hidden){qzClose();return true}
   if(!$('#fmov').hidden){closeFinder();return true}
