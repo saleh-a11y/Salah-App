@@ -275,6 +275,9 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 .fmi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;padding:11px 12px;border-radius:14px;background:var(--bg);min-height:52px}
 .fmi span{flex:1;min-width:0}.fmi b{display:block;font-weight:600}.fmi small{display:block;font-size:12px;color:var(--mu)}
 .fmi i{font-style:normal;color:var(--gold);font-weight:600}.fmi.got{opacity:.55}.fmi.alt{background:none;border-style:dashed}
+.hlog{margin:0;padding:0;list-style:none}#hlog h4{margin:16px 0 4px;font-size:15px;font-weight:600}.hlog li{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.hlog li:first-child{border-top:0}
+.hlog time{flex:none;width:76px;color:var(--mu,#7a7466);font-size:13px}.hlog i{font-style:normal;flex:none;width:14px;text-align:center;color:var(--em);font-weight:700}.hlog i.bad{color:#b0473a}
+.lvh{margin:18px 0 6px;font-size:15px}.lvpd{margin-top:8px}.lvpd summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--em);font-weight:600}#lvall{margin:2px 0 6px}
 .nchk{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);font-size:14px}
 .nchk h4{margin:0 0 6px;font-size:14px;font-weight:600}.nchk p{margin:4px 0}.nchk .w{color:#b0473a}.nchk .g{color:var(--em)}
 .nchk ul{margin:6px 0 0;padding:0;list-style:none}.nchk li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--bd);font-size:13px}.nchk li:first-child{border-top:0}
@@ -823,29 +826,27 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <h2 class="serif">Prayer notifications</h2>
 <p id="nst" class="mu"></p>
 <div id="nopts">
-<label class="tg"><input type="checkbox" id="n_adh"><span>Adhān at prayer time<small class="mu" id="n_adh_s">Plays the adhān when each prayer is called</small></span></label>
-<label class="tg"><input type="checkbox" id="n_pre"><span>15 minutes before each prayer time starts<small class="mu">e.g. "Asr in 15 minutes"</small></span></label>
-<label class="tg"><input type="checkbox" id="n_jam"><span>8 minutes before masjid jamā'ah<small class="mu" id="n_jam_s">Your masjid's iqāmah times · Jumu'ah khutbah on Fridays</small></span></label>
-<label class="tg"><input type="checkbox" id="n_jum"><span>Jumu'ah morning reminder<small class="mu">Fridays at 08:00 · Sūrah al-Kahf, ghusl and the khutbah time</small></span></label>
-<label class="tg"><input type="checkbox" id="n_rm"><span>Ramaḍān: sehri and ifṭār<small class="mu">30 minutes before sehri ends, and at ifṭār</small></span></label>
-<label class="tg"><input type="checkbox" id="n_end"><span>10 minutes before a prayer's time ends<small class="mu">Only if you haven't ticked it yet</small></span></label>
+<label class="tg"><input type="checkbox" id="n_adh"><span>Adhān at prayer time<small class="mu" id="n_adh_s">When each prayer time starts</small></span></label>
+<label class="tg"><input type="checkbox" id="n_pre"><span>15 minutes before each prayer time starts</span></label>
+<label class="tg"><input type="checkbox" id="n_jam"><span>8 minutes before masjid jamā'ah<small class="mu" id="n_jam_s">Also before the Jumu'ah khutbah</small></span></label>
+<label class="tg"><input type="checkbox" id="n_jum"><span>Jumu'ah morning reminder<small class="mu">Fridays 08:00 · Sūrah al-Kahf and ghusl</small></span></label>
+<label class="tg"><input type="checkbox" id="n_rm"><span>Ramaḍān: sehri and ifṭār</span></label>
+<label class="tg"><input type="checkbox" id="n_end"><span>10 minutes before a prayer's time ends<small class="mu">Only if it isn't ticked yet</small></span></label>
 </div>
 <div class="row" style="margin-top:10px"><button class="pri" id="non" hidden>Turn on notifications</button><button id="nex" hidden>Allow exact timing</button></div>
-<div class="row" style="margin-top:8px"><button id="nadt" hidden>Test the adhān (in 5 seconds)</button></div>
-<div id="nchk" class="nchk" hidden></div>
 </div>
 <div class="card" id="lvcard" hidden>
 <h2 class="serif">Live from your masjid</h2>
 <p class="mu" id="lvst" style="margin:0 0 10px"></p>
 <div class="row"><button class="pri" id="lvplay">▶ Listen live</button><button id="lvchg">Change stream</button></div>
-<div class="row" style="margin-top:8px"><button id="lvtest">Test the live adhān (in 1 minute)</button></div><small class="mu" id="lvtmsg"></small>
-<div id="lvedit" hidden style="margin-top:10px"><p class="mu" style="margin:0 0 6px;font-size:13px">Paste the masjid's LiveMasjid link (e.g. livemasjid.com/beyerspark) or just its name on LiveMasjid.</p><input id="lvin" type="text" placeholder="livemasjid.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"><div class="row" style="margin-top:8px"><button class="pri" id="lvsave">Save</button><button id="lvcan">Cancel</button></div><small id="lvmsg" class="mu"></small></div>
-<h3 style="margin:16px 0 4px;font-size:15px">At adhān time, play</h3>
-<div id="lvpr"></div>
-<small class="mu" id="lvprs">Live listens for the masjid's own adhān from 2 minutes before the board's adhān time. If the masjid isn't on air by 4 minutes after, the recorded adhān plays instead.</small>
-<h3 style="margin:18px 0 4px;font-size:15px">When the masjid goes live at other times</h3>
+<div id="lvedit" hidden style="margin-top:10px"><p class="mu" id="lvcur" style="margin:0 0 6px;font-size:13px"></p><p class="mu" style="margin:0 0 6px;font-size:13px">Paste the masjid's LiveMasjid link (e.g. livemasjid.com/beyerspark) or just its name on LiveMasjid.</p><input id="lvin" type="text" placeholder="livemasjid.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"><div class="row" style="margin-top:8px"><button class="pri" id="lvsave">Save</button><button id="lvcan">Cancel</button></div><small id="lvmsg" class="mu"></small></div>
+<h3 class="lvh">Adhān</h3>
+<div class="seg" id="lvall"><button data-v="0">Recorded</button><button data-v="1">Live</button></div>
+<small class="mu" id="lvprs"></small>
+<details class="lvpd" id="lvpd"><summary>Choose for each salāh</summary><div id="lvpr"></div></details>
+<h3 class="lvh">Bayāns and talks</h3>
 <div id="lvot"></div>
-<small class="mu" id="lvots">Notify sends “Jaami' Masjid is live” with a Listen button. Play starts it by itself. Either way it works with the app closed, using a quiet notification while it listens (a bit more battery and data). Broadcasts at adhān and salāh time follow the setting above.</small>
+<small class="mu" id="lvots"></small>
 </div>
 
 <div class="card" id="bkcard">
@@ -897,8 +898,11 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <div class="ov" id="hov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="hovt">
 <div class="fmtop"><h3 id="hovt">Adhān health</h3><button id="hx" aria-label="Close">✕</button></div>
 <div class="hbody"><p id="hsum2" style="margin:0 0 4px;font-weight:600"></p><div id="hrows"></div>
-<div class="row" style="margin-top:10px"><button id="hre">Check again</button></div>
-<small class="mu">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small></div>
+<div class="row" style="margin-top:10px"><button id="hre">Check again</button><button id="nadt" hidden>Test the adhān</button></div>
+<div class="row" style="margin-top:8px" id="lvtrow" hidden><button id="lvtest">Test the live adhān</button></div>
+<small class="mu" id="htmsg" aria-live="polite"></small>
+<div id="hlog"></div><div id="hguide"></div>
+<small class="mu" style="display:block;margin-top:10px">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small></div>
 </div></div>
 <div class="ov" id="qbov" hidden><div class="sheet qbsheet" role="dialog" aria-labelledby="qbt">
 <div class="fmtop"><h3 id="qbt">Qibla</h3><button id="qbx" aria-label="Close">✕</button></div>
@@ -1297,7 +1301,7 @@ async function scheduleNotifs(){
     if(native){try{await LN.deleteChannel({id:'adhan1'})}catch(e){}}else{try{await LN.createChannel(ADHAN_CH)}catch(e){}}
     const rest=(native?list.filter(n=>!isNat(n)):list).map(n=>{const o=Object.assign({},n);delete o.d;delete o.p;delete o.live;return o});
     if(rest.length)await LN.schedule({notifications:rest});
-    renderNotif(list[0]);
+    renderNotif(list.find(isAdhan)||list[0]);
   }catch(e){$('#nst').textContent='Couldn’t set up notifications. Open the app again to retry.'}
 }
 const queueNotifs=()=>{clearTimeout(NT);NT=setTimeout(scheduleNotifs,1500)};
@@ -1323,14 +1327,14 @@ async function renderNotif(next){
   const st=$('#nst');try{renderLive()}catch(e){}
   if(!LN){st.textContent='Notifications work in the Android app.';$('#nopts').hidden=true;$('#non').hidden=true;$('#nex').hidden=true;$('#nadt').hidden=true;return}
   ['adh','pre','jam','end','jum','rm'].forEach(k=>{$('#n_'+k).checked=NP[k];$('#n_'+k).disabled=!NP.on});$('#nadt').hidden=!NP.on;
-  $('#n_adh_s').textContent=(S.board?'At '+(S.bname||'your masjid')+'\'s adhān times':'When each prayer time starts')+(AP?' · full adhān, quiet when your phone is on silent or vibrate':'');
-  if(!S.board){$('#n_jam').disabled=true;$('#n_jam_s').textContent='Needs a masjid board · add one in settings (⚙︎)'}else $('#n_jam_s').textContent=(S.bname||'Your masjid')+' iqāmah times · Jumu\'ah khutbah on Fridays';
+  $('#n_adh_s').textContent=(S.board?'At '+(S.bname||'your masjid')+'’s adhān times':'When each prayer time starts')+(AP?' · quiet on silent':'');
+  if(!S.board){$('#n_jam').disabled=true;$('#n_jam_s').textContent='Needs a masjid board · add one in settings (⚙︎)'}else $('#n_jam_s').textContent='Also before the Jumu’ah khutbah';
   $('#non').hidden=NP.on;
   let exact=true;try{exact=(await LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){}
   $('#nex').hidden=!NP.on||exact;
   try{renderAdhanCheck()}catch(e){}
   if(!NP.on){st.textContent='Off. Turn them on to get reminders for each prayer.';return}
-  st.textContent=(next?'On · next: '+next.title.replace(/ in \d+ minutes| ends in \d+ minutes/,'')+' at '+hm((new Date(next.schedule.at)-today0())/6e4):'On')+(exact?'':' · Times may be a few minutes late until you allow exact timing.');
+  st.textContent=(next?(isAdhan(next)?'On · next adhān: '+next.title.replace(/ adhān.*$/i,'')+' at '+hm((new Date(next.schedule.at)-today0())/6e4+(next.live?2:0)):'On · next: '+next.title.replace(/ in \d+ minutes| ends in \d+ minutes/,'')+' at '+hm((new Date(next.schedule.at)-today0())/6e4)):'On')+(exact?'':' · Times may be a few minutes late until you allow exact timing.');
 }
 $('#non').onclick=async()=>{
   try{const p=await LN.requestPermissions();if(p.display!=='granted'){$('#nst').textContent='Notifications are blocked. Allow them for Salah Tracker in your phone’s settings.';return}}catch(e){return}
@@ -1340,18 +1344,18 @@ $('#nex').onclick=async()=>{try{await LN.changeExactNotificationSetting()}catch(
 ['adh','pre','jam','end','jum','rm'].forEach(k=>$('#n_'+k).onchange=e=>{NP[k]=e.target.checked;saveNP();queueNotifs()});
 $('#nadt').onclick=async()=>{
   if(!LN)return;
-  if(AP){try{await AP.test({delay:5000});$('#nst').textContent='Test adhān in 5 seconds. Lock your phone now to hear it the way it will play at prayer time. Tap “Stop adhān” on the notification to stop it.';setTimeout(()=>renderNotif(),20000);setTimeout(()=>renderAdhanCheck(),9000);return}catch(e){}}
+  if(AP){try{await AP.test({delay:5000});$('#htmsg').textContent='Test adhān in 5 seconds. Lock your phone now to hear it the way it will play at prayer time. Tap “Stop adhān” on the notification to stop it.';setTimeout(()=>renderNotif(),20000);setTimeout(hRecent,9000);setTimeout(hRecent,200000);return}catch(e){}}
   try{
     await LN.createChannel(ADHAN_CH);
     await LN.schedule({notifications:[{id:999,title:'Adhān test',body:'This is how the adhān will sound at prayer time.',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true},channelId:'adhan1'}]});
-    $('#nst').textContent='Test adhān in 5 seconds…';setTimeout(()=>renderNotif(),8000);
-  }catch(e){$('#nst').textContent='Couldn’t play the test. Check notifications are allowed.'}
+    $('#htmsg').textContent='Test adhān in 5 seconds…';setTimeout(()=>renderNotif(),8000);
+  }catch(e){$('#htmsg').textContent='Couldn’t play the test. Check notifications are allowed.'}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotifs()});
 
 /* ---- adhān health: everything the adhān needs, in one place (the phone checks again every night at 21:00) ---- */
 let HL=null;
-const hAgo=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<1440?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+const hAgo=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<90?'an hour ago':m<1440?Math.round(m/60)+' hours ago':m<2880?'a day ago':Math.round(m/1440)+' days ago'};
 const hWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 async function healthCheck(){
   if(!AP||!AP.health)return null;
@@ -1392,7 +1396,7 @@ $('#hrows').onclick=async e=>{
   }catch(x){}
   setTimeout(healthCheck,1500)};
 $('#hre').onclick=()=>{$('#hsum2').textContent='Checking…';healthCheck()};
-function hOpen(){$('#hov').hidden=false;healthCheck()}
+function hOpen(){$('#hov').hidden=false;healthCheck();hRecent()}
 /* first-time setup ends here: the phone settings the adhān needs, one tap each */
 let RMK='';
 async function rOpen(){if(!AP)return;$('#rov').hidden=false;try{const st=await AP.status();RMK=st&&st.maker||''}catch(e){}await healthCheck();renderReady()}
@@ -1434,11 +1438,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
-  {n:14,d:'30 Nov 2026',t:'Qur’ān every day',items:[
+  {n:14,d:'30 Nov 2026',t:'Qur’ān every day, and tidier screens',items:[
     '<b>Continue reading.</b> Today now has a Qur’ān line. Tap it to open the Qur’ān on the page where you stopped.',
     '<b>Plan a khatam.</b> Choose when you want to finish the whole Qur’ān, or how many pages a day, and the app works out each day’s pages. Go to More › Qur’ān › Plan a khatam.',
     '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.',
-    '<b>Tidier Today.</b> Qaḍā is in the Tracker tab, and adhkār and the Name of Allah are at the top of the Adhkār tab, so they are no longer repeated on Today.']},
+    '<b>Tidier Today.</b> Qaḍā is in the Tracker tab, and adhkār and the Name of Allah are at the top of the Adhkār tab, so they are no longer repeated on Today.',
+    '<b>Simpler settings.</b> Prayer notifications and Live from your masjid are shorter. The adhān tests and a list of recent adhāns are in the adhān check (More › Open the adhān check).']},
   {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
     '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
     '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
@@ -1555,17 +1560,23 @@ function renderLive(){
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
-  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air')+'<br><small>LiveMasjid stream: '+esc(o.slug)+(o.lm?' ('+esc(o.lm.slice(0,70))+')':'')+(LVDET&&!LVON?'<br>Last check: '+esc(LVDET)+' · '+new Date(LVT).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'')+'</small>';$('#lvplay').disabled=false;$('#lvchg').hidden=false}
+  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
+  try{$('#lvcur').textContent=o?'Now: livemasjid.com/'+o.slug+(o.lm?' ('+o.lm.slice(0,60)+')':''):''}catch(e){}
+  try{$('#lvtrow').hidden=!(o&&isMain())}catch(e){}
   $('#lvplay').textContent=LVPLAY?'■ Stop':'▶ Listen live';
   const mo=mainB(),mn=mo&&mo.name||'your masjid',ml=mo&&LV.s[mo.url];
-  $('#lvot').innerHTML=[['jm',"Jumu’ah bayān and khutbah"],['ot','Other bayāns and talks']].map(([k,l])=>'<div class="lvr"><span>'+l+'</span><span class="sg" data-k="'+k+'">'+['Off','Notify','Play'].map((t,v)=>'<button data-m="'+v+'" class="'+(LV[k]===v?'on':'')+'"'+(v&&!ml?' disabled':'')+'>'+t+'</button>').join('')+'</span></div>').join('');
-  $('#lvots').textContent=!ml?'Your main masjid ('+mn+') needs a LiveMasjid stream for this.':'For your main masjid, '+mn+'. Notify sends “'+mn+' is live” with a Listen button; Play starts it by itself. Both work with the app closed and without any extra notification: the app quietly checks every 2 minutes during Jumu’ah time (Fridays, from an hour before the Jumu’ah adhān) and every 10 minutes for other bayāns (not between 23:30 and 03:30), so it can take a few minutes to notice. Broadcasts at adhān and salāh time follow the setting above.';
+  $('#lvot').innerHTML=[['jm',"Jumu’ah bayān & khutbah"],['ot','Other bayāns']].map(([k,l])=>'<div class="lvr"><span>'+l+'</span><span class="sg" data-k="'+k+'">'+['Off','Notify','Play'].map((t,v)=>'<button data-m="'+v+'" class="'+(LV[k]===v?'on':'')+'"'+(v&&!ml?' disabled':'')+'>'+t+'</button>').join('')+'</span></div>').join('');
+  $('#lvots').textContent=!ml?'Your main masjid ('+mn+') needs a LiveMasjid stream for this.':'When '+mn+' is live outside salāh times. Notify sends a message, Play starts it by itself.';
   $('#lvpr').innerHTML=P.slice(0,5).map((p,i)=>'<div class="lvr"><span>'+p+' <span class="mu" style="font-size:13px">'+AR[i]+'</span></span><span class="sg" data-i="'+i+'"><button data-v="0" class="'+(LV.pr[i]?'':'on')+'">Recorded</button><button data-v="1" class="'+(LV.pr[i]?'on':'')+'"'+(ml?'':' disabled')+'>Live</button></span></div>').join('');
-  $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on the Today page to change this.':!NP.on?'Turn on prayer notifications above for this to work.':!NP.adh?'“Adhān at prayer time” is off, so salāhs set to Recorded stay quiet. Salāhs set to Live still play the masjid’s adhān (or the recording if it isn’t on air).':'Live listens for the masjid’s own adhān from 2 minutes before the board’s adhān time. If the masjid isn’t on air by 4 minutes after, the recorded adhān plays instead.';
+  const all=LV.pr.slice(0,5),mixed=all.some(v=>v)&&!all.every(v=>v);
+  $('#lvall').innerHTML='<button data-v="0"'+(!mixed&&!all[0]?' class="on"':'')+'>Recorded</button><button data-v="1"'+(!mixed&&all[0]?' class="on"':'')+(ml?'':' disabled')+'>Live</button>';
+  $('#lvpd summary').textContent=mixed?'Live for '+P.filter((p,i)=>all[i]).join(', ').replace(/, ([^,]*)$/,' and $1')+' · change':'Choose for each salāh';if(mixed)$('#lvpd').open=true;
+  $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on Today to change this.':!ml?'Needs a LiveMasjid stream for '+mn+'.':!NP.on?'Turn on prayer notifications for this to work.':!NP.adh&&!all.every(v=>v)?'“Adhān at prayer time” is off, so Recorded stays quiet. Live still plays.':'Live plays the masjid’s own adhān. If it isn’t on air, the recording plays.';
 }
 $('#lvplay').onclick=liveToggle;
-$('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot});const r=await LSP.testWait({seconds:60});$('#lvtmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#lvtmsg').textContent='Couldn’t set the test.'}};
+$('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot});const r=await LSP.testWait({seconds:60});$('#htmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#htmsg').textContent='Couldn’t set the test.'}};
 document.addEventListener('click',e=>{if(e.target.closest('#lvchip')){e.stopPropagation();liveToggle()}},true);
+$('#lvall').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;LV.pr=[0,0,0,0,0].map(()=>+b.dataset.v);saveLV();$('#lvpd').open=false;renderLive();queueNotifs()};
 $('#lvpr').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const i=+b.parentElement.dataset.i;LV.pr[i]=+b.dataset.v;saveLV();renderLive();queueNotifs()};
 $('#lvot').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;LV[b.parentElement.dataset.k]=+b.dataset.m;saveLV();liveCfg();renderLive()};
 $('#lvchg').onclick=()=>{$('#lvedit').hidden=false;$('#lvin').value=liveSlug()?'livemasjid.com/'+liveSlug():'';$('#lvmsg').textContent='';$('#lvin').focus()};
@@ -2838,32 +2849,26 @@ function relGuide(st){
     +'<div class="row"><button id="napp">Open app settings</button></div>'
     +'<p class="mu" style="font-size:12px;margin:8px 0 0">Then use “Test the adhān” and lock your screen to check.</p></details>';
 }
-async function renderAdhanCheck(){
-  const box=$('#nchk');if(!box)return;
-  if(!AP||!NP.on||!NP.adh){box.hidden=true;return}
-  let st;try{st=await AP.status()}catch(e){box.hidden=true;return}
-  const warn=[];
-  if(st.notifications===false)warn.push('Notifications for Salah Tracker are switched off in your phone’s settings.');
-  if(st.channelOff)warn.push('The “Adhān” notification category is switched off in your phone’s settings.');
-  if(st.ringer==='vibrate')warn.push('Your phone is on vibrate, so the adhān stays quiet.');
-  if(st.ringer==='silent')warn.push('Your phone is on silent, so the adhān stays quiet.');
-  if(st.alarmVol===0)warn.push('Your alarm volume is off. The adhān plays at alarm volume, so turn it up.');
-  else if(st.alarmMax&&st.alarmVol<st.alarmMax*0.3)warn.push('Your alarm volume is low ('+st.alarmVol+' of '+st.alarmMax+'). The adhān plays at alarm volume.');
-  if(st.exact===false)warn.push('Exact timing isn’t allowed, so the adhān may be late.');
-  const n=st.next,when=n?new Date(n.at):null;
-  const nx=n?'Next adhān: <b>'+esc((n.title||'').replace(/ adhān.*$/i,''))+'</b> at '+when.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+(dnOf(when)!==dnOf(new Date())?' tomorrow':'')+' <span class="g">✓ set</span>':'<span class="w">No adhān is set yet. Keep “Adhān” on and open the app once.</span>';
-  const log=(st.log||[]).slice(0,6);
-  const ck=st.clockNext?'<p class="mu" style="font-size:13px">⏰ Booked with Android as an alarm for '+new Date(st.clockNext).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+(dnOf(new Date(st.clockNext))!==dnOf(new Date())?' tomorrow':'')+', so it can’t be held back.</p>':'';
-  box.innerHTML='<h4>Adhān check</h4><p>'+nx+'</p>'+ck
-   +warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join('')
-   +(st.batteryFree===false?'<p class="w">⚠ Battery saving can delay or block the adhān.</p><button id="nbat">Let the adhān run in the background</button>':'')
-   +(st.exact===false?'<button id="nexa" style="margin-top:6px">Allow exact timing</button>':'')
-   +relGuide(st)
-   +(log.length?'<h4 style="margin-top:10px">What happened recently</h4><ul>'+log.map(e=>{const d=new Date(e.t);return '<li><time>'+d.toLocaleDateString(undefined,{weekday:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+'</time><span>'+esc((e.title||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test'))+(e.title?': ':'')+esc(adhanWhat(e.what||''))+'</span></li>'}).join('')+'</ul>':'<p class="mu" style="font-size:13px">Nothing recorded yet. After the next adhān (or the test), this shows whether it played.</p>');
-  box.hidden=false;
-  const b=$('#nbat');if(b)b.onclick=async()=>{try{await AP.openBattery()}catch(e){}};
-  const ex=$('#nexa');if(ex)ex.onclick=async()=>{try{await AP.openExact()}catch(e){}};
-  const as=$('#napp');if(as)as.onclick=async()=>{try{await AP.openAppSettings()}catch(e){}};
+function renderAdhanCheck(){if(!$('#hov').hidden)hRecent()}
+/* the adhān check: what happened at the last few adhāns, in plain words */
+function recentWhat(w){
+  if(/^waiting for the live|^alarm went off|^masjid already live|^nightly check|^live: notified|broadcast|^live: stream ended|quiet after the adhān|adhān time over|recorded adhān skipped|^playing/.test(w))return null;
+  if(/^live: playing/.test(w))return['✓','Live adhān from the masjid'];
+  if(/^not live at adhān time/.test(w))return['✓','Masjid wasn’t on air, so the recorded adhān played'];
+  if(/live adhān: phone on silent/.test(w))return['–','Stayed quiet: phone on silent'];
+  if(/^live: stopped/.test(w))return['■','Live stopped: another app took the sound'];
+  const a=adhanWhat(w);
+  if(/^✓ /.test(a))return['✓','Recorded adhān played in full'];
+  if(/^Stayed quiet|^Stopped/.test(a))return[/^Stayed/.test(a)?'–':'■',a];
+  return['!',a.replace(/^⚠ /,'')];
+}
+async function hRecent(){const L=$('#hlog'),G=$('#hguide');if(!L||!AP)return;
+  let st;try{st=await AP.status()}catch(e){return}
+  const mn=[S.bname,(mainB()||{}).name].filter(Boolean),nm=t=>{t=String(t||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test');return mn.includes(t)?'':t};
+  const lg=st.log||[],sal=(e,i)=>{if(!/^live: playing/.test(e.what||''))return nm(e.title);const w=lg.slice(i+1).find(x=>/waiting for the live/.test(x.what||'')&&e.t-x.t<15*6e4);return w?nm(w.title):''}; // a live adhān: name the salāh it was for
+  const ev=lg.map((e,i)=>{const r=recentWhat(e.what||'');return r&&{t:e.t,i:r[0],x:r[1],n:sal(e,i)}}).filter(Boolean).slice(0,6);
+  L.innerHTML=ev.length?'<h4>Recent adhāns</h4><ul class="hlog">'+ev.map(e=>'<li><time>'+esc(hWhen(e.t))+'</time><i class="'+(e.i==='!'?'bad':'')+'">'+e.i+'</i><span>'+(e.n?'<b>'+esc(e.n)+'</b> · ':'')+esc(e.x)+'</span></li>').join('')+'</ul>':'';
+  G.innerHTML=relGuide(st);const as=$('#napp');if(as)as.onclick=async()=>{try{await AP.openAppSettings()}catch(e){}};
 }
 
 
