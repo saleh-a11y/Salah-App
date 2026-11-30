@@ -261,6 +261,10 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 .msw button b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.msw button small{font-size:12px;color:var(--mu)}
 .msw button.on{background:var(--em);border-color:var(--em);color:#fbf4e2}.msw button.on small{color:#d6e8dc}
 .msw button.add{color:var(--gold);border-style:dashed;justify-content:center}
+.msw{overflow:visible;align-items:stretch}.msl{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.msl::-webkit-scrollbar{display:none}
+.msl.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.msw .msl button{padding:7px 12px;min-height:46px;max-width:46vw}.msw .msl button b{font-size:13.5px}.msw .msl button small{font-size:11.5px}
+.msw button.plus{flex:none;width:46px;min-height:46px;padding:0;align-items:center;font-size:24px;font-weight:400;line-height:1;margin:2px 0}
 .bl{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
 .bl span{flex:1;min-width:0}.bl b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl small{font-size:12px;color:var(--mu);overflow-wrap:anywhere}
 .bl button{padding:6px 10px;font-size:13px;min-height:36px}
@@ -1165,8 +1169,10 @@ function switchMasjid(url){
 }
 function renderSwitch(){
   const el=$('#msw');if(!el)return;
-  el.innerHTML=S.boards.map(b=>'<button data-mu="'+esc(b.url)+'" class="'+(b.url===S.board?'on':'')+'" aria-pressed="'+(b.url===S.board)+'"><b>'+esc(b.name||'Masjid board')+'</b><small>'+esc(b.town||'')+'</small></button>').join('')
-    +'<button class="add" id="madd">'+(S.boards.length?'+ Add':'+ Add your masjid')+'</button>';
+  el.innerHTML='<div class="msl">'+S.boards.map(b=>'<button data-mu="'+esc(b.url)+'" class="'+(b.url===S.board?'on':'')+'" aria-pressed="'+(b.url===S.board)+'"><b>'+esc(b.name||'Masjid board')+'</b><small>'+esc(b.town||'')+'</small></button>').join('')+'</div>'
+    +(S.boards.length?'<button class="add plus" id="madd" aria-label="Add a masjid">+</button>':'<button class="add" id="madd">+ Add your masjid</button>');
+  const l=el.querySelector('.msl'),on=l&&l.querySelector('.on'),fade=()=>{if(l)l.classList.toggle('more',l.scrollLeft+l.clientWidth<l.scrollWidth-4)};
+  if(on&&on.offsetLeft+on.offsetWidth>l.clientWidth)l.scrollLeft=on.offsetLeft-12;if(l){l.onscroll=fade;requestAnimationFrame(fade)}
 }
 $('#msw').onclick=e=>{const b=e.target.closest('[data-mu]');if(b)return switchMasjid(b.dataset.mu);if(e.target.closest('#madd'))openFinder(addFromToday,S.boards.map(b=>b.url))};
 function boardCache(){try{const c=JSON.parse(localStorage.getItem('salah_board'));if(c&&c.board&&c.t)return{[c.board]:c};return c&&typeof c==='object'?c:{}}catch(e){return{}}}
@@ -1763,7 +1769,7 @@ function renderCountdown(){
       +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+AR[x.i]+'</span></div>'
       +'<div class="cd-big'+(live?'':' done')+'"><small>'+(live?lw:'')+'</small><span class="cd-c" data-k="'+(live?live.k:'-')+'">'+(live?'':'✓ called')+'</span></div>'
       +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b>'+(b!==live&&b.at>now?'<span class="cd-pc" data-k="'+b.k+'"></span>':'')+'</span>').join('')+'</div>'
-      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+freshTxt()+(LVON&&liveSlug()?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
+      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
       +(S.trv>0&&x.jam&&x.jam>now?'<div class="cd-foot">Leave by <b>'+clock(new Date(x.jam-(S.trv+2)*6e4))+'</b> to catch '+(x.name==="Jumu'ah"?'the khutbah':"jamā'ah")+'</div>':'')
       +(cur?'<div class="cd-cur" id="cdcur" data-s="'+(+cur.start)+'" data-e="'+(+cur.end)+'" data-i="'+cur.i+'" data-d="'+ymd(cur.d)+'"></div>':'');
     renderToday();
