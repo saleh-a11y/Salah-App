@@ -672,6 +672,13 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain}
 .hsheet .hbody{flex:1;min-height:0;overscroll-behavior:contain}
 #roem{margin-top:10px;font-size:14px}#roem ol{margin:6px 0 0;padding-left:20px;line-height:1.45}#roem li{margin:5px 0}
+#p_today #tdots,#p_today #qzt{display:none!important}
+.slim{padding:4px 14px}.srow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid var(--bd);background:none;font:inherit;color:inherit;text-align:left}
+.srow:last-child{border-bottom:0}.si{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(31,122,77,.1);color:var(--em);font-size:16px}
+.st{flex:1;display:flex;flex-direction:column;min-width:0}.st small{color:var(--mu,#7a7466);font-size:13px;margin-top:2px}.chev{color:var(--gold);font-size:22px;line-height:1}
+.cd-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.alltimes{margin-left:auto;background:none;border:0;padding:4px 0;color:#e6c983;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.cd-pc{color:#f1d792;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 </head>
 <body>
@@ -722,10 +729,12 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <div class="card rm-card" id="rmcard" hidden></div>
 <div class="card" id="tcard"><h2 class="serif">Today's prayers</h2><p id="tdate" class="mu" style="margin:-2px 0 10px"></p><div id="tdots" class="tdots" role="img"></div><p id="hjt"></p><div id="tl"></div><small id="tm"></small><button id="exb" class="exb" hidden></button><div id="kahf" class="kahf" hidden></div>
 <details class="snd"><summary>Sunnah &amp; nafl <span id="snc" class="mu"></span></summary><div id="sn"></div></details></div>
+<div class="card slim" id="slim">
+<button class="srow" id="slq" hidden><span class="si">↺</span><span class="st"><b>Qaḍā today</b><small></small></span><span class="chev">›</span></button>
+<button class="srow" id="sld"><span class="si">✦</span><span class="st"><b>Adhkār</b><small></small></span><span class="chev">›</span></button>
+<button class="srow" id="sln"><span class="si" lang="ar">۞</span><span class="st"><b>Name of Allah for today</b><small></small></span><span class="chev">›</span></button>
+</div>
 <div class="card qz-today" id="qzt" hidden></div>
-<div class="card"><h2 class="serif">Adhkār today</h2><div id="dktoday"></div></div>
-<button class="card nm-today" id="nmtoday" aria-label="Name of Allah of the day"></button>
-<div class="card"><h2 class="serif">Masjid times</h2><div id="mj"></div></div>
 </div>
 <div class="pane" id="p_track" hidden>
 <div class="card qz-cta" id="qzcta" hidden><b class="serif">Work out your qaḍā properly</b><p class="mu">5 short questions: when you became baligh, the years you prayed, Witr and ḥayḍ. About 2 minutes.</p><button class="pri" id="qzgo">Start</button></div>
@@ -773,6 +782,8 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <p class="mu" style="margin:14px 0 2px;font-size:13px">Each prayer that month</p><div id="pper"></div></div>
 </div>
 <div class="pane" id="p_dhikr" hidden>
+<div class="card"><h2 class="serif">Adhkār today</h2><div id="dktoday"></div></div>
+<button class="card nm-today" id="nmtoday" aria-label="Name of Allah of the day"></button>
 <div class="card dk-head"><div class="seg" id="dkseg" role="group" aria-label="Morning, evening or the 99 Names"><button data-s="m">Morning</button><button data-s="e">Evening</button><button data-s="y">Mine</button><button data-s="n">99 Names</button></div>
 <div id="dkhead"><p id="dkst" style="margin:10px 0 0;font-size:14px"></p><span class="bar big"><i id="dkbar"></i></span>
 <p class="mu" style="margin:8px 0 0;font-size:12px">Tap a dhikr each time you say it. <button class="lnk" id="dkreset" style="font-size:12px">Start again</button></p>
@@ -865,6 +876,10 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="mjov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="mjt">
+<div class="fmtop"><h3 id="mjt">Masjid times</h3><button id="mjx" aria-label="Close">✕</button></div>
+<div class="hbody"><div id="mj"></div></div>
+</div></div>
 <div class="ov" id="rov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="rovt">
 <div class="fmtop"><h3 id="rovt">Make the adhān reliable</h3><button id="rx" aria-label="Close">✕</button></div>
 <div class="hbody"><p class="mu" style="margin:0 0 6px">Phones save battery by holding back alarms. These quick steps make sure the adhān always plays. Each one turns ✓ when it's done.</p>
@@ -1406,6 +1421,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
+    '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
+    '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
+    '<b>Two countdowns.</b> The Jamāʿah time now counts down too, next to the big adhān countdown.']},
   {n:12,d:'30 Nov 2026',t:'Easier setup on a new phone',items:[
     '<b>Make the adhān reliable.</b> When someone sets the app up for the first time, it now ends with a short checklist: notifications, alarms, battery and volume, one tap each, plus tips for their phone make.']},
   {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',items:[
@@ -1696,13 +1715,13 @@ function renderCountdown(){
     el.innerHTML='<div class="cd-top"><span class="lbl">Next prayer'+(tm?' · tomorrow':'')+'</span>'+(S.board?'<span class="cd-src">'+esc(S.bname||'Your masjid')+'</span>':'<span class="cd-src">Calculated</span>')+'</div>'
       +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+AR[x.i]+'</span></div>'
       +'<div class="cd-big'+(live?'':' done')+'"><small>'+(live?lw:'')+'</small><span class="cd-c" data-k="'+(live?live.k:'-')+'">'+(live?'':'✓ called')+'</span></div>'
-      +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b></span>').join('')+'</div>'
-      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+freshTxt()+(LVON&&liveSlug()?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'</div>':'')
+      +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b>'+(b!==live&&b.at>now?'<span class="cd-pc" data-k="'+b.k+'"></span>':'')+'</span>').join('')+'</div>'
+      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+freshTxt()+(LVON&&liveSlug()?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
       +(S.trv>0&&x.jam&&x.jam>now?'<div class="cd-foot">Leave by <b>'+clock(new Date(x.jam-(S.trv+2)*6e4))+'</b> to catch '+(x.name==="Jumu'ah"?'the khutbah':"jamā'ah")+'</div>':'')
       +(cur?'<div class="cd-cur" id="cdcur" data-s="'+(+cur.start)+'" data-e="'+(+cur.end)+'" data-i="'+cur.i+'" data-d="'+ymd(cur.d)+'"></div>':'');
     renderToday();
   }
-  boxes.forEach(b=>{const c=el.querySelector('.cd-c[data-k="'+b.k+'"]');if(c&&b.at>now)c.textContent=cdf(b.at-now)});
+  boxes.forEach(b=>{const c=el.querySelector('.cd-c[data-k="'+b.k+'"]');if(c&&b.at>now)c.textContent=cdf(b.at-now);const pc=el.querySelector('.cd-pc[data-k="'+b.k+'"]');if(pc&&b.at>now)pc.textContent=' · in '+cdf(b.at-now)});
   const cc=$('#cdcur');if(cc){const cs=+cc.dataset.s,ce=+cc.dataset.e,cur=now>=cs&&now<ce?{start:new Date(cs),end:new Date(ce),i:+cc.dataset.i,d:parse(cc.dataset.d)}:null;
     if(cur){const fr=Math.min(1,(now-cur.start)/(cur.end-cur.start)),left=Math.max(0,Math.round((cur.end-now)/6e4)),warn=left<=15,C=2*Math.PI*15,done=getMask(cur.d)>>cur.i&1;
       cc.className='cd-cur'+(warn&&!done?' warn':'');cc.innerHTML='<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" class="r0"/><circle cx="18" cy="18" r="15" class="r1" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)"/></svg><span><b>'+esc(P[cur.i])+' time</b> · '+(left>=60?Math.floor(left/60)+'h '+left%60+'m':left+'m')+' left'+(done?' · ✓ prayed':'')+'</span>'}else cc.remove()}
@@ -2143,7 +2162,18 @@ $('#lkon').onchange=async e=>{
 };
 
 /* qaḍā on the Today page */
-function renderQzToday(){
+function renderSlim(){ // Today's compact card: one line each, the full thing one tap away
+  try{const el=$('#slq'),C=qzCalc(),on=!!(C.rt||qzOn());el.hidden=!on;if(on){const per=qzPace(),done=qlToday();el.querySelector('small').textContent=C.rt?done+' of '+per+' made up'+(done>=per?' ✓':''):'All made up, alḥamdulillāh'}}catch(e){}
+  try{const h=dkHist()[ymd(today0())]||'';$('#sld').querySelector('small').textContent='Morning '+(h.includes('m')?'✓':'not yet')+' · Evening '+(h.includes('e')?'✓':'not yet')}catch(e){}
+  try{const n=NM[nmToday()];$('#sln').querySelector('small').textContent=n[2]+' · '+n[3]}catch(e){}
+}
+$('#slq').onclick=()=>showTab('track');
+$('#sld').onclick=()=>{const h=dkHist()[ymd(today0())]||'';DKS=h.includes('m')&&!h.includes('e')?'e':(new Date().getHours()>=12&&!h.includes('e')?'e':'m');showTab('dhikr')};
+$('#sln').onclick=()=>{showTab('dhikr');DKS='n';renderDhikr();nmOpen(nmToday()+1)};
+function mjOpen(){$('#mjov').hidden=false}function mjClose(){$('#mjov').hidden=true}
+document.addEventListener('click',e=>{if(e.target.closest('#mjopen'))mjOpen()});
+$('#mjx').onclick=mjClose;$('#mjov').onclick=e=>{if(e.target.id==='mjov')mjClose()};
+function renderQzToday(){try{renderSlim()}catch(e){}
   const el=$('#qzt');if(!el||!S.pub)return;
   const C=qzCalc();if(!C.rt&&!qzOn()){el.hidden=true;return}
   el.hidden=false;const per=qzPace(),done=qlToday();
@@ -2363,6 +2393,7 @@ $('#dklist').onclick=e=>{const ed=e.target.closest('[data-ed]'),sh=e.target.clos
 $('#dkseg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;DKS=b.dataset.s;renderDhikr();window.scrollTo(0,0)};
 $('#dkreset').onclick=()=>{dkLoad();DKST[DKS]={};dkSave();renderDhikr();window.scrollTo(0,0)};
 function renderDhikrToday(){
+  try{renderSlim()}catch(e){}
   if(!$('#dktoday'))return;const h=dkHist()[ymd(today0())]||'';
   $('#dktoday').innerHTML=[['m','☀ Morning'],['e','☾ Evening']].map(([k,t])=>'<button data-gs="'+k+'" class="'+(h.includes(k)?'ok':'')+'">'+t+' '+(h.includes(k)?'✓':'')+'</button>').join('');
 }
@@ -3152,6 +3183,7 @@ try{const n=+localStorage.getItem('q_page');if(n>1)$('#qrinfo').textContent='Con
 window.salahBack=function(){
   if(!$('#qrov').hidden){try{const f=$('#qrov iframe');if(f&&f.contentWindow.qrBack&&f.contentWindow.qrBack())return true}catch(e){}qrClose();return true}
   if(!$('#lock').hidden)return false;
+  if(!$('#mjov').hidden){mjClose();return true}
   if(!$('#rov').hidden){rClose();return true}
   if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}
