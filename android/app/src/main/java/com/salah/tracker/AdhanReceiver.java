@@ -14,10 +14,17 @@ public class AdhanReceiver extends BroadcastReceiver {
                 || a.equals("android.intent.action.QUICKBOOT_POWERON") || a.equals(Intent.ACTION_TIME_CHANGED) || a.equals(Intent.ACTION_TIMEZONE_CHANGED)) {
             AdhanPlayer.schedule(c);
             LiveService.resume(c);
+            Health.arm(c);
             return;
         }
         String kind = intent.getStringExtra("kind"), d = intent.getStringExtra("d");
         int p = intent.getIntExtra("p", -1);
+        if ("health".equals(kind)) {
+            // 21:00 check: warn now if anything would stop the coming adhāns
+            final PendingResult pr = goAsync();
+            new Thread(() -> { try { Health.nightly(c); } finally { pr.finish(); } }).start();
+            return;
+        }
         if ("livewatch".equals(kind)) {
             // quick background check of the masjid's stream (no service, no notification unless it's live)
             final PendingResult pr = goAsync();
@@ -26,6 +33,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         }
         if ("live".equals(kind)) {
             // this salāh is set to "Live": listen for the masjid's own adhān (recorded adhān if it doesn't come on air)
+            Health.fired(c, intent.getIntExtra("id", 0));
             AdhanService.log(c, intent.getIntExtra("id", 0), intent.getStringExtra("title"), "waiting for the live adhān");
             Intent w = new Intent().putExtra("id", intent.getIntExtra("id", 0)).putExtra("title", intent.getStringExtra("title"))
                     .putExtra("body", intent.getStringExtra("body")).putExtra("d", d).putExtra("p", p);
@@ -38,6 +46,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             if (!Ticks.has(c, d, p)) Ticks.remind(c, intent.getIntExtra("id", 0), intent.getStringExtra("title"), intent.getStringExtra("body"), d, p);
             return;
         }
+        Health.fired(c, intent.getIntExtra("id", 0));
         AdhanService.log(c, intent.getIntExtra("id", 0), intent.getStringExtra("title"), "alarm went off");
         if (LiveService.playing) {
             // the masjid is already playing live: don't play the recording over it

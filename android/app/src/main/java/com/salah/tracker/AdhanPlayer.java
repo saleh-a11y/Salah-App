@@ -44,6 +44,7 @@ public class AdhanPlayer extends Plugin {
         try {
             store(getContext(), items.toString());
             schedule(getContext());
+            Health.arm(getContext());
             JSObject r = new JSObject();
             r.put("exact", canExact(getContext()));
             call.resolve(r);
@@ -109,6 +110,32 @@ public class AdhanPlayer extends Plugin {
             r.put("batteryFree", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         } else r.put("batteryFree", true);
         call.resolve(r);
+    }
+
+    /** Adhān health: every check, plus any adhān that didn't play in the last day. */
+    @PluginMethod
+    public void health(PluginCall call) {
+        call.resolve(Health.collect(getContext()));
+    }
+
+    @PluginMethod
+    public void ackMissed(PluginCall call) {
+        Health.ack(getContext(), call.getArray("keys", new JSArray()));
+        call.resolve();
+    }
+
+    /** "Turn up": alarm or media volume to about 70%. */
+    @PluginMethod
+    public void setVolume(PluginCall call) {
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        int st = "media".equals(call.getString("stream")) ? AudioManager.STREAM_MUSIC : AudioManager.STREAM_ALARM;
+        try {
+            int mx = am.getStreamMaxVolume(st);
+            am.setStreamVolume(st, Math.max(1, Math.round(mx * 0.7f)), AudioManager.FLAG_SHOW_UI);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Couldn't change the volume: " + e.getMessage());
+        }
     }
 
     @PluginMethod
@@ -198,6 +225,7 @@ public class AdhanPlayer extends Plugin {
         // cancel everything scheduled before
         try {
             JSONArray old = new JSONArray(p.getString("items", "[]"));
+            Health.remember(c, old);            // so a missed adhān can still be noticed after the schedule changes
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             for (int k = 0; k < old.length(); k++) {
                 int id = old.getJSONObject(k).optInt("id");

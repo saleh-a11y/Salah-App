@@ -657,6 +657,14 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .wnew li{margin:5px 0}
 .wnew .row{margin-top:12px}
 [data-theme="dark"] .wnew{background:linear-gradient(180deg,#1f2a24,#1a231e)}
+.hr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bd)}.hr:last-child{border-bottom:0}
+.hr i{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--em)}
+.hr.warn i{background:#c98a1b}.hr.bad i{background:#b4552d}.hr.ok span{color:var(--mu,inherit)}
+.hr span{flex:1;font-size:14px;line-height:1.4}
+.hr button{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--em2);background:var(--em);color:#fbf4e2;font:inherit;font-size:13px}
+.hr button[data-ack]{background:none;color:inherit;border-color:var(--bd)}
+.hwarn{border-color:#e0a46b;background:linear-gradient(180deg,#fff7ec,#fdecd8)}.hwarn b{color:#9a4a1e}
+[data-theme="dark"] .hwarn{background:linear-gradient(180deg,#2b221a,#241c15)}[data-theme="dark"] .hwarn b{color:#f0b37e}
 </style>
 </head>
 <body>
@@ -698,6 +706,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 <section id="app" hidden>
 <div class="pane" id="p_today">
 <div class="bkdue" id="bkdue" hidden><span><b>Back up your prayers</b><i id="bkdt" style="font-style:normal" class="mu"></i></span><button id="bkdl">Later</button><button class="pri" id="bkdb">Back up</button></div>
+<div class="card hwarn" id="hwarn" hidden aria-live="polite"></div>
 <div class="card wnew" id="wnew" hidden aria-live="polite"></div>
 <div class="card bchg" id="bchg" hidden aria-live="polite"></div>
 <div class="card yask" id="yask" hidden aria-live="polite"></div>
@@ -787,6 +796,13 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 <div class="pane" id="p_more" hidden>
 <div class="card"><h2 class="serif">Qur'ān</h2><p class="mu" style="margin:0 0 10px" id="qrinfo">The 13-line Indo-Pak muṣḥaf, page by page. Works offline.</p><button class="pri" id="qropen" style="width:100%">Open the Qur'ān</button></div>
 <div class="card"><h2 class="serif">Qibla</h2><p class="mu" style="margin:0 0 10px">A compass that points to the Ka‘bah. Also on the compass button at the top of every page.</p><button class="pri" id="qbopen" style="width:100%">Open the Qibla compass</button></div>
+<div class="card" id="hcard" hidden>
+<h2 class="serif">Adhān health</h2>
+<p id="hsum" style="margin:0 0 6px;font-weight:600"></p>
+<div id="hrows"></div>
+<div class="row" style="margin-top:10px"><button id="hre">Check again</button></div>
+<small class="mu">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small>
+</div>
 <div class="card" id="ncard">
 <h2 class="serif">Prayer notifications</h2>
 <p id="nst" class="mu"></p>
@@ -1292,9 +1308,56 @@ $('#nadt').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotifs()});
 
+/* ---- adhān health: everything the adhān needs, in one place (the phone checks again every night at 21:00) ---- */
+let HL=null;
+const hAgo=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<1440?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+const hWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+async function healthCheck(){
+  if(!AP||!AP.health)return null;
+  try{HL=await AP.health()}catch(e){HL=null}
+  renderHealth();return HL}
+function hExtra(){ // checks only the app page knows about
+  const out=[],nm=S.bname||'Your masjid';
+  if(S.board&&MASJID.upd){const h=(Date.now()-MASJID.upd)/36e5;out.push({k:'times',ok:h<72,sev:'warn',text:h<72?nm+' times updated '+hAgo(MASJID.upd)+'.':nm+' times haven’t updated for '+Math.round(h/24)+' days. Check your internet.',fix:h<72?'':'board'})}
+  if(LSP&&liveSlug()&&LV.pr.some(Boolean)&&LVDET){const bad=/^couldn/.test(LVDET);out.push({k:'live',ok:!bad,sev:'warn',text:bad?'At the last check the phone couldn’t reach '+nm+'’s live stream, so the recorded adhān would play instead.':'The live stream can be reached'+(/^on air/.test(LVDET)?' (on air now).':' (off air right now).'),fix:''})}
+  const lb=+(lsGet('salah_lastbk')||0);out.push({k:'backup',ok:!!lb&&Date.now()-lb<14*864e5,sev:'warn',text:lb?'Last backup '+hAgo(lb)+'.':'You haven’t made a backup yet.',fix:lb&&Date.now()-lb<14*864e5?'':'backup'});
+  if($('#upd')&&!$('#upd').hidden)out.push({k:'update',ok:false,sev:'warn',text:'A new version of the app is ready to install.',fix:'update'});
+  return out}
+function renderHealth(){
+  const card=$('#hcard'),warn=$('#hwarn');if(!card)return;
+  if(!HL||!S.pub){card.hidden=true;warn.hidden=true;return}
+  card.hidden=false;
+  const rows=(HL.rows||[]).concat(hExtra()),miss=HL.missed||[],bad=rows.filter(r=>!r.ok&&r.sev==='bad'),wrn=rows.filter(r=>!r.ok&&r.sev!=='bad'),n=bad.length+miss.length;
+  $('#hsum').textContent=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
+  const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',board:'Refresh',backup:'Back up',update:'Update'};
+  const t=x=>String(x||'').replace(/\s*·.*$/,'');
+  $('#hrows').innerHTML=miss.map(m=>'<div class="hr bad"><i>!</i><span><b>'+esc(t(m.title))+' didn’t play</b> ('+esc(hWhen(m.at))+').<br><small class="mu">Likely reason: '+esc(m.reason)+'</small></span><button data-ack="'+esc(m.key)+'">Got it</button></div>').join('')
+    +rows.map(r=>'<div class="hr '+(r.ok?'ok':r.sev)+'"><i>'+(r.ok?'✓':r.sev==='bad'?'!':'i')+'</i><span>'+esc(r.text)+'</span>'+(!r.ok&&r.fix&&FIX[r.fix]?'<button data-fix="'+r.fix+'">'+FIX[r.fix]+'</button>':'')+'</div>').join('');
+  warn.hidden=!n;
+  if(n)warn.innerHTML='<b>⚠ The adhān may not play</b><p class="mu" style="margin:4px 0 10px">'+esc(miss[0]?t(miss[0].title)+' didn’t play earlier.':bad[0].text)+(n>1?' Plus '+(n-1)+' more.':'')+'</p><button class="pri" id="hgo">Fix it</button>';
+}
+$('#hrows').onclick=async e=>{
+  const a=e.target.closest('button[data-ack]');if(a){try{await AP.ackMissed({keys:[a.dataset.ack]})}catch(x){}healthCheck();return}
+  const b=e.target.closest('button[data-fix]');if(!b)return;const f=b.dataset.fix;
+  try{
+    if(f==='exact')await AP.openExact();else if(f==='battery')await AP.openBattery();else if(f==='app')await AP.openAppSettings();
+    else if(f==='alarmvol')await AP.setVolume({stream:'alarm'});else if(f==='mediavol')await AP.setVolume({stream:'media'});
+    else if(f==='rebook')await scheduleNotifs();else if(f==='board')await pullBoard();
+    else if(f==='backup'){const k=$('#bkb');k&&k.click()}
+    else if(f==='update'){const u=$('#ug');u&&u.click()}
+  }catch(x){}
+  setTimeout(healthCheck,1500)};
+$('#hre').onclick=()=>{$('#hsum').textContent='Checking…';healthCheck()};
+document.addEventListener('click',e=>{if(e.target.closest('#hgo')){showTab('more');setTimeout(()=>{const c=$('#hcard');c&&c.scrollIntoView({behavior:'smooth',block:'start'})},250)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healthCheck,1500)});
+
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:9,d:'30 Nov 2026',t:'Adhān health check',items:[
+    '<b>Adhān health.</b> Settings now starts with one card that checks everything the adhān needs: the alarm is booked, battery, notifications and volumes. Anything wrong has a Fix button.',
+    '<b>Warned in time.</b> Every night at 21:00 your phone checks again. If something would stop Fajr, you get a warning while there’s still time to fix it.',
+    '<b>Missed adhān?</b> If an adhān ever doesn’t play, the app tells you the next time you open it, with the likely reason.']},
   {n:8,d:'29 Nov 2026',t:'Test the live adhān',items:[
     '<b>Try it yourself.</b> Settings → Live from your masjid → “Test the live adhān (in 1 minute)”. Lock your screen and it should start by itself when your masjid is live.']},
   {n:7,d:'29 Nov 2026',t:'Fajr adhān fix',items:[
@@ -3170,7 +3233,7 @@ function boot(){
   applyLoc();resetMasjid();
   if(S.pub&&!S.ts){S.ts=ymd(today0());saveSettings()}
   if(S.pub)await loadYears();
-  stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
+  stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){jmRefresh();checkBoardHijri();if(TAB==='more')try{renderAdhanCheck()}catch(e){}}});setInterval(()=>{if(!document.hidden)jmRefresh()},5*6e4);
 })();
 </script>
