@@ -671,6 +671,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain}
 .hsheet .hbody{flex:1;min-height:0;overscroll-behavior:contain}
+#roem{margin-top:10px;font-size:14px}#roem ol{margin:6px 0 0;padding-left:20px;line-height:1.45}#roem li{margin:5px 0}
 </style>
 </head>
 <body>
@@ -864,6 +865,12 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="rov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="rovt">
+<div class="fmtop"><h3 id="rovt">Make the adhān reliable</h3><button id="rx" aria-label="Close">✕</button></div>
+<div class="hbody"><p class="mu" style="margin:0 0 6px">Phones save battery by holding back alarms. These quick steps make sure the adhān always plays. Each one turns ✓ when it's done.</p>
+<div id="rrows"></div><div id="roem"></div>
+<div class="row" style="margin-top:12px"><button id="rtest">Test the adhān</button><button class="pri" id="rdone">Done</button></div></div>
+</div></div>
 <div class="ov" id="hov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="hovt">
 <div class="fmtop"><h3 id="hovt">Adhān health</h3><button id="hx" aria-label="Close">✕</button></div>
 <div class="hbody"><p id="hsum2" style="margin:0 0 4px;font-weight:600"></p><div id="hrows"></div>
@@ -1342,6 +1349,7 @@ function renderHealth(){
   $('#hrows').innerHTML=miss.map(m=>'<div class="hr bad"><i>!</i><span><b>'+esc(t(m.title))+' didn’t play</b> ('+esc(hWhen(m.at))+').<br><small class="mu">Likely reason: '+esc(m.reason)+'</small></span><button data-ack="'+esc(m.key)+'">Got it</button></div>').join('')
     +rows.map(r=>'<div class="hr '+(r.ok?'ok':r.sev)+'"><i>'+(r.ok?'✓':r.sev==='bad'?'!':'i')+'</i><span>'+esc(r.text)+'</span>'+(!r.ok&&r.fix&&FIX[r.fix]?'<button data-fix="'+r.fix+'">'+FIX[r.fix]+'</button>':'')+'</div>').join('');
   warn.hidden=!n;
+  if($('#rov')&&!$('#rov').hidden)renderReady();
   if(n)warn.innerHTML='<b>⚠ The adhān may not play</b><p class="mu" style="margin:4px 0 10px">'+esc(miss[0]?t(miss[0].title)+' didn’t play earlier.':bad[0].text)+(n>1?' Plus '+(n-1)+' more.':'')+'</p><button class="pri" id="hgo">Fix it</button>';
 }
 $('#hrows').onclick=async e=>{
@@ -1357,6 +1365,35 @@ $('#hrows').onclick=async e=>{
   setTimeout(healthCheck,1500)};
 $('#hre').onclick=()=>{$('#hsum2').textContent='Checking…';healthCheck()};
 function hOpen(){$('#hov').hidden=false;healthCheck()}
+/* first-time setup ends here: the phone settings the adhān needs, one tap each */
+let RMK='';
+async function rOpen(){if(!AP)return;$('#rov').hidden=false;try{const st=await AP.status();RMK=st&&st.maker||''}catch(e){}await healthCheck();renderReady()}
+function rClose(){$('#rov').hidden=true;lsSet('salah_ready','1')}
+function renderReady(){
+  if(!$('#rrows')||!HL)return;
+  const R=k=>(HL.rows||[]).find(r=>r.k===k)||{ok:true},on=NP.on&&R('notif').ok;
+  const steps=[
+    ['notif',on,'Turn on prayer notifications','Prayer notifications are on.','Allow'],
+    ['exact',R('exact').ok,'Allow “Alarms & reminders”, so the adhān rings on time','“Alarms & reminders” is allowed.','Allow'],
+    ['battery',R('battery').ok,'Set the battery to Unrestricted, so the phone doesn’t hold the adhān back','Battery is set to Unrestricted.','Fix'],
+    ['sleep',R('sleep').ok,'Let the app run in the background','The app can run in the background.','Open settings'],
+    ['alarmvol',R('alarmvol').ok,'Turn up the alarm volume (the adhān uses it)','Alarm volume is up.','Turn up']];
+  $('#rrows').innerHTML=steps.map(([k,ok,todo,done,btn],i)=>'<div class="hr '+(ok?'ok':'warn')+'"><i>'+(ok?'✓':i+1)+'</i><span>'+(ok?done:'<b>'+todo+'</b>')+'</span>'+(ok?'':'<button data-r="'+k+'">'+btn+'</button>')+'</div>').join('');
+  const mk=RMK.toLowerCase().replace(/[^a-z]/g,''),o=OEM[mk]||OEM[Object.keys(OEM).find(k=>mk.includes(k))];
+  $('#roem').innerHTML=o&&o[1].length>1?'<b>On '+o[0]+' phones, also:</b><ol>'+o[1].slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol>':'';
+  $('#rdone').textContent=steps.every(x=>x[1])?'All set':'Done';
+}
+$('#rrows').onclick=async e=>{
+  const b=e.target.closest('button[data-r]');if(!b)return;const k=b.dataset.r;
+  try{
+    if(k==='notif'){const p=await LN.requestPermissions();if(p.display==='granted'){NP.on=true;saveNP();await scheduleNotifs()}}
+    else if(k==='exact')await AP.openExact();else if(k==='battery')await AP.openBattery();else if(k==='sleep')await AP.openAppSettings();
+    else if(k==='alarmvol')await AP.setVolume({stream:'alarm'});
+  }catch(x){}
+  setTimeout(()=>healthCheck().then(renderReady),1200)};
+$('#rtest').onclick=()=>{const t=$('#nadt');t&&t.click()};
+$('#rx').onclick=rClose;$('#rdone').onclick=rClose;
+$('#rov').onclick=e=>{if(e.target.id==='rov')rClose()};
 /* while any pop-up panel is open, the page behind it stays still */
 (()=>{const sync=()=>document.documentElement.classList.toggle('ovopen',[...document.querySelectorAll('.ov')].some(o=>!o.hidden));
   const mo=new MutationObserver(sync);document.querySelectorAll('.ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['hidden']}));sync()})();
@@ -1369,6 +1406,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 const NEWS=[
+  {n:12,d:'30 Nov 2026',t:'Easier setup on a new phone',items:[
+    '<b>Make the adhān reliable.</b> When someone sets the app up for the first time, it now ends with a short checklist: notifications, alarms, battery and volume, one tap each, plus tips for their phone make.']},
   {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',items:[
     '<b>Fixes.</b> When a panel is open (like the adhān check or the Qibla), scrolling it no longer moves the page behind.']},
   {n:10,d:'30 Nov 2026',t:'Tidier adhān check',items:[
@@ -3113,6 +3152,7 @@ try{const n=+localStorage.getItem('q_page');if(n>1)$('#qrinfo').textContent='Con
 window.salahBack=function(){
   if(!$('#qrov').hidden){try{const f=$('#qrov iframe');if(f&&f.contentWindow.qrBack&&f.contentWindow.qrBack())return true}catch(e){}qrClose();return true}
   if(!$('#lock').hidden)return false;
+  if(!$('#rov').hidden){rClose();return true}
   if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}
   if(!$('#qzov').hidden){qzClose();return true}
@@ -3202,7 +3242,7 @@ async function gpsRefresh(){ // on opening: if they moved more than 3 km, times 
   if(S.loc!=='gps')return;const o=[S.glat,S.glon],p=await getGps(false);if(!p)return;
   if(o[0]==null||kmBetween(o[0],o[1],p.lat,p.lon)>3){applyLoc();saveSettings();refreshViews();queueNotifs()}}
 $('#ps').onclick=async()=>{
-  const v=$('#pd').value;
+  const v=$('#pd').value,first=!S.pub;
   if(!v||parse(v)>today0()){$('#ph').textContent='Please choose a date that is today or earlier.';return}
   if($('#bu').value.trim()){if(!(await checkBoard()))return}
   if(F.boards[0]&&(!S.boards[0]||S.boards[0].url!==F.boards[0].url))F.board=F.boards[0].url; /* a new primary masjid shows straight away */
@@ -3216,6 +3256,7 @@ $('#ps').onclick=async()=>{
   applyLoc();
   if(changed){LIVE=null;resetMasjid();if(asrCh)try{localStorage.removeItem('salah_board')}catch(e){};loadBoardCache();pulled=0}
   boot();pullBoard();queueNotifs();try{checkBoardHijri()}catch(e){}
+  if(first&&AP)setTimeout(rOpen,900);   // a new phone: help make the adhān reliable straight away
 };
 function loadQz(o,st){
   if(!st)return;
