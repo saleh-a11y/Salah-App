@@ -663,6 +663,12 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .wnew ul{margin:0 0 4px;padding-left:18px;font-size:14px;line-height:1.45}
 .wnew li{margin:5px 0}
 .wnew .row{margin-top:12px}
+.rps textarea{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit;resize:vertical;min-height:96px}
+.rps .chips button.on{background:var(--em);border-color:var(--em);color:#fbf4e2}.rps .tg{margin-top:10px}
+.rp-see{margin-top:8px;font-size:13.5px}.rp-see summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.rp-see pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0 0;color:var(--tx)}
+.wn-new{margin:4px 0 2px;padding-left:18px;font-size:14.5px;line-height:1.45}.wn-new li{margin:5px 0}
+.wn-fix{margin-top:6px;font-size:13.5px}.wn-fix summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.wn-fix ul{margin:2px 0 0;padding-left:18px;line-height:1.45;color:var(--mu,#7a7466)}.wn-fix li{margin:4px 0}
+.wn-u{padding:10px 0 8px;border-top:1px solid var(--bd)}.wn-u:first-child{border-top:0;padding-top:0}.wn-u h4{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:15px;color:var(--gold)}.wn-u h4 small{font-weight:400;font-size:12px;color:var(--mu,#7a7466);flex:none}
 [data-theme="dark"] .wnew{background:linear-gradient(180deg,#1f2a24,#1a231e)}
 .hr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bd)}.hr:last-child{border-bottom:0}
 .hr i{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--em)}
@@ -692,22 +698,13 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .cd-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .alltimes{margin-left:auto;background:none;border:0;padding:4px 0;color:#e6c983;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .cd-pc{color:#f1d792;font-variant-numeric:tabular-nums;font-weight:600}
-/* the tab bar: docked flat along the very bottom (like Instagram), solid so nothing shows through, compact;
-   it still slides away while scrolling down and comes back on any scroll up */
-nav.tabs{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--bd)!important;background:#fbf8f1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 -4px 14px -10px rgba(30,40,20,.35)!important;padding:0 4px env(safe-area-inset-bottom,0px)!important}
-:root[data-theme="dark"] nav.tabs{background:#0d1c15!important;border-top-color:rgba(241,215,146,.16)!important;box-shadow:0 -4px 14px -10px rgba(0,0,0,.8)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs{background:#0d1c15!important;border-top-color:rgba(241,215,146,.16)!important}}
-nav.tabs .in{gap:0}
-nav.tabs button{min-height:54px;padding:6px 0 4px;gap:1px;font-size:10.5px;border-radius:0!important;background:none!important;box-shadow:none!important}
-nav.tabs button.on::before{display:none}
-nav.tabs button.on::after{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--em)}
-:root[data-theme="dark"] nav.tabs button.on::after{background:#f1d792}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs button.on::after{background:#f1d792}}
-nav.tabs button svg.lg2{width:26px;height:26px;margin:1px 0 0;filter:drop-shadow(0 1px 1.5px rgba(12,70,42,.2))}
-nav.tabs button.on svg.lg2{transform:scale(1.06)}
-nav.tabs.hide{transform:translateY(100%);opacity:1}
-body.has-tabs .wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-body.has-tabs .upd{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+/* the tab bar: the floating glass bar, slimmer and lower so it covers less; it slides away while scrolling down */
+nav.tabs{left:12px;right:12px;bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:3px;border-radius:24px}
+nav.tabs button{min-height:46px;padding:4px 0 2px;gap:1px;font-size:10.5px}
+nav.tabs button svg.lg2{width:25px;height:25px;margin:1px 0 0}
+nav.tabs button.on::before{inset:1px 2px;border-radius:20px}
+body.has-tabs .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -880,6 +877,7 @@ body.has-tabs .upd{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 
 <div class="card"><h2 class="serif">Ramaḍān mode</h2><p class="mu" style="margin:0 0 10px">Switches on by itself when Ramaḍān starts (Jamiatul Ulama dates). Turn it on now to see how it looks.</p><label class="tg"><input type="checkbox" id="rmon"><span>Show Ramaḍān mode now<small class="mu">Preview only. Fasts you log are kept.</small></span></label></div>
 <div class="card"><h2 class="serif">Your privacy</h2><label class="tg" id="lkrow" hidden><input type="checkbox" id="lkon"><span>Lock the app<small class="mu" id="lks"></small></span></label><p style="margin:0;font-size:14px">Everything you enter stays on this phone: your prayers, qaḍā, fasts and adhkār. No ads, no accounts, no tracking. The app only downloads masjid times, Jamiat's Hijri dates and update checks.</p></div>
+<div class="card"><h2 class="serif">Something not working?</h2><p class="mu" style="margin:0 0 10px">Send a quick report on WhatsApp. It adds the details needed to fix it.</p><button id="rpopen" style="width:100%">Report a problem</button></div>
 <div class="card"><h2 class="serif">App updates</h2><p id="vtxt" style="margin:0 0 10px;font-size:14px"></p><div class="row"><button id="vchk">Check for updates</button><button id="wnall">What’s new</button></div><p id="vmsg" class="mu" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 class="serif">Settings</h2><p class="mu" style="margin:0 0 10px">Starting date, Asr method, masjid board and area.</p><div class="row"><button id="mset">Change settings</button><button id="mth">Light / dark</button></div></div>
 <small id="foot"></small>
@@ -901,6 +899,22 @@ body.has-tabs .upd{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="rpov" hidden><div class="sheet fmsheet hsheet rps" role="dialog" aria-labelledby="rpt">
+<div class="fmtop"><h3 id="rpt">Report a problem</h3><button id="rpx" aria-label="Close">✕</button></div>
+<div class="hbody">
+<p class="mu" style="margin:0 0 6px">What is it about?</p>
+<div class="chips" id="rpk"><button data-v="Adhān">Adhān</button><button data-v="Live masjid">Live masjid</button><button data-v="Masjid times">Masjid times</button><button data-v="Qur’ān">Qur’ān</button><button data-v="Something else">Something else</button></div>
+<p class="mu" style="margin:12px 0 6px">What went wrong? A few words is enough.</p>
+<textarea id="rpm" rows="4" placeholder="e.g. The Fajr adhān didn’t play this morning"></textarea>
+<label class="tg"><input type="checkbox" id="rpd" checked><span>Add the app’s details<small class="mu">Version, phone, masjid and the last few adhāns. Helps get it fixed faster.</small></span></label>
+<details class="rp-see"><summary>See what gets sent</summary><pre id="rpp"></pre></details>
+<div class="row" style="margin-top:12px"><button class="pri" id="rps">Send on WhatsApp</button></div>
+<small class="mu" id="rpmsg" aria-live="polite"></small>
+</div></div></div>
+<div class="ov" id="wnov" hidden><div class="sheet fmsheet hsheet" role="dialog" aria-labelledby="wnt">
+<div class="fmtop"><h3 id="wnt">What’s new</h3><button id="wnx" aria-label="Close">✕</button></div>
+<div class="hbody" id="wnb"></div>
+</div></div>
 <div class="ov" id="khov" hidden><div class="sheet fmsheet hsheet khs" role="dialog" aria-labelledby="kht">
 <div class="fmtop"><h3 id="kht">Khatam plan</h3><button id="khx" aria-label="Close">✕</button></div>
 <div class="hbody" id="khb"></div>
@@ -922,6 +936,7 @@ body.has-tabs .upd{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <div class="row" style="margin-top:8px" id="lvtrow" hidden><button id="lvtest">Test the live adhān</button></div>
 <small class="mu" id="htmsg" aria-live="polite"></small>
 <div id="hlog"></div><div id="hguide"></div>
+<button class="lnk" id="hrep" style="margin-top:10px">Still having trouble? Report a problem</button>
 <small class="mu" style="display:block;margin-top:10px">Checked again every night at 21:00. If anything would stop the adhān, you'll get a warning while there's still time to fix it.</small></div>
 </div></div>
 <div class="ov" id="qbov" hidden><div class="sheet qbsheet" role="dialog" aria-labelledby="qbt">
@@ -1459,68 +1474,101 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 
 /* ---- what's new: a banner shown once after an update. For every update people will notice, add an entry
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
+/* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:14,d:'30 Nov 2026',t:'Qur’ān every day, and tidier screens',items:[
-    '<b>Continue reading.</b> Today now has a Qur’ān line. Tap it to open the Qur’ān on the page where you stopped.',
-    '<b>Plan a khatam.</b> Choose when you want to finish the whole Qur’ān, or how many pages a day, and the app works out each day’s pages. Go to More › Qur’ān › Plan a khatam.',
-    '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.',
-    '<b>Tidier Today.</b> Qaḍā is in the Tracker tab, and adhkār and the Name of Allah are at the top of the Adhkār tab, so they are no longer repeated on Today.',
-    '<b>Simpler settings.</b> Prayer notifications and Live from your masjid are shorter. The adhān tests and a list of recent adhāns are in the adhān check (More › Open the adhān check).',
-    '<b>Tab bar.</b> The buttons at the bottom now sit flat along the edge of the screen, so they no longer cover what you are reading. They slide away while you scroll down and come back when you scroll up.']},
-  {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
-    '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
-    '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
-    '<b>Two countdowns.</b> The Jamāʿah time now counts down too, next to the big adhān countdown.']},
-  {n:12,d:'30 Nov 2026',t:'Easier setup on a new phone',items:[
-    '<b>Make the adhān reliable.</b> When someone sets the app up for the first time, it now ends with a short checklist: notifications, alarms, battery and volume, one tap each, plus tips for their phone make.']},
-  {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',items:[
-    '<b>Fixes.</b> When a panel is open (like the adhān check or the Qibla), scrolling it no longer moves the page behind.']},
-  {n:10,d:'30 Nov 2026',t:'Tidier adhān check',items:[
-    '<b>Adhān health</b> is now a short line in Settings with one button. Tap <b>Open the adhān check</b> to see all the ticks.']},
-  {n:9,d:'30 Nov 2026',t:'Adhān health check',items:[
-    '<b>Adhān health.</b> Settings now starts with one card that checks everything the adhān needs: the alarm is booked, battery, notifications and volumes. Anything wrong has a Fix button.',
-    '<b>Warned in time.</b> Every night at 21:00 your phone checks again. If something would stop Fajr, you get a warning while there’s still time to fix it.',
-    '<b>Missed adhān?</b> If an adhān ever doesn’t play, the app tells you the next time you open it, with the likely reason.']},
-  {n:8,d:'29 Nov 2026',t:'Test the live adhān',items:[
-    '<b>Try it yourself.</b> Settings → Live from your masjid → “Test the live adhān (in 1 minute)”. Lock your screen and it should start by itself when your masjid is live.']},
-  {n:7,d:'29 Nov 2026',t:'Fajr adhān fix',items:[
-    '<b>Adhān can’t be held back.</b> Your phone could hold back the adhān after hours of sleep, which is why Fajr didn’t play. The adhān is now booked like an alarm clock, which phones never hold back. You’ll see a small ⏰ icon showing the next adhān.',
-    '<b>Check it.</b> Settings → Prayer notifications → Adhān check shows “Booked with Android as an alarm” for the next adhān.',
-    '<b>Bayān alerts</b> now check every 10 minutes and rest from 23:30 to 03:30, to save battery.']},
-  {n:6,d:'29 Nov 2026',t:'No more “Listening…” notification',items:[
-    '<b>Jumu’ah and bayān alerts</b> no longer keep a “Listening for … to go live” notification on your phone. The app now checks your masjid quietly in the background: every 2 minutes during Jumu’ah time and every 5 minutes for other bayāns.',
-    '<b>Good to know.</b> It can take a few minutes to notice that the masjid has gone live. The live adhān at salāh time isn’t affected.']},
-  {n:5,d:'28 Nov 2026',t:'Smoother updates',items:[
-    '<b>Fixes.</b> Updates now download reliably. Before, tapping Update the moment a new version came out could say “Download failed”.']},
-  {n:4,d:'28 Nov 2026',t:'Live adhān: better connection',items:[
-    '<b>Live adhān.</b> The app now has a second way to reach your masjid’s live stream, in case the first one is blocked.',
-    '<b>See what happened.</b> If the recorded adhān plays instead of the live one, the adhān log (Settings → Prayer notifications) now says why. The Live card also shows the last check.']},
-  {n:3,d:'28 Nov 2026',t:'Quieter background listening',items:[
-    '<b>Jumu’ah only.</b> If only “Jumu’ah bayān and khutbah” is switched on, the app now listens just on Fridays around Jumu’ah, so the “Listening for … to go live” notification only shows then.',
-    '<b>No more pop-ups.</b> That notification no longer keeps coming back. If you swipe it away, it stays away.']},
-  {n:2,d:'27 Nov 2026',t:'Live adhān fix',items:[
-    '<b>Live adhān on its own.</b> A salāh set to Live now plays your masjid’s adhān even when “Adhān at prayer time” is switched off. Salāhs set to Recorded only play when that box is ticked.',
-    '<b>What’s new.</b> After every update, this card tells you what changed. See it again anytime in Settings → App updates → What’s new.']},
-  {n:1,d:'27 Nov 2026',t:'Live from your masjid, and a new Qur’ān',items:[
-    '<b>Listen live.</b> Hear your masjid’s live broadcast (LiveMasjid) right in the app: Settings → Live from your masjid, or tap <b>Live · Listen</b> on the Today page when it’s on air.',
-    '<b>Live adhān.</b> Choose Recorded or Live for each salāh. Live plays your masjid’s own adhān and stops by itself when it’s over. If the masjid isn’t on air, the recorded adhān plays.',
-    '<b>Jumu’ah and bayāns.</b> Get a notification, or have it play, when your masjid goes live for the Jumu’ah bayān and khutbah or other bayāns.',
-    '<b>13-line Qur’ān.</b> The Waterval 13-line print, full screen, with a colour-coded (tajweed) version to download once.',
-    '<b>Time changes.</b> A reminder at 6pm the day before your masjid changes a salāh time.',
-    '<b>Your location.</b> No masjid board nearby? Prayer times are worked out for where you are (Settings → Your area → My location).']}
+  {n:15,d:'30 Nov 2026',t:'Report a problem',new:[
+    '<b>Report a problem:</b> something not working? More › Report a problem sends a quick WhatsApp with the details.',
+    '<b>Tab bar:</b> the glass bar is back, slimmer and lower so it covers less.',
+    '<b>What’s new</b> is shorter, with fixes folded away.'],fix:[
+    'What’s new in Settings now opens on the spot instead of jumping to Today.']},
+  {n:14,d:'30 Nov 2026',t:'Qur’ān every day',new:[
+    '<b>Continue reading:</b> tap the Qur’ān line on Today.',
+    '<b>Plan a khatam</b> by a date or pages a day, with a reminder if you like. More › Qur’ān.',
+    '<b>Simpler screens:</b> a shorter Today page and settings.'],fix:[
+    'Backups now include your Qur’ān page, bookmarks and khatam.',
+    'Adhān tests and recent adhāns are now in the adhān check.']},
+  {n:13,d:'30 Nov 2026',t:'A calmer Today page',new:[
+    '<b>Calmer Today:</b> the next prayer and your prayers, with less scrolling.',
+    '<b>All times ›</b> on the countdown shows the masjid times.',
+    'The jamāʿah time counts down too.']},
+  {n:12,d:'30 Nov 2026',t:'Easier setup',new:[
+    'A new phone gets a short checklist to make the adhān reliable.']},
+  {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',fix:[
+    'Scrolling a pop-up no longer moves the page behind it.']},
+  {n:10,d:'30 Nov 2026',t:'Tidier adhān check',new:[
+    'Adhān health is one short line in More, with a button to open it.']},
+  {n:9,d:'30 Nov 2026',t:'Adhān health check',new:[
+    '<b>Adhān health:</b> one check of everything the adhān needs, with Fix buttons.',
+    'A warning at 21:00 if something would stop Fajr.',
+    'If an adhān didn’t play, the app tells you why.']},
+  {n:8,d:'29 Nov 2026',t:'Test the live adhān',new:[
+    'A button to test the live adhān.']},
+  {n:7,d:'29 Nov 2026',t:'Fajr adhān fix',fix:[
+    'The adhān is booked like an alarm clock, so the phone can’t hold Fajr back.',
+    'Bayān alerts check less often at night to save battery.']},
+  {n:6,d:'29 Nov 2026',t:'No “Listening…” notification',fix:[
+    'Jumu’ah and bayān alerts no longer keep a “Listening…” notification.']},
+  {n:5,d:'28 Nov 2026',t:'Smoother updates',fix:[
+    'Updates no longer say “Download failed”.']},
+  {n:4,d:'28 Nov 2026',t:'Live adhān: better connection',fix:[
+    'A second way to reach the masjid’s live stream.',
+    'The app shows why the recording played instead of live.']},
+  {n:3,d:'28 Nov 2026',t:'Quieter background listening',fix:[
+    'Fewer background notifications for Jumu’ah alerts.']},
+  {n:2,d:'27 Nov 2026',t:'Live adhān fix',new:[
+    'This What’s new card after every update.'],fix:[
+    'The live adhān plays even when “Adhān at prayer time” is off.']},
+  {n:1,d:'27 Nov 2026',t:'Live masjid and a new Qur’ān',new:[
+    '<b>Listen live</b> to your masjid in the app.',
+    '<b>Live adhān:</b> choose Recorded or Live for each salāh.',
+    '<b>Jumu’ah and bayān alerts</b> when your masjid goes live.',
+    '<b>13-line Qur’ān</b>, with a colour-coded version to download.',
+    'A reminder the day before your masjid changes a time.',
+    'Prayer times for your location when no masjid is nearby.']}
 ];
-function renderNews(all){
-  const el=$('#wnew');if(!el)return;const seen=+(lsGet('salah_news')||0),list=all?NEWS:NEWS.filter(x=>x.n>seen);
+const wnList=(xs,cap)=>{const nw=xs.flatMap(x=>x.new||[]),fx=xs.flatMap(x=>x.fix||[]);
+  return(nw.length?'<ul class="wn-new">'+nw.slice(0,cap||99).map(i=>'<li>'+i+'</li>').join('')+'</ul>':'')
+    +(fx.length?'<details class="wn-fix"><summary>'+(nw.length?'Also '+fx.length+' fix'+(fx.length>1?'es':''):fx.length+' fix'+(fx.length>1?'es':''))+'</summary><ul>'+fx.map(i=>'<li>'+i+'</li>').join('')+'</ul></details>':'')};
+function renderNews(){ // the card on Today, once after an update
+  const el=$('#wnew');if(!el)return;const seen=+(lsGet('salah_news')||0),list=NEWS.filter(x=>x.n>seen).slice(0,4);
   if(!list.length){el.hidden=true;return}
   el.hidden=false;
-  el.innerHTML='<div class="wn-h"><span class="wn-s" aria-hidden="true">✦</span><div><b>What’s new</b><small class="mu">'+(all?'Recent updates':list.length>1?list.length+' updates since you last looked':'Updated '+esc(list[0].d))+'</small></div></div>'
-    +list.slice(0,all?10:3).map(x=>'<h4>'+esc(x.t)+(all||list.length>1?' · '+esc(x.d):'')+'</h4><ul>'+x.items.map(i=>'<li>'+i+'</li>').join('')+'</ul>').join('')
-    +'<div class="row"><button class="pri" id="wnok">Got it</button></div>';
+  el.innerHTML='<div class="wn-h"><span class="wn-s" aria-hidden="true">✦</span><div><b>What’s new</b><small class="mu">'+esc(list.length>1?'Updated '+list[0].d:list[0].t)+'</small></div></div>'
+    +wnList(list,5)+'<div class="row"><button class="pri" id="wnok">Got it</button></div>';
 }
 function newsInit(){ // a new install starts up to date; someone updating sees what changed
   let s=lsGet('salah_news');if(s==null){lsSet('salah_news',String(S.pub?0:NEWS[0].n))}renderNews()}
 $('#wnew').onclick=e=>{if(e.target.id==='wnok'){lsSet('salah_news',String(NEWS[0].n));renderNews()}};
-$('#wnall').onclick=()=>{showTab('today');renderNews(true);window.scrollTo({top:0,behavior:'smooth'})};
+/* every update so far, in its own panel (from Settings) */
+function wnOpen(){$('#wnb').innerHTML=NEWS.map(x=>'<section class="wn-u"><h4>'+esc(x.t)+'<small>'+esc(x.d)+'</small></h4>'+wnList([x])+'</section>').join('');$('#wnov').hidden=false;$('#wnb').scrollTop=0}
+function wnClose(){$('#wnov').hidden=true}
+$('#wnall').onclick=wnOpen;
+/* ---- report a problem: a WhatsApp message with the person's words and the details needed to fix it ---- */
+const REPORT_TO=''; // WhatsApp number reports go to: country code and number, digits only (e.g. 27821234567)
+let RPK='';
+async function rpDetails(){const L=[],ua=navigator.userAgent,m=/Android ([\d.]+);\s*([^;)]+?)(?: Build\/|;|\))/.exec(ua);let st=null;
+  try{if(AP)st=await AP.status()}catch(e){}
+  try{if(AP&&!HL)await healthCheck()}catch(e){}
+  L.push('App: Salah Tracker '+(/^\d+$/.test(BUILD)?'1.'+BUILD:'(web)'));
+  L.push('Phone: '+([st&&st.maker,m&&m[2]].filter(Boolean).join(' ')||'unknown')+(m?' · Android '+m[1]:''));
+  L.push('Masjid: '+(S.bname||'none')+(S.btown?', '+S.btown:'')+(isMain()?'':' (not the main one)'));
+  try{const lv=P.slice(0,5).filter((p,i)=>LV.pr[i]);L.push('Adhān: '+(!NP.on?'notifications off':(NP.adh?'recorded on':'recorded off')+' · live for '+(lv.length?lv.join(', '):'none'))+(liveSlug()?' · stream '+liveSlug():''))}catch(e){}
+  try{if(HL){const bad=(HL.rows||[]).concat(hExtra()).filter(r=>!r.ok);L.push('Adhān check: '+(bad.length?bad.map(r=>r.text).join(' / '):'all ✓')+((HL.missed||[]).length?' · missed: '+HL.missed.map(x=>x.title).join(', '):''))}}catch(e){}
+  try{const ev=recentEvents((st&&st.log)||[]).slice(0,5).map(e=>hWhen(e.t)+' '+(e.n?e.n+': ':'')+e.x);if(ev.length)L.push('Recent:\n'+ev.map(x=>'  '+x).join('\n'))}catch(e){}
+  return L.join('\n')}
+async function rpText(){const msg=$('#rpm').value.trim();return 'Salah Tracker problem'+(RPK?' · '+RPK:'')+'\n\n'+(msg||'(no message)')+($('#rpd').checked?'\n\n— Details —\n'+await rpDetails():'')}
+async function rpPreview(){$('#rpp').textContent=await rpText()}
+function rpOpen(){RPK='';$('#rpk').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('#rpmsg').textContent='';$('#rps').textContent=REPORT_TO?'Send on WhatsApp':'Send';$('#rpov').hidden=false;rpPreview()}
+function rpClose(){$('#rpov').hidden=true}
+$('#rpopen').onclick=rpOpen;$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
+$('#rpk').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;RPK=RPK===b.dataset.v?'':b.dataset.v;$('#rpk').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===RPK));rpPreview()};
+$('#rpm').addEventListener('input',()=>{clearTimeout(rpT);rpT=setTimeout(rpPreview,400)});let rpT=0;
+$('#rpd').onchange=rpPreview;
+$('#rps').onclick=async()=>{const t=await rpText();
+  if(!$('#rpm').value.trim()&&!RPK){$('#rpmsg').textContent='Please say what went wrong first.';$('#rpm').focus();return}
+  if(REPORT_TO){const a=document.createElement('a');a.href='https://wa.me/'+REPORT_TO+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();$('#rpmsg').textContent='WhatsApp is opening. Add a screenshot if it helps, then press send.';return}
+  try{if(SHP){await SHP.share({text:t,dialogTitle:'Send your report'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
+  try{await navigator.clipboard.writeText(t);$('#rpmsg').textContent='Copied. Paste it into a message.'}catch(e){$('#rpmsg').textContent='Couldn’t open WhatsApp.'}};$('#wnx').onclick=wnClose;$('#wnov').onclick=e=>{if(e.target.id==='wnov')wnClose()};
 
 /* ---- live from the masjid: the board's LiveMasjid stream (relay.livemasjid.com:8443/<name>) ---- */
 const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('LiveStream'):null;
@@ -2885,11 +2933,13 @@ function recentWhat(w){
   if(/^Stayed quiet|^Stopped/.test(a))return[/^Stayed/.test(a)?'–':'■',a];
   return['!',a.replace(/^⚠ /,'')];
 }
+function recentEvents(lg){ // the log in plain words; a live adhān is named after the salāh it was for
+  const mn=[S.bname,(mainB()||{}).name].filter(Boolean),nm=t=>{t=String(t||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test');return mn.includes(t)?'':t};
+  const sal=(e,i)=>{if(!/^live: playing/.test(e.what||''))return nm(e.title);const w=lg.slice(i+1).find(x=>/waiting for the live/.test(x.what||'')&&e.t-x.t<15*6e4);return w?nm(w.title):''};
+  return lg.map((e,i)=>{const r=recentWhat(e.what||'');return r&&{t:e.t,i:r[0],x:r[1],n:sal(e,i)}}).filter(Boolean)}
 async function hRecent(){const L=$('#hlog'),G=$('#hguide');if(!L||!AP)return;
   let st;try{st=await AP.status()}catch(e){return}
-  const mn=[S.bname,(mainB()||{}).name].filter(Boolean),nm=t=>{t=String(t||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test');return mn.includes(t)?'':t};
-  const lg=st.log||[],sal=(e,i)=>{if(!/^live: playing/.test(e.what||''))return nm(e.title);const w=lg.slice(i+1).find(x=>/waiting for the live/.test(x.what||'')&&e.t-x.t<15*6e4);return w?nm(w.title):''}; // a live adhān: name the salāh it was for
-  const ev=lg.map((e,i)=>{const r=recentWhat(e.what||'');return r&&{t:e.t,i:r[0],x:r[1],n:sal(e,i)}}).filter(Boolean).slice(0,6);
+  const ev=recentEvents(st.log||[]).slice(0,6);
   L.innerHTML=ev.length?'<h4>Recent adhāns</h4><ul class="hlog">'+ev.map(e=>'<li><time>'+esc(hWhen(e.t))+'</time><i class="'+(e.i==='!'?'bad':'')+'">'+e.i+'</i><span>'+(e.n?'<b>'+esc(e.n)+'</b> · ':'')+esc(e.x)+'</span></li>').join('')+'</ul>':'';
   G.innerHTML=relGuide(st);const as=$('#napp');if(as)as.onclick=async()=>{try{await AP.openAppSettings()}catch(e){}};
 }
@@ -3306,6 +3356,8 @@ window.salahBack=function(){
   if(!$('#lock').hidden)return false;
   if(!$('#mjov').hidden){mjClose();return true}
   if(!$('#khov').hidden){khClose();return true}
+  if(!$('#wnov').hidden){wnClose();return true}
+  if(!$('#rpov').hidden){rpClose();return true}
   if(!$('#rov').hidden){rClose();return true}
   if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}

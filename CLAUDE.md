@@ -9,15 +9,23 @@ After an update, the app shows a **What's new** banner once on the Today page. I
 in the same commit as the change:
 
 ```js
-{n:<previous top n + 1>,d:'<day Mon YYYY>',t:'<short title>',items:[
-  '<b>Feature.</b> One or two plain sentences: what it does and where to find it.'
-]},
+{n:<previous top n + 1>,d:'<day Mon YYYY>',t:'<short title>',new:[
+  '<b>Feature:</b> one short line, what it does and where to find it.'],fix:[
+  'One short line per bug fix.']},
 ```
 
+- `new` = things people will notice (features, visible changes). `fix` = bug fixes; the app folds them away under
+  "Also n fixes". Either list may be left out. Keep every line to one short sentence; the user found long entries too detailed.
 - Plain, friendly words for non-technical family members. No code or file names.
-- For a behind-the-scenes fix, still add an entry, e.g. `'<b>Fixes.</b> Small fixes to make the app more reliable.'`
-- Never edit an entry people may already have seen: give each update its own new `n`.
+- For a behind-the-scenes fix, still add an entry, e.g. `fix:['Small fixes to make the app more reliable.']`
+- Never reuse an `n` people may already have seen: give each update its own new `n`.
 - New installs start "up to date" and only see entries added after they installed.
+- Settings › What's new opens every entry in its own panel (`#wnov`), not on Today.
+
+## Report a problem
+
+- More › Report a problem (`#rpov`) builds a message with the person's words plus app details and opens WhatsApp to
+  `REPORT_TO` in `www/index.html` (digits with country code). If `REPORT_TO` is empty it uses the phone's share sheet.
 
 ## Qur'ān reader
 
