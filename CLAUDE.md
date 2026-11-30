@@ -29,6 +29,8 @@ in the same commit as the change:
 - The key is the Actions secret `REPORT_TOKEN` (fine-grained, Issues read/write on salah-reports only), put into
   `const RPT` by the build. Without it, or if GitHub refuses it, the app falls back to the phone's share menu and
   the adhān check shows "the reports key needs renewing".
+- The Report a problem card and link stay hidden until a build has the key. The first build with it needs a
+  What's new entry announcing Report a problem.
 - To read reports: `gh api repos/saleh-a11y/salah-reports/issues` (the repo may need adding to the session first).
 
 ## Qur'ān reader

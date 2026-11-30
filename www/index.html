@@ -1477,8 +1477,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:15,d:'30 Nov 2026',t:'Report a problem',new:[
-    '<b>Report a problem:</b> something not working? More › Report a problem sends a quick note with the details.',
+  {n:15,d:'30 Nov 2026',t:'Glass tab bar and shorter news',new:[
     '<b>Tab bar:</b> the glass bar is back, slimmer and lower so it covers less.',
     '<b>What’s new</b> is shorter, with fixes folded away.'],fix:[
     'What’s new in Settings now opens on the spot instead of jumping to Today.']},
@@ -1561,6 +1560,7 @@ async function rpText(){const msg=$('#rpm').value.trim();return 'Salah Tracker p
 async function rpPreview(){$('#rpp').textContent=await rpText()}
 function rpOpen(){RPK='';$('#rpk').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('#rpmsg').textContent='';$('#rps').disabled=false;$('#rps').textContent='Send';$('#rpov').hidden=false;rpPreview()}
 function rpClose(){$('#rpov').hidden=true}
+if(!RPKEY){$('#rpopen').closest('.card').hidden=true;$('#hrep').hidden=true} // shown once the build has the reports key
 $('#rpopen').onclick=rpOpen;$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
 $('#rpk').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;RPK=RPK===b.dataset.v?'':b.dataset.v;$('#rpk').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===RPK));rpPreview()};
 $('#rpm').addEventListener('input',()=>{clearTimeout(rpT);rpT=setTimeout(rpPreview,400)});let rpT=0;
