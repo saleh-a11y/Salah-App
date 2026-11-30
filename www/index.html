@@ -688,6 +688,22 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .cd-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .alltimes{margin-left:auto;background:none;border:0;padding:4px 0;color:#e6c983;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .cd-pc{color:#f1d792;font-variant-numeric:tabular-nums;font-weight:600}
+/* the tab bar: docked flat along the very bottom (like Instagram), solid so nothing shows through, compact;
+   it still slides away while scrolling down and comes back on any scroll up */
+nav.tabs{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--bd)!important;background:#fbf8f1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 -4px 14px -10px rgba(30,40,20,.35)!important;padding:0 4px env(safe-area-inset-bottom,0px)!important}
+:root[data-theme="dark"] nav.tabs{background:#0d1c15!important;border-top-color:rgba(241,215,146,.16)!important;box-shadow:0 -4px 14px -10px rgba(0,0,0,.8)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs{background:#0d1c15!important;border-top-color:rgba(241,215,146,.16)!important}}
+nav.tabs .in{gap:0}
+nav.tabs button{min-height:54px;padding:6px 0 4px;gap:1px;font-size:10.5px;border-radius:0!important;background:none!important;box-shadow:none!important}
+nav.tabs button.on::before{display:none}
+nav.tabs button.on::after{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--em)}
+:root[data-theme="dark"] nav.tabs button.on::after{background:#f1d792}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs button.on::after{background:#f1d792}}
+nav.tabs button svg.lg2{width:26px;height:26px;margin:1px 0 0;filter:drop-shadow(0 1px 1.5px rgba(12,70,42,.2))}
+nav.tabs button.on svg.lg2{transform:scale(1.06)}
+nav.tabs.hide{transform:translateY(100%);opacity:1}
+body.has-tabs .wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .upd{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -1443,7 +1459,8 @@ const NEWS=[
     '<b>Plan a khatam.</b> Choose when you want to finish the whole Qur’ān, or how many pages a day, and the app works out each day’s pages. Go to More › Qur’ān › Plan a khatam.',
     '<b>Daily reminder.</b> If you like, get a reminder after Fajr or Esha. It is skipped on days you have already read your pages.',
     '<b>Tidier Today.</b> Qaḍā is in the Tracker tab, and adhkār and the Name of Allah are at the top of the Adhkār tab, so they are no longer repeated on Today.',
-    '<b>Simpler settings.</b> Prayer notifications and Live from your masjid are shorter. The adhān tests and a list of recent adhāns are in the adhān check (More › Open the adhān check).']},
+    '<b>Simpler settings.</b> Prayer notifications and Live from your masjid are shorter. The adhān tests and a list of recent adhāns are in the adhān check (More › Open the adhān check).',
+    '<b>Tab bar.</b> The buttons at the bottom now sit flat along the edge of the screen, so they no longer cover what you are reading. They slide away while you scroll down and come back when you scroll up.']},
   {n:13,d:'30 Nov 2026',t:'A calmer Today page',items:[
     '<b>Less scrolling.</b> Today now shows just the next prayer and your prayers to tick. Qaḍā, adhkār and the Name of Allah are one line each: tap a line to open it.',
     '<b>Masjid times</b> are behind <b>All times ›</b> on the next-prayer card.',
