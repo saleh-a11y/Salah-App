@@ -67,9 +67,9 @@ body.intro-in .card{box-shadow:none!important}
 @font-face{font-family:"Amiri";src:url(fonts/amiri-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+25CC}
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+25CC}
 @font-face{font-family:"Marcellus";src:url(fonts/marcellus.woff2) format("woff2");font-display:swap}
-:root{--bg:#f6f3ec;--card:#fffefb;--tx:#1b2a22;--mu:#66716a;--em:#1f7a4c;--em2:#0f4f31;--gold:#94702a;--gold2:#e6c983;--ac:#1f7a4c;--ok:#d6ecdc;--part:#f3e3b5;--miss:#f2d4cb;--dis:#eeeae0;--bd:#e4ddcd;--late:#c08a1c;--shadow:0 6px 22px rgba(30,40,30,.07);--sky1:#0b3a26;--sky2:#17694a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}}
-:root[data-theme="dark"]{--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}
+:root{--bg:#f6f3ec;--card:#fffefb;--tx:#1b2a22;--mu:#66716a;--em:#1f7a4c;--em2:#0f4f31;--gold:#94702a;--gold2:#e6c983;--ac:#1f7a4c;--ok:#d6ecdc;--part:#f3e3b5;--miss:#f2d4cb;--dis:#eeeae0;--bd:#e4ddcd;--late:#c08a1c;--made:#c6e1ee;--shadow:0 6px 22px rgba(30,40,30,.07);--sky1:#0b3a26;--sky2:#17694a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--made:#1d4a5c;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}}
+:root[data-theme="dark"]{--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--made:#1d4a5c;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -126,6 +126,10 @@ select,input[type=date],input[type=number]{border:1px solid var(--bd);background
 :root[data-theme="dark"] .day u.on{background:#7fd1ad}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day u.on{background:#7fd1ad}}
 .day.full{background:var(--ok)}.day.part{background:var(--part)}.day.none{background:var(--miss)}
+.day.made{background:var(--made)}.day.pre{background:transparent;border-style:dashed;opacity:.75}.day u.mu{background:#3b8db0}
+:root[data-theme="dark"] .day u.mu{background:#7cc3e0}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day u.mu{background:#7cc3e0}}
+.pr.mud .ck{border-color:#3b8db0;color:#3b8db0;font-weight:700}.d-q{background:#3b8db0!important;opacity:.75}
+.mpick{margin:4px 0 8px;padding:10px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mpick p{margin:0;width:100%;font-size:14px}.mpick button{flex:1;min-height:40px}.mpick .wx{flex:none;width:40px}
 .day.dis{background:transparent;color:var(--mu);opacity:.35}
 .day.today{box-shadow:0 0 0 2px var(--gold);font-weight:600}
 .leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:12px;color:var(--mu)}
@@ -784,16 +788,9 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="nav"><button id="pv" aria-label="Previous month">‹</button><select id="ms"></select><select id="ys"></select><button id="nx" aria-label="Next month">›</button></div>
 <div class="wd"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
 <div id="grid" class="grid"></div>
-<div class="leg"><span><i style="background:var(--ok)"></i>All 5</span><span><i style="background:var(--part)"></i>Some</span><span><i style="background:var(--miss)"></i>None</span><span><i style="background:var(--late);border-radius:50%"></i>Late</span><span><i style="background:var(--dis);border:1px dashed var(--mu)"></i>Excused</span></div>
+<div class="leg"><span><i style="background:var(--ok)"></i>All 5</span><span><i style="background:var(--part)"></i>Some</span><span><i style="background:var(--miss)"></i>None</span><span><i style="background:var(--made)"></i>Made up</span><span><i style="background:var(--late);border-radius:50%"></i>Late</span><span><i style="background:var(--dis);border:1px dashed var(--mu)"></i>Excused</span><span><i style="background:transparent;border:1px solid var(--bd)"></i>Before you started</span></div>
 </div>
 
-<details class="card">
-<summary>Bulk tick past days</summary>
-<p class="mu">Use this for stretches you know you prayed, instead of tapping day by day.</p>
-<div class="f"><input type="date" id="bf"><input type="date" id="bt"><select id="bp"></select></div>
-<div class="row"><button class="pri" id="b1">Mark prayed</button><button id="b0">Clear</button></div>
-<p id="msg"></p>
-</details>
 <div class="card" id="fzcard"><h2 class="serif">Missed fasts</h2><div id="fzb"></div></div>
 </div>
 <div class="pane" id="p_prog" hidden>
@@ -996,7 +993,7 @@ const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(
 const doy=d=>Math.round((d-new Date(d.getFullYear(),0,1))/864e5);
 const pc=m=>[0,1,2,3,4].reduce((a,i)=>a+(m>>i&1),0);
 const fmt=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-const S={qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
+const S={qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},yq:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
 
 /* storage: private account db when signed in, else this device */
 async function initStore(){
@@ -1034,17 +1031,24 @@ const setJam=(d,v)=>setBits(S.yj,d,v&getMask(d)),setEx=(d,v)=>setBits(S.yx,d,v);
 function getSn(d){const s=S.yn[d.getFullYear()];return s?(parseInt(s[doy(d)],32)||0):0}
 function getNf(d){const s=S.yo[d.getFullYear()];return s?(parseInt(s[doy(d)],32)||0):0}
 const setSn=(d,v)=>setBits(S.yn,d,v),setNf=(d,v)=>setBits(S.yo,d,v);
+/* made up later (qaḍā): the prayer stays missed on its day, the make-up counts towards qaḍā only (never streaks or stats) */
+function getMu(d){const s=S.yq[d.getFullYear()];return s?(parseInt(s[doy(d)],32)||0):0}
+const setMu=(d,v)=>setBits(S.yq,d,v&31);
+function markMu(d,i){const b=1<<i;if(getMu(d)&b||getMask(d)&b)return;setMu(d,getMu(d)|b);qzLog([i],1);sq=sq.then(saveSettings)}
+function clearMu(d,bits){const m=getMu(d)&bits;if(!m)return;for(let i=0;i<5;i++)if(m>>i&1)qzLog([i],-1);setMu(d,getMu(d)&~m);sq=sq.then(saveSettings)}
+const tStart=()=>new Date(Math.max(+parse(S.pub),S.ts?+parse(S.ts):0)); // streaks and stats count from the day you started using the app
 /* Witr: kept in the sunnah string (bit 4) so earlier ticks carry over; shown as a 6th prayer after Isha.
    Hanafi: wājib, so a day is only complete with it. Shāfiʿī: sunnah, shown but not needed for a full day. */
 const WI=5,getW=d=>getSn(d)>>4&1,setW=(d,on)=>setSn(d,on?getSn(d)|16:getSn(d)&~16);
 const wReq=()=>((S.qz&&S.qz.mz)||S.asr)!=='shafii';
 const exDay=d=>(getEx(d)&31)===31;
 const dayFull=d=>pc(getMask(d))===5&&(!wReq()||getW(d));
-const XK={j:'yj',x:'yx',n:'yn',o:'yo'};
+const XK={j:'yj',x:'yx',n:'yn',o:'yo',q:'yq'};
 const yearDoc=y=>{const o={m:S.yrs[y]||'0'.repeat(366),l:S.yl[y]||'0'.repeat(366)};for(const k in XK)if(S[XK[k]][y])o[k]=S[XK[k]][y];return o};
 function setMask(d,m,l){
   const y=d.getFullYear(),i=doy(d),s=S.yrs[y]||'0'.repeat(366),t=S.yl[y]||'0'.repeat(366);
   l=(l===undefined?getLate(d):l)&m;
+  if(m&getMu(d))clearMu(d,m); // ticked as prayed that day: it is no longer a make-up (never counted twice)
   S.yrs[y]=s.slice(0,i)+m.toString(32)+s.slice(i+1);
   S.yl[y]=t.slice(0,i)+l.toString(32)+t.slice(i+1);
   if(S.yj[y]){const j=S.yj[y];S.yj[y]=j.slice(0,i)+((parseInt(j[i],32)||0)&m).toString(32)+j.slice(i+1)}
@@ -1070,7 +1074,7 @@ function clamp(){
   const c=Math.max(a,Math.min(b,V.y*12+V.m));V.y=Math.floor(c/12);V.m=c%12;
 }
 function renderCal(){
-  const pd=parse(S.pub),t=today0(),a=pd.getFullYear(),b=t.getFullYear();
+  const pd=parse(S.pub),t=today0(),a=pd.getFullYear(),b=t.getFullYear(),ts0=tStart();
   $('#ms').innerHTML=MN.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');$('#ms').value=V.m;
   let yo='';for(let y=b;y>=a;y--)yo+='<option>'+y+'</option>';$('#ys').innerHTML=yo;$('#ys').value=V.y;
   $('#pv').disabled=V.y*12+V.m<=a*12+pd.getMonth();
@@ -1078,10 +1082,10 @@ function renderCal(){
   const off=new Date(V.y,V.m,1).getDay(),dim=new Date(V.y,V.m+1,0).getDate();let h='';
   for(let i=0;i<off;i++)h+='<i></i>';
   for(let d=1;d<=dim;d++){
-    const dt=new Date(V.y,V.m,d),dis=dt<pd||dt>t,m=getMask(dt),L=getLate(dt),c=pc(m);
-    const xc=pc(getEx(dt)|m),w=getW(dt);let cl=dis?'dis':dayFull(dt)?'full':xc==5&&c<5||exDay(dt)?'exc':c>0||w?'part':dt<t?'none':'';
+    const dt=new Date(V.y,V.m,d),dis=dt<pd||dt>t,m=getMask(dt),L=getLate(dt),c=pc(m),mu=getMu(dt)&~m,pre=dt<ts0||inPrayedRange(dt);
+    const xc=pc(getEx(dt)|m),w=getW(dt);let cl=dis?'dis':dayFull(dt)?'full':xc==5&&c<5||exDay(dt)?'exc':mu&&pc(getEx(dt)|m|mu)===5?'made':c>0||w||mu?'part':pre&&dt<t?'pre':dt<t?'none':'';
     if(+dt==+t)cl+=' today';
-    h+='<button class="day '+cl+'" data-d="'+ymd(dt)+'"'+(dis?' disabled':'')+'><span>'+d+'</span><em>'+P.map((_,i)=>'<u'+(m>>i&1?' class="on'+(L>>i&1?' lx':'')+'"':'')+'></u>').join('')+'<u class="wu'+(w?' on':'')+'"></u></em></button>';
+    h+='<button class="day '+cl+'" data-d="'+ymd(dt)+'"'+(dis?' disabled':'')+'><span>'+d+'</span><em>'+P.map((_,i)=>'<u'+(m>>i&1?' class="on'+(L>>i&1?' lx':'')+'"':mu>>i&1?' class="mu"':'')+'></u>').join('')+'<u class="wu'+(w?' on':'')+'"></u></em></button>';
   }
   $('#grid').innerHTML=h;
 }
@@ -1094,19 +1098,28 @@ function renderSheet(){
   try{const h=hijriOf(sel);$('#sth').textContent=h?hFmt(h)+(h.src==='j'?'':h.src==='e'?' (expected)':' (calculated)'):''}catch(e){}
   $('#sl').innerHTML=P.map((p,i)=>{
     const on=m>>i&1,lt=L>>i&1,w=W[i],r=Math.round(w[1]-rel);let s;
+    const mu=getMu(sel)>>i&1;
     if(on)s=lt?'Late':(S.ts&&ymd(sel)>=S.ts?'On time':'Prayed');
+    else if(mu)s='Made up later';
     else if(past)s='Missed';
     else s=rel<w[0]?'Starts '+hm(w[0]):rel<=w[1]?Math.floor(r/60)+'h '+r%60+'m left':'Time passed';
     const jm=getJam(sel)>>i&1,ex=getEx(sel)>>i&1;if(ex&&!on)s='Excused';
-    return '<div class="prow'+(ex&&!on?' exd':'')+'"><button class="pr'+(on?' on':'')+'" data-i="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><span class="nm"><b>'+p+' <span class="ar">'+AR[i]+'</span></b><small>'+hm(w[0])+' – '+hm(w[1])+'</small></span><small>'+s+'</small></button>'+(on?'<span class="sbt"><button class="jm'+(jm?' on':'')+'" data-j="'+i+'">Jamā‘ah</button><button class="lt'+(lt?' on':'')+'" data-i="'+i+'">Late</button>'+(i===4?wBtn(sel,'data-w'):'')+'</span>':'')+'</div>'+(i===4&&!on&&WPICK?wPick():'')}).join('')
+    return '<div class="prow'+(ex&&!on?' exd':'')+'"><button class="pr'+(on?' on':mu?' mud':'')+'" data-i="'+i+'"><span class="ck">'+(on?'✓':mu?'↺':'')+'</span><span class="nm"><b>'+p+' <span class="ar">'+AR[i]+'</span></b><small>'+hm(w[0])+' – '+hm(w[1])+'</small></span><small>'+s+'</small></button>'+(on?'<span class="sbt"><button class="jm'+(jm?' on':'')+'" data-j="'+i+'">Jamā‘ah</button><button class="lt'+(lt?' on':'')+'" data-i="'+i+'">Late</button>'+(i===4?wBtn(sel,'data-w'):'')+'</span>':'')+'</div>'+(i===4&&!on&&WPICK?wPick():'')+(MPICK===i&&!on?'<div class="mpick"><p>Did you pray '+p+' on this day, or make it up later?</p><button data-mp="p">Prayed it that day</button><button class="pri" data-mp="m">Made it up later</button><button class="wx" data-mp="x" aria-label="Cancel">✕</button></div>':'')}).join('')
     +(isFem()?'<button class="exb'+((getEx(sel)&31)===31?' on':'')+'" data-a="ex">'+((getEx(sel)&31)===31?'✓ Ḥayḍ / nifās day: no salah owed':'Mark as a ḥayḍ / nifās day')+'</button>':'');
   $('#sm').textContent=MS;MS='';
 }
-$('#grid').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;sel=parse(b.dataset.d);WPICK=false;renderSheet();$('#ov').hidden=false};
+let MPICK=-1;
+$('#grid').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;sel=parse(b.dataset.d);WPICK=false;MPICK=-1;renderSheet();$('#ov').hidden=false};
 $('#ov').onclick=e=>{
   if(e.target.id==='ov'){$('#ov').hidden=true;return}
-  const p=e.target.closest('.pr'),l=e.target.closest('.lt'),a=e.target.closest('[data-a]'),jb=e.target.closest('[data-j]');
-  if(jb)setJam(sel,getJam(sel)^(1<<+jb.dataset.j));
+  const p=e.target.closest('.pr'),l=e.target.closest('.lt'),a=e.target.closest('[data-a]'),jb=e.target.closest('[data-j]'),mp=e.target.closest('[data-mp]');
+  const askable=i=>sel<today0()&&!timing(sel,i)&&!(getMask(sel)>>i&1)&&!(getEx(sel)>>i&1); // a past day: was it prayed that day or made up later?
+  if(mp){const i=MPICK,v=mp.dataset.mp;MPICK=-1;
+    if(v==='m'&&i>=0){markMu(sel,i);MS=P[i]+' marked as made up. It came off your qaḍā; streaks only count prayers prayed on the day.'}
+    else if(v==='p'&&i>=0){if(i===4&&wReq()&&!getW(sel)){WPICK=true}else tick(i)}}
+  else if(p&&!p.closest('.sbt')&&getMu(sel)>>+p.dataset.i&1){const i=+p.dataset.i;clearMu(sel,1<<i);MS=P[i]+' is back to missed and on your qaḍā again.'}
+  else if(p&&!p.closest('.sbt')&&askable(+p.dataset.i)){const i=+p.dataset.i;MPICK=MPICK===i?-1:i;WPICK=false;renderSheet();return}
+  else if(jb)setJam(sel,getJam(sel)^(1<<+jb.dataset.j));
   else if(e.target.closest('[data-w]'))wTick(sel);
   else if(e.target.closest('[data-wp]')){const v=e.target.closest('[data-wp]').dataset.wp;WPICK=false;if(v!=='x'){tick(4);if(v==='1'&&getMask(sel)>>4&1)setW(sel,true)}}
   else if(p&&+p.dataset.i===4&&!p.closest('.sbt')&&!(getMask(sel)>>4&1)&&wReq()&&!getW(sel)&&!WPICK&&!(timing(sel,4)&&timing(sel,4).s==='wait')){WPICK=true;renderSheet();return}
@@ -1123,15 +1136,6 @@ const go=n=>{V.m+=n;clamp();renderCal()};
 $('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);
 $('#ms').onchange=()=>{V.m=+$('#ms').value;clamp();renderCal()};
 $('#ys').onchange=()=>{V.y=+$('#ys').value;clamp();renderCal()};
-function bulk(set){
-  const a=parse($('#bf').value||'x-1-1'),b=parse($('#bt').value||'x-1-1'),pd=parse(S.pub),t=today0();
-  const from=a<pd?pd:a,to=b>t?t:b;
-  if(isNaN(from)||isNaN(to)||from>to){$('#msg').textContent='Pick a valid date range.';return}
-  const v=$('#bp').value,bits=v==='all'?31:1<<+v;let n=0;
-  for(const d=new Date(from);d<=to;d.setDate(d.getDate()+1)){const m=getMask(d);setMask(d,set?m|bits:m&~bits,getLate(d)&~bits);n++}
-  $('#msg').textContent='Updated '+n.toLocaleString()+' days.';all();
-}
-$('#b1').onclick=()=>bulk(true);$('#b0').onclick=()=>bulk(false);
 
 /* prayer windows for the chosen location and Asr method (18° Fajr/Isha), worked out from the date */
 const LAKE={url:'https://masjidboardlive.com/boards/?id=lakefield-ansaar',name:'Masjid-ul-Ansaar',town:'Lakefield',lat:-26.186925,lon:28.282288};
@@ -1477,6 +1481,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:18,d:'1 Dec 2026',t:'A tracker that makes sense',new:[
+    '<b>Made it up later:</b> tap a missed prayer on an old day and choose “Made it up later”. It comes off your qaḍā.',
+    '<b>Streaks</b> now only count prayers prayed on the day, from when you started using the app.'],fix:[
+    'A made-up prayer can no longer be counted twice.',
+    'Days before you started using the app show grey, not missed.',
+    'Bulk tick is gone: add years you prayed regularly in the qaḍā calculator instead.']},
   {n:17,d:'1 Dec 2026',t:'Reports send by themselves',fix:[
     'Report a problem now sends your report straight away, with no extra app to choose.']},
   {n:16,d:'30 Nov 2026',t:'Report a problem',new:[
@@ -1686,7 +1696,7 @@ const tickCount=yrs=>Object.values(yrs).reduce((a,o)=>a+(o&&o.m?[...o.m].reduce(
 async function backupData(){
   if(D.size)await flush();
   const years={};
-  for(const y of new Set([...Object.keys(S.yrs),...Object.keys(S.yx),...Object.keys(S.yn),...Object.keys(S.yo)]))if(S.yrs[y]||S.yx[y]||S.yn[y]||S.yo[y])years[y]=yearDoc(y);
+  for(const y of new Set([...Object.keys(S.yrs),...Object.keys(S.yx),...Object.keys(S.yn),...Object.keys(S.yo),...Object.keys(S.yq)]))if(S.yrs[y]||S.yx[y]||S.yn[y]||S.yo[y]||S.yq[y])years[y]=yearDoc(y);
   if(!ref)for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^salah_y(\d{4})$/.exec(k||'');if(m&&!years[m[1]]){try{const o=JSON.parse(localStorage.getItem(k));if(o&&YRE.test(o.m||'')){years[m[1]]={m:o.m,l:YRE.test(o.l||'')?o.l:'0'.repeat(366)};for(const q in XK)if(YRE.test(o[q]||''))years[m[1]][q]=o[q]}}catch(e){}}}
   let dhikr={};try{dhikr=JSON.parse(lsGet('salah_dhikr_h'))||{}}catch(e){}
   return{app:'salah-tracker',format:1,created:new Date().toISOString(),build:BUILD,settings:setDoc(),years,notif:NP,theme:lsGet('salah_theme'),dhikr,names:lsGet('salah_names'),mydk:MY,live:LV,quran:KH.dump()};
@@ -1725,7 +1735,7 @@ $('#bkr').onclick=pickBackup;$('#bkr2').onclick=pickBackup;
 function checkBackup(o){
   if(!o||o.app!=='salah-tracker'||typeof o.format!=='number'||o.format>1)return null;
   const st=o.settings;if(!st||!/^\d{4}-\d{2}-\d{2}$/.test(st.pub||''))return null;
-  const years={};for(const [y,v] of Object.entries(o.years||{}))if(/^\d{4}$/.test(y)&&v&&YRE.test(v.m||'')){years[y]={m:v.m,l:YRE.test(v.l||'')?v.l:'0'.repeat(366)};for(const q of['j','x','n','o'])if(YRE.test(v[q]||''))years[y][q]=v[q]}
+  const years={};for(const [y,v] of Object.entries(o.years||{}))if(/^\d{4}$/.test(y)&&v&&YRE.test(v.m||'')){years[y]={m:v.m,l:YRE.test(v.l||'')?v.l:'0'.repeat(366)};for(const q of['j','x','n','o','q'])if(YRE.test(v[q]||''))years[y][q]=v[q]}
   return{o,years};
 }
 const showMsg=t=>{if(S.pub&&!S.edit){$('#bkm').className='mu';$('#bkm').textContent=t}else $('#ph').textContent=t};
@@ -1885,10 +1895,10 @@ function pushWidget(){clearTimeout(WGT);WGT=setTimeout(async()=>{
 },1500)}
 function dotState(d,i,now){
   if(i===WI){if(getW(d))return 'a';if(exDay(d))return 'x';const W=win(d)[4],mins=(now-d)/6e4;return mins>W[1]?(wReq()?'m':'u'):mins>=W[0]?'n':'u'}
-  const b=1<<i;if(getMask(d)&b)return getJam(d)&b?'j':getLate(d)&b?'l':'a';if(getEx(d)&b)return 'x';
+  const b=1<<i;if(getMask(d)&b)return getJam(d)&b?'j':getLate(d)&b?'l':'a';if(getEx(d)&b)return 'x';if(getMu(d)&b)return 'q';
   const W=win(d)[i],mins=(now-d)/6e4;return mins>W[1]?'m':mins>=W[0]?'n':'u';
 }
-const DOTL={j:"in jamā'ah",a:'prayed',l:'late',m:'missed',x:'excused',n:'now',u:'upcoming'};
+const DOTL={j:"in jamā'ah",a:'prayed',l:'late',m:'missed',x:'excused',n:'now',u:'upcoming',q:'missed, made up later'};
 function renderDots(){
   const el=$('#tdots');if(!el)return;const d=today0(),now=new Date();
   el.innerHTML=[...P,'Witr'].map((p,i)=>{const s=dotState(d,i,now);return '<span class="dt d-'+s+'" title="'+p+': '+DOTL[s]+'"><i></i><small>'+(i===WI?'W':p.slice(0,1))+'</small></span>'}).join('')
@@ -1928,7 +1938,7 @@ $('#tl').onclick=e=>{
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function streaks(){
-  const t0=today0(),pd=parse(S.pub),full=d=>((getMask(d)|getEx(d))&31)===31,clean=d=>full(d)&&!getLate(d);
+  const t0=today0(),pd=tStart(),full=d=>((getMask(d)|getEx(d))&31)===31,clean=d=>full(d)&&!getLate(d);
   const run=(ok,from)=>{let n=0;for(let d=from;d>=pd&&ok(d);d=addDays(d,-1))n++;return n};
   const startFull=full(t0)?t0:addDays(t0,-1),startClean=clean(t0)?t0:addDays(t0,-1);
   let best=0,cur=0;for(let d=new Date(pd);d<=t0;d=addDays(d,1)){if(full(d)){cur++;if(cur>best)best=cur}else if(d<t0)cur=0}
@@ -1937,7 +1947,7 @@ function streaks(){
 }
 /* insights: a 7×5 grid and a few kind, specific observations (no shaming) */
 function renderInsights(){
-  const t0=today0(),now=new Date(),pd=parse(S.pub),days=[];for(let k=6;k>=0;k--)days.push(addDays(t0,-k));
+  const t0=today0(),now=new Date(),pd=tStart(),days=[];for(let k=6;k>=0;k--)days.push(addDays(t0,-k));
   $('#wgrid').innerHTML='<span></span>'+days.map(d=>'<b'+(+d===+t0?' class="tdy"':'')+'>'+'SMTWTFS'[d.getDay()]+'</b>').join('')
     +[...P,'Witr'].map((p,i)=>'<span>'+p+'</span>'+days.map(d=>{const s=d<pd?'u':dotState(d,i,+d===+t0?now:new Date(+addDays(d,1)+36e6));return '<i class="d-'+s+'" title="'+p+' · '+d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'})+': '+DOTL[s]+'"></i>'}).join('')).join('');
   const from=new Date(Math.max(+addDays(t0,-56),+pd,S.ts?+parse(S.ts):0)),L=[];
@@ -1981,7 +1991,7 @@ function checkMilestone(){
   if(c===n){alertMsg('MāshāAllāh! '+n+' days in a row with all five prayers ✦')}
 }
 function monthStats(y,m){
-  const t0=today0(),pd=parse(S.pub),o={y,m,ok:0,late:0,miss:0,days:0,per:[0,0,0,0,0]};
+  const t0=today0(),pd=tStart(),o={y,m,ok:0,late:0,miss:0,days:0,per:[0,0,0,0,0]};
   for(let d=new Date(y,m,1);d.getMonth()===m&&d<=t0;d=addDays(d,1)){
     if(d<pd)continue;o.days++;const k=getMask(d),L=getLate(d);
     for(let i=0;i<5;i++){if(k>>i&1){o.per[i]++;if(L>>i&1)o.late++;else o.ok++}else if(d<t0)o.miss++}
@@ -2006,7 +2016,7 @@ function renderProgress(){
     +msRow(st);
   // last 7 days
   const t0=today0();let wk='';
-  for(let k=6;k>=0;k--){const d=addDays(t0,-k),c=d<parse(S.pub)?null:pc(getMask(d));
+  for(let k=6;k>=0;k--){const d=addDays(t0,-k),c=d<tStart()?null:pc(getMask(d));
     wk+='<div class="wkd'+(k===0?' tdy':'')+'" title="'+(c==null?'':c+' of 5')+'"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="wr"/>'+(c?'<circle cx="18" cy="18" r="15" class="wf" stroke-dasharray="'+(94.2*c/5).toFixed(1)+' 94.2" transform="rotate(-90 18 18)"/>':'')+'</svg><b>'+(c==null?'–':c)+'</b><small>'+'SMTWTFS'[d.getDay()]+'</small></div>'}
   $('#pweek').innerHTML=wk;
   // monthly chart (last 6 months)
@@ -2019,7 +2029,7 @@ function renderProgress(){
       +(tot?'':'<i class="s0"></i>')+'</span><small>'+MONTHS[o.m]+'</small></button>'}).join('');
   const o=ms[PSEL],tot=o.ok+o.late+o.miss;
   $('#pdet').innerHTML='<b>'+['January','February','March','April','May','June','July','August','September','October','November','December'][o.m]+' '+o.y+'</b>'
-    +(tot?'<span><i class="sw s1"></i>'+o.ok+' prayed</span><span><i class="sw s2"></i>'+o.late+' late</span><span><i class="sw s3"></i>'+o.miss+' missed</span><span class="mu">'+Math.round((o.ok+o.late)/Math.max(1,tot)*100)+'% prayed</span>':'<span class="mu">Before your starting date</span>');
+    +(tot?'<span><i class="sw s1"></i>'+o.ok+' prayed</span><span><i class="sw s2"></i>'+o.late+' late</span><span><i class="sw s3"></i>'+o.miss+' missed</span><span class="mu">'+Math.round((o.ok+o.late)/Math.max(1,tot)*100)+'% prayed</span>':'<span class="mu">Before you started using the app</span>');
   // per prayer in the selected month
   const dd=Math.max(1,o.days);
   $('#pper').innerHTML=o.days?P.map((p,i)=>'<div class="pb"><span class="pn">'+p+'</span><span class="bar"><i style="width:'+(o.per[i]/dd*100).toFixed(1)+'%"></i></span><span class="pv">'+o.per[i]+'/'+o.days+'</span></div>').join(''):'';
@@ -2307,7 +2317,7 @@ function renderYAsk(){
   const names=miss.map(i=>P[i]),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0],one=miss.length===1;
   el.hidden=false;
   el.innerHTML='<b>Yesterday: '+list+' '+(one?'wasn’t':'weren’t')+' ticked</b><p class="mu">Did you pray '+(one?'it':'them')+'? If not, '+(one?'it is':'they are')+' added to your qaḍā.</p>'
-    +'<div class="row"><button data-ya="add">Add to qaḍā</button>'+(one?'':'<button data-ya="pick">Choose</button>')+'<button class="pri" data-ya="pray">I prayed '+(one?'it':'them')+'</button></div>';
+    +'<div class="row"><button data-ya="add">I missed '+(one?'it':'them')+'</button>'+(one?'':'<button data-ya="pick">Choose</button>')+'<button class="pri" data-ya="pray">I prayed '+(one?'it':'them')+'</button></div>';
 }
 $('#yask').onclick=e=>{
   const b=e.target.closest('[data-ya]');if(!b)return;const y=addDays(today0(),-1),a=b.dataset.ya;
@@ -3496,8 +3506,7 @@ function boot(){
   if(!ok){$('#tabs').hidden=true;document.body.classList.remove('has-tabs');document.querySelector('header').classList.remove('compact');clearInterval(cdTimer);$('#pd').value=S.pub||'';$('#rs').hidden=!S.pub;$('#rsto').hidden=!!S.pub;$('#ps').textContent=S.pub?'Save':'Save & start';fillSetup();return}
   const t=today0(),y=new Date(t);y.setDate(y.getDate()-1);
   V={y:t.getFullYear(),m:t.getMonth()};clamp();
-  $('#bp').innerHTML='<option value="all">All 5 prayers</option>'+P.map((p,i)=>'<option value="'+i+'">'+p+' only</option>').join('');
-  $('#qp').innerHTML=$('#bp').innerHTML;$('#bf').value=S.pub;$('#bt').value=y<parse(S.pub)?S.pub:ymd(y);
+  $('#qp').innerHTML='<option value="all">All 5 prayers</option>'+P.map((p,i)=>'<option value="'+i+'">'+p+' only</option>').join('');
   renderMasjid();$('#foot').textContent=(ref?'Saved privately to your account.':'Saved on this device only.')+(/^\d+$/.test(BUILD)?' · Version 1.'+BUILD:'');
   all();renderBackup();
   renderSwitch();
