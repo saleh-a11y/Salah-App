@@ -1211,7 +1211,8 @@ function switchMasjid(url){
   const b=S.boards.find(x=>x.url===url);if(!b||url===S.board)return;
   Object.assign(S,{board:b.url,bname:b.name,btown:b.town,blat:b.lat,blon:b.lon});
   applyLoc();LIVE=null;resetMasjid();loadBoardCache();pulled=0;
-  LVON=false;renderMasjid();renderSwitch();cdKey='';refreshViews();renderNotif();pullBoard();queueNotifs();saveSettings();liveCfg();renderLive();liveCheck(true);
+  const was=LVPLAY;LVON=false;LVNOTE='';renderMasjid();renderSwitch();cdKey='';refreshViews();renderNotif();pullBoard();queueNotifs();saveSettings();liveCfg();renderLive();
+  if(was)liveFollow();else liveCheck(true);
 }
 function renderSwitch(){
   const el=$('#msw');if(!el)return;
@@ -1539,10 +1540,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:23,d:'2 Dec 2026',t:'New notification icon',new:[
-    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.'],fix:[
+  {n:23,d:'2 Dec 2026',t:'New icon and live switching',new:[
+    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.',
+    '<b>Listening live?</b> Tap another masjid on Today and it plays that masjid instead, if it’s on air.'],fix:[
     'Weekly check-in (random code, version, phone brand) so we can count users.',
-    'What’s new shows technical fixes as one line.']},
+    'What’s new shows technical fixes as one line.',
+    'The live card shows which masjid is really playing; it keeps playing if the masjid you tap is off air.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
     '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
     '<b>Tips:</b> new users see one short tip the first time they open each page.']},
@@ -1722,7 +1725,7 @@ $('#rps').onclick=async()=>{
 
 /* ---- live from the masjid: the board's LiveMasjid stream (relay.livemasjid.com:8443/<name>) ---- */
 const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('LiveStream'):null;
-let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0},LVON=false,LVPLAY=false,LVT=0,LVDET='';
+let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
 try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
 const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
@@ -1769,12 +1772,22 @@ function liveCfg(){ // the background listener always follows the main masjid
   if(isMain())try{x.win=liveWin()}catch(e){}
   try{LSP.config(x)}catch(e){}}
 async function liveCheck(force){ // on air now? (checked at most once a minute while the app is open)
-  if(!LSP||!liveSlug()||(!force&&Date.now()-LVT<6e4))return;LVT=Date.now();
-  try{const [r,st]=await Promise.all([LSP.check({slug:liveSlug()}),LSP.status()]);const on=!!(r&&r.live),pl=!!(st&&st.playing);LVDET=r&&r.detail||'';
-    if(on!==LVON||pl!==LVPLAY){LVON=on;LVPLAY=pl;cdKey='';try{renderCountdown()}catch(e){}}renderLive()}catch(e){}}
+  if(!LSP||!(liveSlug()||LVPLAY)||(!force&&Date.now()-LVT<6e4))return;LVT=Date.now();
+  try{const [r,st]=await Promise.all([LSP.check({slug:liveSlug()}),LSP.status()]);const on=!!(r&&r.live),pl=!!(st&&st.playing),sl=pl?String(st.slug||liveSlug()):'';LVDET=r&&r.detail||'';if(!pl)LVNOTE='';
+    if(on!==LVON||pl!==LVPLAY||sl!==LVSL){LVON=on;LVPLAY=pl;LVSL=sl;cdKey='';try{renderCountdown()}catch(e){}}renderLive()}catch(e){}}
+const lvName=sl=>{const b=S.boards.find(x=>(LV.s[x.url]||{}).slug===sl);return b&&b.name||'the other masjid'};
+async function liveFollow(){ // live was playing when another masjid was tapped: play that one instead if it's on air
+  if(!LSP)return;const ns=liveSlug(),nm=S.bname||'This masjid';let st=null;try{st=await LSP.status()}catch(e){}
+  const sl=st&&st.playing?String(st.slug||''):'';LVPLAY=!!(st&&st.playing);LVSL=sl;
+  if(!LVPLAY||!ns||ns===sl){if(LVPLAY&&!ns)LVNOTE=nm+' has no live stream, so '+lvName(sl)+' keeps playing.';cdKey='';try{renderCountdown()}catch(e){}renderLive();return liveCheck(true)}
+  let on=false;try{const r=await LSP.check({slug:ns});on=!!(r&&r.live);LVDET=r&&r.detail||''}catch(e){}
+  if(liveSlug()!==ns)return; // tapped another masjid meanwhile
+  if(on){try{await LSP.play({slug:ns,name:nm});LVSL=ns;LVON=true;LVNOTE=''}catch(e){}}
+  else LVNOTE=nm+' isn’t live right now, so '+lvName(sl)+' keeps playing.';
+  cdKey='';try{renderCountdown()}catch(e){}renderLive();setTimeout(()=>liveCheck(true),4000)}
 async function liveToggle(){
-  if(!LSP||!liveSlug())return;
-  if(LVPLAY){await LSP.stop();LVPLAY=false}else{await LSP.play({slug:liveSlug(),name:S.bname||'Your masjid'});LVPLAY=true}
+  if(!LSP||!(liveSlug()||LVPLAY))return;
+  LVNOTE='';if(LVPLAY){await LSP.stop();LVPLAY=false;LVSL=''}else{await LSP.play({slug:liveSlug(),name:S.bname||'Your masjid'});LVPLAY=true;LVSL=liveSlug()}
   cdKey='';try{renderCountdown()}catch(e){}renderLive();setTimeout(()=>liveCheck(true),4000)}
 function renderLive(){
   const c=$('#lvcard');if(!c)return;c.hidden=!LSP;if(!LSP)return;
@@ -1782,6 +1795,7 @@ function renderLive(){
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
   else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
+  if(LVPLAY&&LVSL&&LVSL!==(o&&o.slug)){$('#lvst').innerHTML='<span class="lvdot on"></span><b>'+esc(lvName(LVSL))+'</b> · playing'+(LVNOTE?'<br><small class="mu">'+esc(LVNOTE)+'</small>':'');$('#lvplay').disabled=false}
   try{$('#lvcur').textContent=o?'Now: livemasjid.com/'+o.slug+(o.lm?' ('+o.lm.slice(0,60)+')':''):''}catch(e){}
   try{$('#lvtrow').hidden=!(o&&isMain())}catch(e){}
   $('#lvplay').textContent=LVPLAY?'■ Stop':'▶ Listen live';
@@ -1982,7 +1996,7 @@ function renderCountdown(){
       +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+AR[x.i]+'</span></div>'
       +'<div class="cd-big'+(live?'':' done')+'"><small>'+(live?lw:'')+'</small><span class="cd-c" data-k="'+(live?live.k:'-')+'">'+(live?'':'✓ called')+'</span></div>'
       +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b>'+(b!==live&&b.at>now?'<span class="cd-pc" data-k="'+b.k+'"></span>':'')+'</span>').join('')+'</div>'
-      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
+      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()||LVPLAY?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
       +(S.trv>0&&x.jam&&x.jam>now?'<div class="cd-foot">Leave by <b>'+clock(new Date(x.jam-(S.trv+2)*6e4))+'</b> to catch '+(x.name==="Jumu'ah"?'the khutbah':"jamā'ah")+'</div>':'')
       +(cur?'<div class="cd-cur" id="cdcur" data-s="'+(+cur.start)+'" data-e="'+(+cur.end)+'" data-i="'+cur.i+'" data-d="'+ymd(cur.d)+'"></div>':'');
     renderToday();

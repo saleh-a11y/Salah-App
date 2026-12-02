@@ -70,6 +70,7 @@ public class LiveStream extends Plugin {
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         r.put("playing", LiveService.playing);
+        r.put("slug", LiveService.playing ? LiveService.nowSlug : "");
         r.put("waiting", LiveService.waiting);
         r.put("watching", LiveService.watchOn(getContext()));
         call.resolve(r);

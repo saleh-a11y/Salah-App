@@ -64,6 +64,7 @@ public class LiveService extends Service {
     static final long WAIT_MS = 6 * 60 * 1000L;            // listen from 2 min before the adhān to 4 min after
     static final long ADHAN_MAX = 5 * 60 * 1000L, QUIET_MS = 15000L, HEARD_MS = 20000L;
     static volatile boolean playing = false, liveNow = false, watching = false, waiting = false;
+    static volatile String nowSlug = "";   // the stream that's playing (the app shows it when another masjid is picked)
 
     private HandlerThread ht;
     private Handler h;
@@ -473,6 +474,7 @@ public class LiveService extends Service {
                 }
             });
             String s0 = cur.isEmpty() ? slug : cur, src = probe(s0);
+            nowSlug = s0;
             xp.setMediaItem(MediaItem.fromUri(src != null ? src : RELAY + s0));
             playing = true; waiting = false; waitUntil = 0;       // the masjid's adhān is on: no recorded fallback
             xp.prepare();
