@@ -889,7 +889,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 
 <div class="card"><h2 class="serif">Ramaḍān mode</h2><p class="mu" style="margin:0 0 10px">Switches on by itself when Ramaḍān starts (Jamiatul Ulama dates). Turn it on now to see how it looks.</p><label class="tg"><input type="checkbox" id="rmon"><span>Show Ramaḍān mode now<small class="mu">Preview only. Fasts you log are kept.</small></span></label></div>
 <div class="card"><h2 class="serif">Your privacy</h2><label class="tg" id="lkrow" hidden><input type="checkbox" id="lkon"><span>Lock the app<small class="mu" id="lks"></small></span></label><p style="margin:0;font-size:14px">Everything you enter stays on this phone: your prayers, qaḍā, fasts and adhkār. No ads and no accounts. The app downloads masjid times, Jamiat's Hijri dates and updates. Problem reports are only sent when you tap Send.</p>
-<label class="tg" id="ckrow" style="margin-top:8px"><input type="checkbox" id="ckon"><span>Anonymous weekly check-in<small class="mu">Once a week the app sends a random code, its version and the phone brand, so we know how many people use it. Never your name, number or prayers.</small></span></label></div>
+</div>
 <div class="card"><h2 class="serif">Something not working?</h2><p class="mu" style="margin:0 0 10px">Send a quick report from here. It adds the details needed to fix it.</p><button id="rpopen" style="width:100%">Report a problem</button></div>
 <div class="card"><h2 class="serif">App updates</h2><p id="vtxt" style="margin:0 0 10px;font-size:14px"></p><div class="row"><button id="vchk">Check for updates</button><button id="wnall">What’s new</button></div><p id="vmsg" class="mu" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 class="serif">Share the app</h2><p class="mu" style="margin:0 0 10px">Send someone the download link and how to install it. Only the app is shared: they set up their own masjid and prayers.</p><button id="shapp" style="width:100%">Share the app</button><p id="shmsg" class="mu" style="margin:8px 0 0"></p></div>
@@ -1541,7 +1541,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 const NEWS=[
   {n:23,d:'2 Dec 2026',t:'New notification icon',new:[
     '<b>New icon:</b> notifications now show a small masjid dome in the status bar.'],fix:[
-    'Anonymous weekly check-in (random code, version, phone brand) to count users; switch in More › Your privacy.',
+    'Weekly check-in (random code, version, phone brand) so we can count users.',
     'What’s new shows technical fixes as one line.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
     '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
@@ -1679,14 +1679,14 @@ async function rpPreview(){$('#rpp').textContent=await rpText()}
 function rpOpen(){RPK='';$('#rpk').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('#rpmsg').textContent='';$('#rps').disabled=false;$('#rps').textContent='Send';$('#rpov').hidden=false;rpPreview()}
 function rpClose(){$('#rpov').hidden=true}
 $('#rpopen').onclick=rpOpen;
-try{$('#ckon').checked=localStorage.getItem('salah_ckoff')!=='1'}catch(x){$('#ckon').checked=true}$('#ckon').onchange=e=>{try{if(e.target.checked){localStorage.removeItem('salah_ckoff');checkIn()}else localStorage.setItem('salah_ckoff','1')}catch(x){}};$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
+$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
 $('#rpk').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;RPK=RPK===b.dataset.v?'':b.dataset.v;$('#rpk').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===RPK));rpPreview()};
 $('#rpm').addEventListener('input',()=>{clearTimeout(rpT);rpT=setTimeout(rpPreview,400)});let rpT=0;
 $('#rpd').onchange=rpPreview;
 /* ---- anonymous weekly check-in: a random code, the app version and the phone brand, kept as one closed
    issue per person (label "users") in the private reports box, so the owner can see how many people use the app ---- */
 async function checkIn(){
-  if(!RPKEY||!AP||!S.pub||lsGet('salah_ckoff')==='1')return;
+  if(!RPKEY||!AP||!S.pub)return;
   const ver=/^\d+$/.test(BUILD)?'1.'+BUILD:'';if(!ver)return;
   const last=+(lsGet('salah_ckat')||0);if(Date.now()-last<7*864e5&&lsGet('salah_ckv')===ver)return;
   let id=lsGet('salah_uid');if(!id){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>a[b%a.length]).join('').replace(/^(.{4})/,'$1-');lsSet('salah_uid',id)}
