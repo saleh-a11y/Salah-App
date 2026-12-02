@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- status-bar icon: the eight-pointed star and ring of the Salah Tracker logo -->
+<!-- status-bar icon: a masjid dome with its finial (white; Android tints it) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="200" android:viewportHeight="200">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="14" android:strokeLineJoin="round" android:fillColor="#00000000"
-        android:pathData="M100,22 L122.6,45.4 L155.2,44.8 L154.6,77.4 L178,100 L154.6,122.6 L155.2,155.2 L122.6,154.6 L100,178 L77.4,154.6 L44.8,155.2 L45.4,122.6 L22,100 L45.4,77.4 L44.8,44.8 L77.4,45.4 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M100,62 A38,38 0 1,1 99.9,62 Z"/>
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M46,150 C46,112 74,98 100,68 C126,98 154,112 154,150 Z M36,150 L164,150 L164,174 L36,174 Z M96,68 L96,44 L104,44 L104,68 Z M100,24 A11,11 0 1,1 99.9,24 Z"/>
 </vector>

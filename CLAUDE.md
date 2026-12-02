@@ -33,6 +33,15 @@ in the same commit as the change:
   a What's new fix line such as "Reports now send by themselves."
 - To read reports: `gh api repos/saleh-a11y/salah-reports/issues` (the repo may need adding to the session first).
 
+## Anonymous weekly check-in (user count)
+
+- More › Your privacy › "Anonymous weekly check-in" (`#ckon`, on by default; off sets `salah_ckoff`). `checkIn()` runs
+  15 s after start, at most once a week or when the version changes, and only if the build has the reports key.
+- Each install keeps one **closed** issue in `salah-reports` titled `User XXXX-XXXX` (random code) with label `users`;
+  the body is just version, phone brand, Android version, first seen and last seen. Closed so open issues stay real problems.
+- How many users: `gh api "repos/saleh-a11y/salah-reports/issues?labels=users&state=all&per_page=100" -q length`;
+  active = "Last seen" within the past 2 weeks.
+
 ## Qur'ān reader
 
 - `www/quran.html` runs inside an iframe of the main app. Native plugins must be reached through

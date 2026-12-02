@@ -888,7 +888,8 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 </div>
 
 <div class="card"><h2 class="serif">Ramaḍān mode</h2><p class="mu" style="margin:0 0 10px">Switches on by itself when Ramaḍān starts (Jamiatul Ulama dates). Turn it on now to see how it looks.</p><label class="tg"><input type="checkbox" id="rmon"><span>Show Ramaḍān mode now<small class="mu">Preview only. Fasts you log are kept.</small></span></label></div>
-<div class="card"><h2 class="serif">Your privacy</h2><label class="tg" id="lkrow" hidden><input type="checkbox" id="lkon"><span>Lock the app<small class="mu" id="lks"></small></span></label><p style="margin:0;font-size:14px">Everything you enter stays on this phone: your prayers, qaḍā, fasts and adhkār. No ads, no accounts, no tracking. The app only downloads masjid times, Jamiat's Hijri dates and update checks.</p></div>
+<div class="card"><h2 class="serif">Your privacy</h2><label class="tg" id="lkrow" hidden><input type="checkbox" id="lkon"><span>Lock the app<small class="mu" id="lks"></small></span></label><p style="margin:0;font-size:14px">Everything you enter stays on this phone: your prayers, qaḍā, fasts and adhkār. No ads and no accounts. The app downloads masjid times, Jamiat's Hijri dates and updates. Problem reports are only sent when you tap Send.</p>
+<label class="tg" id="ckrow" style="margin-top:8px"><input type="checkbox" id="ckon"><span>Anonymous weekly check-in<small class="mu">Once a week the app sends a random code, its version and the phone brand, so we know how many people use it. Never your name, number or prayers.</small></span></label></div>
 <div class="card"><h2 class="serif">Something not working?</h2><p class="mu" style="margin:0 0 10px">Send a quick report from here. It adds the details needed to fix it.</p><button id="rpopen" style="width:100%">Report a problem</button></div>
 <div class="card"><h2 class="serif">App updates</h2><p id="vtxt" style="margin:0 0 10px;font-size:14px"></p><div class="row"><button id="vchk">Check for updates</button><button id="wnall">What’s new</button></div><p id="vmsg" class="mu" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 class="serif">Share the app</h2><p class="mu" style="margin:0 0 10px">Send someone the download link and how to install it. Only the app is shared: they set up their own masjid and prayers.</p><button id="shapp" style="width:100%">Share the app</button><p id="shmsg" class="mu" style="margin:8px 0 0"></p></div>
@@ -1538,6 +1539,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:23,d:'2 Dec 2026',t:'New notification icon',new:[
+    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.',
+    '<b>Anonymous check-in:</b> once a week the app sends a random code, its version and phone brand, so we know how many people use it. Turn it off in More › Your privacy.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
     '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
     '<b>Tips:</b> new users see one short tip the first time they open each page.']},
@@ -1673,10 +1677,29 @@ async function rpText(){const msg=$('#rpm').value.trim();return 'Salah Tracker p
 async function rpPreview(){$('#rpp').textContent=await rpText()}
 function rpOpen(){RPK='';$('#rpk').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('#rpmsg').textContent='';$('#rps').disabled=false;$('#rps').textContent='Send';$('#rpov').hidden=false;rpPreview()}
 function rpClose(){$('#rpov').hidden=true}
-$('#rpopen').onclick=rpOpen;$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
+$('#rpopen').onclick=rpOpen;
+try{$('#ckon').checked=localStorage.getItem('salah_ckoff')!=='1'}catch(x){$('#ckon').checked=true}$('#ckon').onchange=e=>{try{if(e.target.checked){localStorage.removeItem('salah_ckoff');checkIn()}else localStorage.setItem('salah_ckoff','1')}catch(x){}};$('#hrep').onclick=()=>{hClose();rpOpen()};$('#rpx').onclick=rpClose;$('#rpov').onclick=e=>{if(e.target.id==='rpov')rpClose()};
 $('#rpk').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;RPK=RPK===b.dataset.v?'':b.dataset.v;$('#rpk').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===RPK));rpPreview()};
 $('#rpm').addEventListener('input',()=>{clearTimeout(rpT);rpT=setTimeout(rpPreview,400)});let rpT=0;
 $('#rpd').onchange=rpPreview;
+/* ---- anonymous weekly check-in: a random code, the app version and the phone brand, kept as one closed
+   issue per person (label "users") in the private reports box, so the owner can see how many people use the app ---- */
+async function checkIn(){
+  if(!RPKEY||!AP||!S.pub||lsGet('salah_ckoff')==='1')return;
+  const ver=/^\d+$/.test(BUILD)?'1.'+BUILD:'';if(!ver)return;
+  const last=+(lsGet('salah_ckat')||0);if(Date.now()-last<7*864e5&&lsGet('salah_ckv')===ver)return;
+  let id=lsGet('salah_uid');if(!id){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>a[b%a.length]).join('').replace(/^(.{4})/,'$1-');lsSet('salah_uid',id)}
+  let st=null;try{st=await AP.status()}catch(e){}
+  const m=/Android ([\d.]+)/.exec(navigator.userAgent),first=lsGet('salah_ckfirst')||ymd(today0()),body=['App: Salah Tracker '+ver,'Phone: '+((st&&(st.brand||st.maker))||'unknown')+(m?' · Android '+m[1]:''),'First seen: '+first,'Last seen: '+ymd(today0())].join('\n');
+  const H={Accept:'application/vnd.github+json',Authorization:'Bearer '+RPKEY,'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},U='https://api.github.com/repos/'+RPREPO+'/issues';
+  try{let n=+(lsGet('salah_uiss')||0),r=null;
+    if(n)r=await fetch(U+'/'+n,{method:'PATCH',headers:H,body:JSON.stringify({body})});
+    if(!n||!r||r.status===404||r.status===410){
+      r=await fetch(U,{method:'POST',headers:H,body:JSON.stringify({title:'User '+id,body,labels:['users']})});
+      if(r.status===201){const j=await r.json();n=j.number;lsSet('salah_uiss',String(n));lsSet('salah_ckfirst',first);
+        await fetch(U+'/'+n,{method:'PATCH',headers:H,body:JSON.stringify({state:'closed',state_reason:'completed'})})}} // closed, so open issues stay real problems
+    if(r&&r.status<300){lsSet('salah_ckat',String(Date.now()));lsSet('salah_ckv',ver)}
+  }catch(e){}}
 async function rpShare(t,why){ // no key, or the key stopped working: let the person send it another way
   try{if(SHP){$('#rpmsg').textContent=why;await SHP.share({text:t,dialogTitle:'Send your report'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
   try{await navigator.clipboard.writeText(t);$('#rpmsg').textContent=why+' It’s copied: paste it into a message.'}catch(e){$('#rpmsg').textContent='Couldn’t send it. Please try again later.'}}
@@ -3660,7 +3683,7 @@ function boot(){
   stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();const dev=(()=>{const m=/Android [\d.]+;\s*([^;)]+?)(?: Build\/|;|\))/.exec(navigator.userAgent);return m?m[1]:''})(),wasDev=lsGet('salah_dev');if(dev)lsSet('salah_dev',dev);
 if(lsGet('salah_rready')){try{localStorage.removeItem('salah_rready')}catch(e){}if(AP)setTimeout(rOpen,1500)}
 else if(AP&&dev&&wasDev&&wasDev!==dev)setTimeout(rOpen,1800); // the app's data arrived on a new phone: phone permissions still need setting
-setTimeout(autoBackup,8000);setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
+setTimeout(autoBackup,8000);setTimeout(checkIn,15000);setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){jmRefresh();checkBoardHijri();if(TAB==='more')try{renderAdhanCheck()}catch(e){}}});setInterval(()=>{if(!document.hidden)jmRefresh()},5*6e4);
 })();
 </script>
