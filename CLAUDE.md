@@ -14,10 +14,15 @@ in the same commit as the change:
   'One short line per bug fix.']},
 ```
 
-- `new` = things people will notice (features, visible changes). `fix` = bug fixes; the app folds them away under
-  "Also n fixes". Either list may be left out. Keep every line to one short sentence; the user found long entries too detailed.
+- `new` = features and changes people will notice, described in one short sentence each.
+- `fix` = bug fixes and technical / code changes. **The app never shows these lines**: people only see one line,
+  "Plus some technical fixes." (or "Technical fixes to keep the app running smoothly." when there is nothing new).
+  The user doesn't want family told what the technical changes are. Still write one short line per fix in `fix`
+  as our own record (it's how to answer "what changed?").
+- An update with only fixes gets the title `'Technical fixes'`. Titles of other updates name the feature, never a fix.
 - Plain, friendly words for non-technical family members. No code or file names.
-- For a behind-the-scenes fix, still add an entry, e.g. `fix:['Small fixes to make the app more reliable.']`
+- **Before every push, show the user the What's new text exactly as people will see it** (title + each line, plus the
+  technical-fixes line if any) and wait for their OK. Don't push a release whose What's new they haven't seen.
 - Never reuse an `n` people may already have seen: give each update its own new `n`.
 - New installs start "up to date" and only see entries added after they installed.
 - Settings › What's new opens every entry in its own panel (`#wnov`), not on Today.
@@ -29,8 +34,7 @@ in the same commit as the change:
 - The key is the Actions secret `REPORT_TOKEN` (fine-grained, Issues read/write on salah-reports only), put into
   `const RPT` by the build. Without it, or if GitHub refuses it, the app falls back to the phone's share menu and
   the adhān check shows "the reports key needs renewing".
-- The card is shown even without the key (Send then opens the share menu). The first build that has the key needs
-  a What's new fix line such as "Reports now send by themselves."
+- The card is shown even without the key (Send then opens the share menu). (The first build with the key, n:17, has been published.)
 - To read reports: `gh api repos/saleh-a11y/salah-reports/issues` (the repo may need adding to the session first).
 
 ## Anonymous weekly check-in (user count)

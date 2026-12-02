@@ -681,7 +681,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .rps .chips button.on{background:var(--em);border-color:var(--em);color:#fbf4e2}.rps .tg{margin-top:10px}
 .rp-see{margin-top:8px;font-size:13.5px}.rp-see summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.rp-see pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0 0;color:var(--tx)}
 .wn-new{margin:4px 0 2px;padding-left:18px;font-size:14.5px;line-height:1.45}.wn-new li{margin:5px 0}
-.wn-fix{margin-top:6px;font-size:13.5px}.wn-fix summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.wn-fix ul{margin:2px 0 0;padding-left:18px;line-height:1.45;color:var(--mu,#7a7466)}.wn-fix li{margin:4px 0}
+.wn-fix{margin:6px 0 0;font-size:13.5px;color:var(--mu,#7a7466)}.wn-fix summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.wn-fix ul{margin:2px 0 0;padding-left:18px;line-height:1.45;color:var(--mu,#7a7466)}.wn-fix li{margin:4px 0}
 .wn-u{padding:10px 0 8px;border-top:1px solid var(--bd)}.wn-u:first-child{border-top:0;padding-top:0}.wn-u h4{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:15px;color:var(--gold)}.wn-u h4 small{font-weight:400;font-size:12px;color:var(--mu,#7a7466);flex:none}
 [data-theme="dark"] .wnew{background:linear-gradient(180deg,#1f2a24,#1a231e)}
 .hr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bd)}.hr:last-child{border-bottom:0}
@@ -1540,15 +1540,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
   {n:23,d:'2 Dec 2026',t:'New notification icon',new:[
-    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.',
-    '<b>Anonymous check-in:</b> once a week the app sends a random code, its version and phone brand, so we know how many people use it. Turn it off in More › Your privacy.']},
+    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.'],fix:[
+    'Anonymous weekly check-in (random code, version, phone brand) to count users; switch in More › Your privacy.',
+    'What’s new shows technical fixes as one line.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
     '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
     '<b>Tips:</b> new users see one short tip the first time they open each page.']},
   {n:21,d:'2 Dec 2026',t:'Honor, Xiaomi and OPPO',new:[
     '<b>Clearing apps:</b> on Honor, Xiaomi/Redmi, OPPO and vivo phones, the adhān check has a one-tap button to let the app run in the background.',
     '<b>Backup reminder:</b> if the phone ever closes the app, your calendar still shows “adhān time”.']},
-  {n:20,d:'2 Dec 2026',t:'Adhān check fix',fix:[
+  {n:20,d:'2 Dec 2026',t:'Technical fixes',fix:[
     'The adhān check now warns when prayer notifications are off, with a button to turn them on.',
     'After restoring on a new phone, the app asks to allow notifications instead of quietly turning the adhān off.']},
   {n:19,d:'2 Dec 2026',t:'Automatic backup and polish',new:[
@@ -1566,7 +1567,7 @@ const NEWS=[
     'A made-up prayer can no longer be counted twice.',
     'Days before you started using the app show grey, not missed.',
     'Bulk tick is gone: add years you prayed regularly in the qaḍā calculator instead.']},
-  {n:17,d:'1 Dec 2026',t:'Reports send by themselves',fix:[
+  {n:17,d:'1 Dec 2026',t:'Technical fixes',fix:[
     'Report a problem now sends your report straight away, with no extra app to choose.']},
   {n:16,d:'30 Nov 2026',t:'Report a problem',new:[
     '<b>Report a problem:</b> something not working? More › Report a problem sends a note with the details.']},
@@ -1586,7 +1587,7 @@ const NEWS=[
     'The jamāʿah time counts down too.']},
   {n:12,d:'30 Nov 2026',t:'Easier setup',new:[
     'A new phone gets a short checklist to make the adhān reliable.']},
-  {n:11,d:'30 Nov 2026',t:'Smoother pop-ups',fix:[
+  {n:11,d:'30 Nov 2026',t:'Technical fixes',fix:[
     'Scrolling a pop-up no longer moves the page behind it.']},
   {n:10,d:'30 Nov 2026',t:'Tidier adhān check',new:[
     'Adhān health is one short line in More, with a button to open it.']},
@@ -1596,19 +1597,19 @@ const NEWS=[
     'If an adhān didn’t play, the app tells you why.']},
   {n:8,d:'29 Nov 2026',t:'Test the live adhān',new:[
     'A button to test the live adhān.']},
-  {n:7,d:'29 Nov 2026',t:'Fajr adhān fix',fix:[
+  {n:7,d:'29 Nov 2026',t:'Technical fixes',fix:[
     'The adhān is booked like an alarm clock, so the phone can’t hold Fajr back.',
     'Bayān alerts check less often at night to save battery.']},
-  {n:6,d:'29 Nov 2026',t:'No “Listening…” notification',fix:[
+  {n:6,d:'29 Nov 2026',t:'Technical fixes',fix:[
     'Jumu’ah and bayān alerts no longer keep a “Listening…” notification.']},
-  {n:5,d:'28 Nov 2026',t:'Smoother updates',fix:[
+  {n:5,d:'28 Nov 2026',t:'Technical fixes',fix:[
     'Updates no longer say “Download failed”.']},
-  {n:4,d:'28 Nov 2026',t:'Live adhān: better connection',fix:[
+  {n:4,d:'28 Nov 2026',t:'Technical fixes',fix:[
     'A second way to reach the masjid’s live stream.',
     'The app shows why the recording played instead of live.']},
-  {n:3,d:'28 Nov 2026',t:'Quieter background listening',fix:[
+  {n:3,d:'28 Nov 2026',t:'Technical fixes',fix:[
     'Fewer background notifications for Jumu’ah alerts.']},
-  {n:2,d:'27 Nov 2026',t:'Live adhān fix',new:[
+  {n:2,d:'27 Nov 2026',t:'What’s new card',new:[
     'This What’s new card after every update.'],fix:[
     'The live adhān plays even when “Adhān at prayer time” is off.']},
   {n:1,d:'27 Nov 2026',t:'Live masjid and a new Qur’ān',new:[
@@ -1621,7 +1622,7 @@ const NEWS=[
 ];
 const wnList=(xs,cap)=>{const nw=xs.flatMap(x=>x.new||[]),fx=xs.flatMap(x=>x.fix||[]);
   return(nw.length?'<ul class="wn-new">'+nw.slice(0,cap||99).map(i=>'<li>'+i+'</li>').join('')+'</ul>':'')
-    +(fx.length?'<details class="wn-fix"><summary>'+(nw.length?'Also '+fx.length+' fix'+(fx.length>1?'es':''):fx.length+' fix'+(fx.length>1?'es':''))+'</summary><ul>'+fx.map(i=>'<li>'+i+'</li>').join('')+'</ul></details>':'')};
+    +(fx.length?'<p class="wn-fix">'+(nw.length?'Plus some technical fixes.':'Technical fixes to keep the app running smoothly.')+'</p>':'')}; // fix lines are notes for us; people only see this one line
 function renderNews(){ // the card on Today, once after an update
   const el=$('#wnew');if(!el)return;const seen=+(lsGet('salah_news')||0),list=NEWS.filter(x=>x.n>seen).slice(0,4);
   if(!list.length){el.hidden=true;return}
