@@ -288,6 +288,13 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 .hlog time{flex:none;width:76px;color:var(--mu,#7a7466);font-size:13px}.hlog i{font-style:normal;flex:none;width:14px;text-align:center;color:var(--em);font-weight:700}.hlog i.bad{color:#b0473a}
 .lvh{margin:18px 0 6px;font-size:15px}.lvpd{margin-top:8px}.lvpd summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--em);font-weight:600}#lvall{margin:2px 0 6px}
 .hr b small{display:block;font-weight:400;color:var(--mu,#7a7466);font-size:13px;margin-top:3px;line-height:1.35}.hr button+button{margin-left:6px}
+.first-only{display:none}#setup.first .first-only{display:block}#setup.first .adv{display:none}#setup.first .gfld{border-top:0;padding-top:0}
+.rstep{display:block;font-style:normal;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}.rdone{margin:8px 0 0;font-size:13px}
+.wlsheet{padding:22px 18px calc(18px + var(--sab,0px))}.wl-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.wl-track::-webkit-scrollbar{display:none}
+.wl{flex:0 0 100%;scroll-snap-align:center;text-align:center;padding:6px 10px 4px;box-sizing:border-box}.wl h3{font-family:"Marcellus",Georgia,serif;font-weight:400;font-size:24px;margin:10px 0 8px}.wl p{margin:0;line-height:1.5;font-size:15.5px}
+.wl-ic{width:68px;height:68px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:var(--em);background:rgba(31,122,77,.1);border:1px solid rgba(184,145,63,.35)}
+.wl-dots{display:flex;justify-content:center;gap:7px;margin:16px 0 12px}.wl-dots i{width:7px;height:7px;border-radius:50%;background:var(--bd)}.wl-dots i.on{background:var(--em);width:20px;border-radius:4px}
+.tip{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(31,122,77,.08);border:1px solid rgba(31,122,77,.18);font-size:14px;line-height:1.45}.tip span{flex:1}.tip button{flex:none;width:34px;min-height:34px;padding:0}
 .nsil{display:flex;flex-direction:column;gap:6px;margin:-2px 0 10px 42px;font-size:13.5px;color:var(--mu,#7a7466)}.nsil .seg button{font-size:13px;min-height:36px;padding:4px 6px}
 .nchk{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);font-size:14px}
 .nchk h4{margin:0 0 6px;font-size:14px;font-weight:600}.nchk p{margin:4px 0}.nchk .w{color:#b0473a}.nchk .g{color:var(--em)}
@@ -721,13 +728,14 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 
 <section id="setup" class="card" hidden>
 <button type="button" class="sback" id="sback" hidden aria-label="Back">‹ Back</button>
-<h2 class="serif">Set up your tracker</h2>
-<div class="fld" style="border-top:0;padding-top:0"><b>Your starting date</b>
+<h2 class="serif" id="stitle">Set up your tracker</h2>
+<p class="mu first-only" style="margin:-4px 0 12px">Three quick choices and you’re ready.</p>
+<div class="fld adv" style="border-top:0;padding-top:0"><b>Your starting date</b>
 <p class="mu" style="margin:0 0 6px">The date you reached puberty. Prayers are counted from this day.</p>
 <input type="date" id="pd" min="1930-01-01">
 <button type="button" class="lnk" id="pdh" style="font-size:13px;margin-top:6px">Not sure? Work it out from your date of birth</button>
 <div id="pdhb" hidden style="margin-top:6px"><input type="date" id="pdob" aria-label="Date of birth"> <button type="button" id="pdhu">Use 15 lunar years</button></div></div>
-<div class="fld"><b>You are</b>
+<div class="fld gfld"><b>You are</b>
 <div class="seg" role="group" aria-label="Male or female"><button type="button" id="g_m">Male</button><button type="button" id="g_f">Female</button></div></div>
 <div class="fld"><b>Asr time</b>
 <div class="seg" role="group" aria-label="Asr method"><button type="button" id="a_h" data-asr="hanafi">Hanafi</button><button type="button" id="a_s" data-asr="shafii">Shāfi'i</button></div>
@@ -740,10 +748,10 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="brow"><input type="url" id="bu" placeholder="masjidboardlive.com/boards/?id=…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bc">Add</button></div>
 <small id="bmsg" class="mu"></small>
 </div>
-<div class="fld"><b>Getting to the masjid <span class="mu" style="font-size:13px">(optional)</span></b>
+<div class="fld adv"><b>Getting to the masjid <span class="mu" style="font-size:13px">(optional)</span></b>
 <p class="mu" style="margin:0 0 6px">Minutes it takes you to get there. You’ll get a “Leave now” reminder instead of “jamā'ah in 8 minutes”.</p>
 <input type="number" id="trv" min="0" max="120" inputmode="numeric" placeholder="e.g. 7" style="width:120px;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"></div>
-<div class="fld"><b>Your area</b>
+<div class="fld adv"><b>Your area</b>
 <p class="mu" style="margin:0 0 6px">Used to work out prayer times when there's no masjid board, or it can't be read. “My location” uses your phone's GPS.</p>
 <select id="loc"></select></div>
 <div class="row" style="margin-top:16px"><button class="pri" id="ps">Save &amp; start</button><button id="pc" hidden>Cancel</button></div>
@@ -771,7 +779,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="card qz-today" id="qzt" hidden></div>
 </div>
 <div class="pane" id="p_track" hidden>
-<div class="card qz-cta" id="qzcta" hidden><b class="serif">Work out your qaḍā properly</b><p class="mu">5 short questions: when you became baligh, the years you prayed, Witr and ḥayḍ. About 2 minutes.</p><button class="pri" id="qzgo">Start</button></div>
+<div class="card qz-cta" id="qzcta" hidden><b class="serif">Work out your qaḍā properly</b><p class="mu">A few short questions: when you became baligh and the years you prayed. About 2 minutes.</p><button class="pri" id="qzgo">Start</button></div>
 <div class="card hero-card qz-hero" id="qzhero"></div>
 <div class="card"><h2 class="serif">Your plan</h2>
 <label for="qzpace" class="my-l" style="margin-top:0">Make-up prayers a day: <b id="qzpl"></b></label>
@@ -904,6 +912,15 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <p id="fmpath" class="mu"></p>
 <input type="search" id="fmq" autocomplete="off" aria-label="Filter the list">
 <div id="fml"></div></div></div>
+<div class="ov" id="wlov" hidden><div class="sheet wlsheet" role="dialog" aria-label="Welcome">
+<div class="wl-track" id="wltr">
+<section class="wl"><div class="wl-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg></div><h3>Tick your prayers</h3><p>On Today, tap the circle next to a prayer once you’ve prayed it. Tap <b>Jamāʿah</b> if you prayed with the jamāʿah.</p></section>
+<section class="wl"><div class="wl-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></div><h3>The adhān plays by itself</h3><p>At your masjid’s times, live from the masjid or recorded. Next, a few quick taps make sure your phone lets it play.</p></section>
+<section class="wl"><div class="wl-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></div><h3>Everything else is in More</h3><p>The Qur’ān, Qibla, your qaḍā, backup, and <b>Report a problem</b> if something isn’t right.</p></section>
+</div>
+<div class="wl-dots" id="wldots"><i class="on"></i><i></i><i></i></div>
+<div class="row"><button id="wlskip">Skip</button><button class="pri" id="wlnext">Next</button></div>
+</div></div>
 <div class="ov" id="rpov" hidden><div class="sheet fmsheet hsheet rps" role="dialog" aria-labelledby="rpt">
 <div class="fmtop"><h3 id="rpt">Report a problem</h3><button id="rpx" aria-label="Close">✕</button></div>
 <div class="hbody">
@@ -1488,7 +1505,9 @@ function renderReady(){
     ['alarmvol',R('alarmvol').ok,'Turn up the alarm volume (the adhān uses it)','Alarm volume is up.','Turn up']];
   const bb=bgBrand();if(bb)steps.push(['bg',lsGet('salah_bgok')==='1','Stop the phone closing Salah Tracker<small>'+bb[2]+'</small>','Set so the phone won’t close Salah Tracker.','Open'],
     ['cal',CALON,'Backup reminder in your calendar<small>If the phone ever closes the app, your calendar still shows “adhān time”.</small>','Backup reminder is on.','Turn on']);
-  $('#rrows').innerHTML=steps.map(([k,ok,todo,done,btn],i)=>'<div class="hr '+(ok?'ok':'warn')+'"><i>'+(ok?'✓':i+1)+'</i><span>'+(ok?done:'<b>'+todo+'</b>')+'</span>'+(ok?'':'<button data-r="'+k+'">'+btn+'</button>'+(k==='bg'?'<button data-r="bgok">Done</button>':''))+'</div>').join('');
+  const left=steps.filter(x=>!x[1]),nd=steps.length-left.length;
+  $('#rrows').innerHTML=(left.length?left.map(([k,ok,todo,done,btn],i)=>'<div class="hr warn"><i>'+(i+1)+'</i><span><b>'+(left.length>1?'<em class="rstep">Step '+(i+1)+' of '+left.length+'</em>':'')+todo+'</b></span><button data-r="'+k+'">'+btn+'</button>'+(k==='bg'?'<button data-r="bgok">Done</button>':'')+'</div>').join('')
+    :'<div class="hr ok"><i>✓</i><span><b>All set.</b> The adhān will play on time.</span></div>')+(nd&&left.length?'<p class="mu rdone">✓ '+nd+' already done</p>':'');
   const mk=RMK.toLowerCase().replace(/[^a-z]/g,''),o=OEM[mk]||OEM[Object.keys(OEM).find(k=>mk.includes(k))];
   $('#roem').innerHTML=o&&o[1].length>1?'<b>On '+o[0]+' phones, also:</b><ol>'+o[1].slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol>':'';
   $('#rdone').textContent=steps.every(x=>x[1])?'All set':'Done';
@@ -1519,6 +1538,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:22,d:'2 Dec 2026',t:'An easier start',new:[
+    '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
+    '<b>Tips:</b> new users see one short tip the first time they open each page.']},
   {n:21,d:'2 Dec 2026',t:'Honor, Xiaomi and OPPO',new:[
     '<b>Clearing apps:</b> on Honor, Xiaomi/Redmi, OPPO and vivo phones, the adhān check has a one-tap button to let the app run in the background.',
     '<b>Backup reminder:</b> if the phone ever closes the app, your calendar still shows “adhān time”.']},
@@ -1610,6 +1632,26 @@ $('#wnew').onclick=e=>{if(e.target.id==='wnok'){lsSet('salah_news',String(NEWS[0
 function wnOpen(){$('#wnb').innerHTML=NEWS.map(x=>'<section class="wn-u"><h4>'+esc(x.t)+'<small>'+esc(x.d)+'</small></h4>'+wnList([x])+'</section>').join('');$('#wnov').hidden=false;$('#wnb').scrollTop=0}
 function wnClose(){$('#wnov').hidden=true}
 $('#wnall').onclick=wnOpen;
+/* the welcome: three cards once, after the first setup */
+let WLCB=null;const wlAt=()=>{const t=$('#wltr');return Math.round(t.scrollLeft/Math.max(1,t.clientWidth))};
+function wlOpen(cb){WLCB=cb;$('#wltr').scrollLeft=0;wlDots();$('#wlov').hidden=false}
+function wlClose(){$('#wlov').hidden=true;const cb=WLCB;WLCB=null;if(cb)cb()}
+function wlDots(){const i=wlAt();$('#wldots').querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i));$('#wlnext').textContent=i>=2?'Let’s go':'Next';$('#wlskip').style.visibility=i>=2?'hidden':''}
+$('#wltr').addEventListener('scroll',()=>{clearTimeout(wlT);wlT=setTimeout(wlDots,60)});let wlT=0;
+$('#wlnext').onclick=()=>{const t=$('#wltr'),i=wlAt();if(i>=2)return wlClose();t.scrollTo({left:(i+1)*t.clientWidth,behavior:'smooth'});setTimeout(wlDots,400)};
+$('#wlskip').onclick=wlClose;
+/* first-visit tips: one line the first time each page is opened (new users only) */
+const TIPS={track:'Your calendar. Tap any day to fill it in. Missed a prayer and made it up later? Tap it and choose “Made it up later”.',
+  prog:'Your streaks, this week and each month. Only prayers prayed on the day count.',
+  dhikr:'Morning and evening adhkār. Tap a dhikr each time you say it, and it counts down for you.',
+  cal:'The Islamic calendar, following Jamiatul Ulama SA moon sightings.',
+  more:'The Qur’ān, Qibla, the adhān check, notifications and backup are all here.'};
+function showTip(t){
+  if(!TIPS[t]||!S.pub||lsGet('salah_tip_'+t))return;
+  if(!S.ts||(today0()-parse(S.ts))/864e5>14)return; // people who have used the app for a while don't need them
+  const p=$('#p_'+t);if(!p||p.querySelector('.tip'))return;
+  const d=document.createElement('div');d.className='tip';d.innerHTML='<span>'+TIPS[t]+'</span><button aria-label="Got it">✕</button>';
+  d.querySelector('button').onclick=()=>{lsSet('salah_tip_'+t,'1');d.remove()};p.prepend(d)}
 /* share the app: the download link and install steps only, never anyone's own setup */
 $('#shapp').onclick=async()=>{const t='Salah Tracker: prayer times and the adhān from your masjid (live too), a salāh tracker, qaḍā and the Qur’ān.\n\nTo install it on an Android phone:\n1. Open this link in Chrome: '+APK+'\n2. When it has downloaded, tap Open, then Install. If asked, allow Chrome to install apps.\n3. Open the app and choose your own masjid.';
   try{if(SHP){await SHP.share({title:'Salah Tracker',text:t,dialogTitle:'Share the app'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
@@ -1858,6 +1900,7 @@ function showTab(t,keep){{const _t=document.getElementById('tabs');_t&&_t.classL
   document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   document.querySelector('header').classList.toggle('compact',t!=='today');
   try{localStorage.setItem('salah_tab',t)}catch(e){}
+  try{showTip(t)}catch(e){}
   if(!keep)window.scrollTo(0,0);
   if(t==='today'){cdKey='';renderCountdown();renderToday()}
   if(t==='more')renderLockOpt();
@@ -2410,7 +2453,7 @@ $('#yask').onclick=e=>{
 let QW=null,QS=0;
 const qzSteps=()=>QW.g==='f'?['you','bal','reg','hd','rev']:['you','bal','reg','rev'];
 function qzOpen(){
-  QW=cleanQz(S.qz)||cleanQz({mz:S.asr==='shafii'?'shafii':'hanafi',bm:'date',bd:S.pub||'',g:S.gd||'m'});if(S.gd)QW.g=S.gd; // chosen at setup
+  QW=cleanQz(S.qz)||cleanQz({mz:S.asr==='shafii'?'shafii':'hanafi',bm:'date',bd:S.pub&&S.pub!==S.ts?S.pub:'',g:S.gd||'m'}); // a start date set to the first day isn't a baligh dateif(S.gd)QW.g=S.gd; // chosen at setup
   if(!S.qz&&S.pub){QW.bd=S.pub;QW.bm='date'}
   QS=0;$('#qzov').hidden=false;qzRender();
 }
@@ -3467,6 +3510,7 @@ window.salahBack=function(){
   if(!$('#khov').hidden){khClose();return true}
   if(!$('#wnov').hidden){wnClose();return true}
   if(!$('#rpov').hidden){rpClose();return true}
+  if(!$('#wlov').hidden){wlClose();return true}
   if(!$('#rov').hidden){rClose();return true}
   if(!$('#hov').hidden){hClose();return true}
   if(!$('#qbov').hidden){qbClose();return true}
@@ -3559,7 +3603,7 @@ async function gpsRefresh(){ // on opening: if they moved more than 3 km, times 
   if(S.loc!=='gps')return;const o=[S.glat,S.glon],p=await getGps(false);if(!p)return;
   if(o[0]==null||kmBetween(o[0],o[1],p.lat,p.lon)>3){applyLoc();saveSettings();refreshViews();queueNotifs()}}
 $('#ps').onclick=async()=>{
-  const v=$('#pd').value,first=!S.pub;
+  const first=!S.pub,v=$('#pd').value||(first?ymd(today0()):''); // a new install starts today; the qaḍā calculator asks for the baligh date later
   if(!v||parse(v)>today0()){$('#ph').textContent='Please choose a date that is today or earlier.';return}
   if(!F.gd){$('#ph').textContent='Please choose male or female.';$('#g_m').scrollIntoView({block:'center'});return}
   if($('#bu').value.trim()){if(!(await checkBoard()))return}
@@ -3575,7 +3619,7 @@ $('#ps').onclick=async()=>{
   applyLoc();
   if(changed){LIVE=null;resetMasjid();if(asrCh)try{localStorage.removeItem('salah_board')}catch(e){};loadBoardCache();pulled=0}
   boot();pullBoard();queueNotifs();try{checkBoardHijri()}catch(e){}
-  if(first&&AP)setTimeout(rOpen,900);   // a new phone: help make the adhān reliable straight away
+  if(first)setTimeout(()=>wlOpen(()=>{if(AP)rOpen()}),700);   // a new phone: a short welcome, then make the adhān reliable
 };
 function loadQz(o,st){
   if(!st)return;
@@ -3589,7 +3633,7 @@ function boot(){
   const ok=S.pub&&!S.edit;
   $('#setup').hidden=ok;$('#app').hidden=!ok;$('#gear').hidden=!S.pub;$('#sback').hidden=!S.pub;$('#qbtn').hidden=!ok;$('#pc').hidden=!S.pub;
   $('#pd').max=ymd(today0());
-  if(!ok){$('#tabs').hidden=true;document.body.classList.remove('has-tabs');document.querySelector('header').classList.remove('compact');clearInterval(cdTimer);$('#pd').value=S.pub||'';$('#rs').hidden=!S.pub;$('#rsto').hidden=!!S.pub;$('#ps').textContent=S.pub?'Save':'Save & start';fillSetup();findAutoBackup();return}
+  if(!ok){$('#tabs').hidden=true;document.body.classList.remove('has-tabs');document.querySelector('header').classList.remove('compact');clearInterval(cdTimer);$('#pd').value=S.pub||'';$('#rs').hidden=!S.pub;$('#rsto').hidden=!!S.pub;$('#ps').textContent=S.pub?'Save':'Start';$('#setup').classList.toggle('first',!S.pub);$('#stitle').textContent=S.pub?'Settings':'Welcome';fillSetup();findAutoBackup();return}
   const t=today0(),y=new Date(t);y.setDate(y.getDate()-1);
   V={y:t.getFullYear(),m:t.getMonth()};clamp();
   $('#qp').innerHTML='<option value="all">All 5 prayers</option>'+P.map((p,i)=>'<option value="'+i+'">'+p+' only</option>').join('');
