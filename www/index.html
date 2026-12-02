@@ -287,6 +287,7 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 .hlog{margin:0;padding:0;list-style:none}#hlog h4{margin:16px 0 4px;font-size:15px;font-weight:600}.hlog li{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.hlog li:first-child{border-top:0}
 .hlog time{flex:none;width:76px;color:var(--mu,#7a7466);font-size:13px}.hlog i{font-style:normal;flex:none;width:14px;text-align:center;color:var(--em);font-weight:700}.hlog i.bad{color:#b0473a}
 .lvh{margin:18px 0 6px;font-size:15px}.lvpd{margin-top:8px}.lvpd summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--em);font-weight:600}#lvall{margin:2px 0 6px}
+.hr b small{display:block;font-weight:400;color:var(--mu,#7a7466);font-size:13px;margin-top:3px;line-height:1.35}.hr button+button{margin-left:6px}
 .nsil{display:flex;flex-direction:column;gap:6px;margin:-2px 0 10px 42px;font-size:13.5px;color:var(--mu,#7a7466)}.nsil .seg button{font-size:13px;min-height:36px;padding:4px 6px}
 .nchk{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);font-size:14px}
 .nchk h4{margin:0 0 6px;font-size:14px;font-weight:600}.nchk p{margin:4px 0}.nchk .w{color:#b0473a}.nchk .g{color:var(--em)}
@@ -1410,13 +1411,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueNotif
 let HL=null;
 const hAgo=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<90?'an hour ago':m<1440?Math.round(m/60)+' hours ago':m<2880?'a day ago':Math.round(m/1440)+' days ago'};
 const hWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+/* phones that close apps when recent apps are cleared: one-tap background setting + a calendar backup reminder */
+const BGB=[['honor','Honor','Switch off “Manage automatically” for Salah Tracker, then switch on all three.'],['huawei','Huawei','Switch off “Manage automatically” for Salah Tracker, then switch on all three.'],
+  ['xiaomi','Xiaomi','Switch on Autostart for Salah Tracker.'],['redmi','Redmi','Switch on Autostart for Salah Tracker.'],['poco','POCO','Switch on Autostart for Salah Tracker.'],
+  ['oppo','OPPO','Allow Salah Tracker to auto launch and run in the background.'],['realme','realme','Allow Salah Tracker to auto launch and run in the background.'],['oneplus','OnePlus','Allow Salah Tracker to auto launch and run in the background.'],
+  ['vivo','vivo','Allow Salah Tracker to run in the background (high background power).'],['iqoo','iQOO','Allow Salah Tracker to run in the background (high background power).']];
+let CALON=false,RBR='';
+const bgBrand=()=>{const m=(RBR+' '+RMK).toLowerCase();return BGB.find(b=>m.includes(b[0]))||null};
 async function healthCheck(){
   if(!AP||!AP.health)return null;
+  try{const st=await AP.status();RMK=st&&st.maker||RMK;RBR=st&&st.brand||RBR;CALON=!!(st&&st.cal)}catch(e){}
   try{HL=await AP.health()}catch(e){HL=null}
   renderHealth();return HL}
 function hExtra(){ // checks only the app page knows about
   const out=[],nm=S.bname||'Your masjid';
   if(S.pub&&!NP.on)out.push({k:'appnotif',ok:false,sev:'bad',text:'Prayer notifications are off in the app, so no adhān is booked.',fix:'notifon'});
+  const bb=bgBrand();if(S.pub&&bb){
+    if(lsGet('salah_bgok')!=='1')out.push({k:'bgapp',ok:false,sev:'warn',text:bb[1]+' phones can close the app when recent apps are cleared. '+bb[2],fix:'bg'});
+    out.push({k:'calbk',ok:CALON,sev:'warn',text:CALON?'Backup reminder is on: if the phone ever closes the app, your calendar still shows “adhān time”.':'Turn on the backup reminder: if the phone closes the app, your calendar still shows “adhān time”.',fix:CALON?'':'cal'})}
   if(S.board&&MASJID.upd){const h=(Date.now()-MASJID.upd)/36e5;out.push({k:'times',ok:h<72,sev:'warn',text:h<72?nm+' times updated '+hAgo(MASJID.upd)+'.':nm+' times haven’t updated for '+Math.round(h/24)+' days. Check your internet.',fix:h<72?'':'board'})}
   if(LSP&&liveSlug()&&LV.pr.some(Boolean)&&LVDET){const bad=/^couldn/.test(LVDET);out.push({k:'live',ok:!bad,sev:'warn',text:bad?'At the last check the phone couldn’t reach '+nm+'’s live stream, so the recorded adhān would play instead.':'The live stream can be reached'+(/^on air/.test(LVDET)?' (on air now).':' (off air right now).'),fix:''})}
   const lb=+(lsGet('salah_lastbk')||0),ab=+(lsGet('salah_autobk')||0),abOk=!!ab&&Date.now()-ab<3*864e5,lbOk=!!lb&&Date.now()-lb<14*864e5;
@@ -1437,10 +1449,10 @@ function renderHealth(){
   const sum=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
   $('#hsum').textContent=sum;$('#hsum').className=n?'bad':'good';$('#hsum2').textContent=sum;
   $('#hopen').textContent=n?'Fix the adhān ('+n+')':'Open the adhān check';
-  const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',notifon:'Turn on',board:'Refresh',backup:'Back up',update:'Update'};
+  const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',notifon:'Turn on',bg:'Open',cal:'Turn on',board:'Refresh',backup:'Back up',update:'Update'};
   const t=x=>String(x||'').replace(/\s*·.*$/,'');
   $('#hrows').innerHTML=miss.map(m=>'<div class="hr bad"><i>!</i><span><b>'+esc(t(m.title))+' didn’t play</b> ('+esc(hWhen(m.at))+').<br><small class="mu">Likely reason: '+esc(m.reason)+'</small></span><button data-ack="'+esc(m.key)+'">Got it</button></div>').join('')
-    +rows.map(r=>'<div class="hr '+(r.ok?'ok':r.sev)+'"><i>'+(r.ok?'✓':r.sev==='bad'?'!':'i')+'</i><span>'+esc(r.text)+'</span>'+(!r.ok&&r.fix&&FIX[r.fix]?'<button data-fix="'+r.fix+'">'+FIX[r.fix]+'</button>':'')+'</div>').join('');
+    +rows.map(r=>'<div class="hr '+(r.ok?'ok':r.sev)+'"><i>'+(r.ok?'✓':r.sev==='bad'?'!':'i')+'</i><span>'+esc(r.text)+'</span>'+(!r.ok&&r.fix&&FIX[r.fix]?'<button data-fix="'+r.fix+'">'+FIX[r.fix]+'</button>':'')+(r.k==='bgapp'?'<button data-fix="bgok">Done</button>':'')+'</div>').join('');
   warn.hidden=!n;
   if($('#rov')&&!$('#rov').hidden)renderReady();
   if(n)warn.innerHTML='<b>⚠ The adhān may not play</b><p class="mu" style="margin:4px 0 10px">'+esc(miss[0]?t(miss[0].title)+' didn’t play earlier.':bad[0].text)+(n>1?' Plus '+(n-1)+' more.':'')+'</p><button class="pri" id="hgo">Fix it</button>';
@@ -1452,6 +1464,8 @@ $('#hrows').onclick=async e=>{
     if(f==='exact')await AP.openExact();else if(f==='battery')await AP.openBattery();else if(f==='app')await AP.openAppSettings();
     else if(f==='alarmvol')await AP.setVolume({stream:'alarm'});else if(f==='mediavol')await AP.setVolume({stream:'media'});
     else if(f==='rebook')await scheduleNotifs();else if(f==='board')await pullBoard();
+    else if(f==='bg')await AP.openAutostart();else if(f==='bgok')lsSet('salah_bgok','1');
+    else if(f==='cal'){const r=await AP.calendar({on:true});CALON=!!(r&&r.on)}
     else if(f==='notifon'){const p=await LN.requestPermissions();if(p.display==='granted'){NP.on=true;saveNP();await scheduleNotifs()}else await AP.openAppSettings()}
     else if(f==='backup'){const k=$('#bkb');k&&k.click()}
     else if(f==='update'){const u=$('#ug');u&&u.click()}
@@ -1461,7 +1475,7 @@ $('#hre').onclick=()=>{$('#hsum2').textContent='Checking…';healthCheck()};
 function hOpen(){$('#hov').hidden=false;healthCheck();hRecent()}
 /* first-time setup ends here: the phone settings the adhān needs, one tap each */
 let RMK='';
-async function rOpen(){if(!AP)return;$('#rov').hidden=false;try{const st=await AP.status();RMK=st&&st.maker||''}catch(e){}await healthCheck();renderReady()}
+async function rOpen(){if(!AP)return;$('#rov').hidden=false;try{const st=await AP.status();RMK=st&&st.maker||'';RBR=st&&st.brand||'';CALON=!!(st&&st.cal)}catch(e){}await healthCheck();renderReady()}
 function rClose(){$('#rov').hidden=true;lsSet('salah_ready','1')}
 function renderReady(){
   if(!$('#rrows')||!HL)return;
@@ -1472,7 +1486,9 @@ function renderReady(){
     ['battery',R('battery').ok,'Set the battery to Unrestricted, so the phone doesn’t hold the adhān back','Battery is set to Unrestricted.','Fix'],
     ['sleep',R('sleep').ok,'Let the app run in the background','The app can run in the background.','Open settings'],
     ['alarmvol',R('alarmvol').ok,'Turn up the alarm volume (the adhān uses it)','Alarm volume is up.','Turn up']];
-  $('#rrows').innerHTML=steps.map(([k,ok,todo,done,btn],i)=>'<div class="hr '+(ok?'ok':'warn')+'"><i>'+(ok?'✓':i+1)+'</i><span>'+(ok?done:'<b>'+todo+'</b>')+'</span>'+(ok?'':'<button data-r="'+k+'">'+btn+'</button>')+'</div>').join('');
+  const bb=bgBrand();if(bb)steps.push(['bg',lsGet('salah_bgok')==='1','Stop the phone closing Salah Tracker<small>'+bb[2]+'</small>','Set so the phone won’t close Salah Tracker.','Open'],
+    ['cal',CALON,'Backup reminder in your calendar<small>If the phone ever closes the app, your calendar still shows “adhān time”.</small>','Backup reminder is on.','Turn on']);
+  $('#rrows').innerHTML=steps.map(([k,ok,todo,done,btn],i)=>'<div class="hr '+(ok?'ok':'warn')+'"><i>'+(ok?'✓':i+1)+'</i><span>'+(ok?done:'<b>'+todo+'</b>')+'</span>'+(ok?'':'<button data-r="'+k+'">'+btn+'</button>'+(k==='bg'?'<button data-r="bgok">Done</button>':''))+'</div>').join('');
   const mk=RMK.toLowerCase().replace(/[^a-z]/g,''),o=OEM[mk]||OEM[Object.keys(OEM).find(k=>mk.includes(k))];
   $('#roem').innerHTML=o&&o[1].length>1?'<b>On '+o[0]+' phones, also:</b><ol>'+o[1].slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol>':'';
   $('#rdone').textContent=steps.every(x=>x[1])?'All set':'Done';
@@ -1483,6 +1499,8 @@ $('#rrows').onclick=async e=>{
     if(k==='notif'){const p=await LN.requestPermissions();if(p.display==='granted'){NP.on=true;saveNP();await scheduleNotifs()}}
     else if(k==='exact')await AP.openExact();else if(k==='battery')await AP.openBattery();else if(k==='sleep')await AP.openAppSettings();
     else if(k==='alarmvol')await AP.setVolume({stream:'alarm'});
+    else if(k==='bg')await AP.openAutostart();else if(k==='bgok')lsSet('salah_bgok','1');
+    else if(k==='cal'){const r=await AP.calendar({on:true});CALON=!!(r&&r.on)}
   }catch(x){}
   setTimeout(()=>healthCheck().then(renderReady),1200)};
 $('#rtest').onclick=()=>{const t=$('#nadt');t&&t.click()};
@@ -1501,6 +1519,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:21,d:'2 Dec 2026',t:'Honor, Xiaomi and OPPO',new:[
+    '<b>Clearing apps:</b> on Honor, Xiaomi/Redmi, OPPO and vivo phones, the adhān check has a one-tap button to let the app run in the background.',
+    '<b>Backup reminder:</b> if the phone ever closes the app, your calendar still shows “adhān time”.']},
   {n:20,d:'2 Dec 2026',t:'Adhān check fix',fix:[
     'The adhān check now warns when prayer notifications are off, with a button to turn them on.',
     'After restoring on a new phone, the app asks to allow notifications instead of quietly turning the adhān off.']},
@@ -2983,13 +3004,13 @@ function adhanWhat(w){
 /* phone makers whose battery savers stop alarms: the extra steps for each (from dontkillmyapp.com) */
 const OEM={
   samsung:['Samsung',['Settings → Apps → Salah Tracker → Battery → choose <b>Unrestricted</b>.','Settings → Battery → Background usage limits → make sure Salah Tracker is <b>not</b> in “Sleeping apps” or “Deep sleeping apps”. Add it to “Never sleeping apps”.','Turn off “Put unused apps to sleep”.']],
-  xiaomi:['Xiaomi / Redmi / POCO',['Settings → Apps → Manage apps → Salah Tracker → <b>Autostart</b> on.','Same page → Battery saver → <b>No restrictions</b>.','Open recent apps, press and hold Salah Tracker and tap the <b>lock</b> icon.']],
-  oppo:['OPPO',['Settings → Apps → Salah Tracker → Battery usage → allow <b>background activity</b> and <b>auto launch</b>.','Lock the app in recent apps (press and hold, tap the lock).']],
-  realme:['realme',['Settings → Apps → Salah Tracker → Battery usage → allow <b>background activity</b> and <b>auto launch</b>.','Lock the app in recent apps.']],
-  oneplus:['OnePlus',['Settings → Apps → Salah Tracker → Battery → <b>Don’t optimise</b> / Unrestricted.','Settings → Battery → Advanced → turn off “Optimise battery use” for Salah Tracker.','Lock the app in recent apps.']],
+  xiaomi:['Xiaomi / Redmi / POCO',['Settings → Apps → Manage apps → Salah Tracker → <b>Autostart</b> on.','Same page → Battery saver → <b>No restrictions</b>.']],
+  oppo:['OPPO',['Settings → Apps → Salah Tracker → Battery usage → allow <b>background activity</b> and <b>auto launch</b>.']],
+  realme:['realme',['Settings → Apps → Salah Tracker → Battery usage → allow <b>background activity</b> and <b>auto launch</b>.']],
+  oneplus:['OnePlus',['Settings → Apps → Salah Tracker → Battery → <b>Don’t optimise</b> / Unrestricted.','Settings → Battery → Advanced → turn off “Optimise battery use” for Salah Tracker.']],
   vivo:['vivo',['Settings → Battery → Background power consumption → allow Salah Tracker <b>high background power</b>.','Settings → Apps → Autostart → allow Salah Tracker.']],
-  huawei:['Huawei',['Settings → Battery → App launch → Salah Tracker → switch to <b>Manage manually</b> and turn on all three (auto-launch, secondary launch, run in background).','Lock the app in recent apps.']],
-  honor:['Honor',['Settings → Battery → App launch → Salah Tracker → <b>Manage manually</b>, turn all three on.','Lock the app in recent apps.']],
+  huawei:['Huawei',['Settings → Battery → App launch → Salah Tracker → switch to <b>Manage manually</b> and turn on all three (auto-launch, secondary launch, run in background).']],
+  honor:['Honor',['Settings → Battery → App launch → Salah Tracker → <b>Manage manually</b>, turn all three on.']],
   tecno:['Tecno / Infinix',['Phone Master → App launch / Auto-start → allow Salah Tracker.','Settings → Battery → turn off “Power saving” for Salah Tracker.']],
   infinix:['Infinix',['Phone Master → Auto-start → allow Salah Tracker.','Settings → Battery → turn off power saving for Salah Tracker.']],
   motorola:['Motorola',['Settings → Apps → Salah Tracker → Battery → <b>Unrestricted</b>.']],

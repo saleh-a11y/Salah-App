@@ -31,6 +31,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             new Thread(() -> { try { LiveService.check(c); } finally { pr.finish(); } }).start();
             return;
         }
+        if ("live".equals(kind) || "adhan".equals(kind)) Backstop.fired(c);   // the app is alive: no backup calendar reminder needed
         if ("live".equals(kind)) {
             // this salāh is set to "Live": listen for the masjid's own adhān (recorded adhān if it doesn't come on air)
             Health.fired(c, intent.getIntExtra("id", 0));

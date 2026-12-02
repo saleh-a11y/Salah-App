@@ -1,5 +1,6 @@
 package com.salah.tracker;
 
+import android.Manifest;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -16,13 +17,18 @@ import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Schedules the adhān as exact alarms; each alarm starts AdhanService, which plays the full recording. */
-@CapacitorPlugin(name = "AdhanPlayer")
+@CapacitorPlugin(name = "AdhanPlayer", permissions = {
+    @Permission(alias = "calendar", strings = { Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR })
+})
 public class AdhanPlayer extends Plugin {
     static AdhanPlayer live;
 
@@ -45,6 +51,8 @@ public class AdhanPlayer extends Plugin {
             store(getContext(), items.toString());
             schedule(getContext());
             Health.arm(getContext());
+            final Context bc = getContext().getApplicationContext();
+            new Thread(() -> Backstop.sync(bc)).start();   // the calendar backup reminders follow the new schedule
             JSObject r = new JSObject();
             r.put("exact", canExact(getContext()));
             call.resolve(r);
@@ -76,6 +84,8 @@ public class AdhanPlayer extends Plugin {
         r.put("exact", canExact(c));
         r.put("playing", AdhanService.playing);
         r.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase());
+        r.put("brand", Build.BRAND == null ? "" : Build.BRAND.toLowerCase());
+        r.put("cal", Backstop.on(c));
         r.put("sdk", Build.VERSION.SDK_INT);
         try {
             SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -182,6 +192,62 @@ public class AdhanPlayer extends Plugin {
         getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("widget", d.toString()).apply();
         try { PrayerWidget.refreshAll(getContext()); } catch (Exception ignored) {}
         call.resolve();
+    }
+
+    /** The phone maker's "run in the background / auto-launch" screen (Honor, Xiaomi, OPPO, vivo…), else the app's settings page. */
+    @PluginMethod
+    public void openAutostart(PluginCall call) {
+        Context c = getContext();
+        boolean brand = Backstop.autostart(c);
+        if (!brand) {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+            } catch (Exception ignored) {}
+        }
+        JSObject r = new JSObject();
+        r.put("brand", brand);
+        call.resolve(r);
+    }
+
+    /** Backup "adhān time" reminders in the phone's calendar: {on:true} asks for calendar access once, {on:false} removes them. */
+    @PluginMethod
+    public void calendar(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", true));
+        if (!on) {
+            Backstop.setOn(getContext(), false);
+            JSObject r = new JSObject();
+            r.put("on", false);
+            call.resolve(r);
+            return;
+        }
+        if (getPermissionState("calendar") != PermissionState.GRANTED) {
+            requestPermissionForAlias("calendar", call, "calendarAllowed");
+            return;
+        }
+        calendarOn(call);
+    }
+
+    @PermissionCallback
+    private void calendarAllowed(PluginCall call) {
+        if (getPermissionState("calendar") == PermissionState.GRANTED) calendarOn(call);
+        else {
+            JSObject r = new JSObject();
+            r.put("on", false);
+            r.put("denied", true);
+            call.resolve(r);
+        }
+    }
+
+    private void calendarOn(PluginCall call) {
+        final Context c = getContext().getApplicationContext();
+        Backstop.setOn(c, true);
+        new Thread(() -> {
+            JSObject r = new JSObject();
+            r.put("on", Backstop.sync(c));
+            call.resolve(r);
+        }).start();
     }
 
     @PluginMethod
