@@ -1288,7 +1288,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 
 /* ---- prayer notifications: scheduled on the phone for the next 7 days ---- */
 const LN=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?(Capacitor.registerPlugin?Capacitor.registerPlugin('LocalNotifications'):Capacitor.Plugins.LocalNotifications):null;
-let NP={on:false,adh:true,pre:true,jam:true,end:true,jum:true,rm:true,sil:''},NT; // sil: on silent, play '' none, 'f' Fajr, 'a' every adhān
+let NT_ASKED=false,NP={on:false,adh:true,pre:true,jam:true,end:true,jum:true,rm:true,sil:''},NT; // sil: on silent, play '' none, 'f' Fajr, 'a' every adhān
 const AP=LN&&Capacitor.registerPlugin?Capacitor.registerPlugin('AdhanPlayer'):null;
 const isAdhan=n=>n.id%10===4&&n.id<900;
 const ADHAN_CH={id:'adhan1',name:'Adhān',description:'Plays the adhān at each prayer time',importance:5,visibility:1,sound:'adhan.mp3',vibration:true};
@@ -1343,7 +1343,8 @@ async function scheduleNotifs(){
     const old=pend&&pend.notifications?pend.notifications.filter(n=>n.id!==999):[];if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
     const setAdhan=async items=>{if(!AP)return false;try{await AP.setSchedule({items});return true}catch(e){return false}};
     if(!NP.on||!S.pub){await setAdhan([]);return renderNotif()}
-    if((await LN.checkPermissions()).display!=='granted'){NP.on=false;saveNP();await setAdhan([]);return renderNotif()}
+    if((await LN.checkPermissions()).display!=='granted'){let ok=false;if(!document.hidden&&!NT_ASKED){NT_ASKED=true;try{ok=(await LN.requestPermissions()).display==='granted'}catch(e){}}
+      if(!ok){NP.on=false;saveNP();await setAdhan([]);return renderNotif()}}
     const list=planNotifs(),isNat=n=>isAdhan(n)||n.id%10===3&&n.id<900,adh=list.filter(isNat);
     /* the adhān is played by the app's own alarm player (full recording, works with the app closed); plain notifications as a fallback */
     try{if(AP)await AP.setDone({done:doneList()})}catch(e){}
@@ -1415,6 +1416,7 @@ async function healthCheck(){
   renderHealth();return HL}
 function hExtra(){ // checks only the app page knows about
   const out=[],nm=S.bname||'Your masjid';
+  if(S.pub&&!NP.on)out.push({k:'appnotif',ok:false,sev:'bad',text:'Prayer notifications are off in the app, so no adhān is booked.',fix:'notifon'});
   if(S.board&&MASJID.upd){const h=(Date.now()-MASJID.upd)/36e5;out.push({k:'times',ok:h<72,sev:'warn',text:h<72?nm+' times updated '+hAgo(MASJID.upd)+'.':nm+' times haven’t updated for '+Math.round(h/24)+' days. Check your internet.',fix:h<72?'':'board'})}
   if(LSP&&liveSlug()&&LV.pr.some(Boolean)&&LVDET){const bad=/^couldn/.test(LVDET);out.push({k:'live',ok:!bad,sev:'warn',text:bad?'At the last check the phone couldn’t reach '+nm+'’s live stream, so the recorded adhān would play instead.':'The live stream can be reached'+(/^on air/.test(LVDET)?' (on air now).':' (off air right now).'),fix:''})}
   const lb=+(lsGet('salah_lastbk')||0),ab=+(lsGet('salah_autobk')||0),abOk=!!ab&&Date.now()-ab<3*864e5,lbOk=!!lb&&Date.now()-lb<14*864e5;
@@ -1435,7 +1437,7 @@ function renderHealth(){
   const sum=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
   $('#hsum').textContent=sum;$('#hsum').className=n?'bad':'good';$('#hsum2').textContent=sum;
   $('#hopen').textContent=n?'Fix the adhān ('+n+')':'Open the adhān check';
-  const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',board:'Refresh',backup:'Back up',update:'Update'};
+  const FIX={exact:'Allow',battery:'Fix',app:'Open settings',alarmvol:'Turn up',mediavol:'Turn up',rebook:'Book again',notifon:'Turn on',board:'Refresh',backup:'Back up',update:'Update'};
   const t=x=>String(x||'').replace(/\s*·.*$/,'');
   $('#hrows').innerHTML=miss.map(m=>'<div class="hr bad"><i>!</i><span><b>'+esc(t(m.title))+' didn’t play</b> ('+esc(hWhen(m.at))+').<br><small class="mu">Likely reason: '+esc(m.reason)+'</small></span><button data-ack="'+esc(m.key)+'">Got it</button></div>').join('')
     +rows.map(r=>'<div class="hr '+(r.ok?'ok':r.sev)+'"><i>'+(r.ok?'✓':r.sev==='bad'?'!':'i')+'</i><span>'+esc(r.text)+'</span>'+(!r.ok&&r.fix&&FIX[r.fix]?'<button data-fix="'+r.fix+'">'+FIX[r.fix]+'</button>':'')+'</div>').join('');
@@ -1450,6 +1452,7 @@ $('#hrows').onclick=async e=>{
     if(f==='exact')await AP.openExact();else if(f==='battery')await AP.openBattery();else if(f==='app')await AP.openAppSettings();
     else if(f==='alarmvol')await AP.setVolume({stream:'alarm'});else if(f==='mediavol')await AP.setVolume({stream:'media'});
     else if(f==='rebook')await scheduleNotifs();else if(f==='board')await pullBoard();
+    else if(f==='notifon'){const p=await LN.requestPermissions();if(p.display==='granted'){NP.on=true;saveNP();await scheduleNotifs()}else await AP.openAppSettings()}
     else if(f==='backup'){const k=$('#bkb');k&&k.click()}
     else if(f==='update'){const u=$('#ug');u&&u.click()}
   }catch(x){}
@@ -1498,6 +1501,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:20,d:'2 Dec 2026',t:'Adhān check fix',fix:[
+    'The adhān check now warns when prayer notifications are off, with a button to turn them on.',
+    'After restoring on a new phone, the app asks to allow notifications instead of quietly turning the adhān off.']},
   {n:19,d:'2 Dec 2026',t:'Automatic backup and polish',new:[
     '<b>Automatic backup:</b> the app backs up by itself every day. With Google backup on, it comes back on a new phone.',
     '<b>On silent:</b> choose to play Fajr, or every adhān, even when the phone is on silent. More › Prayer notifications.',
