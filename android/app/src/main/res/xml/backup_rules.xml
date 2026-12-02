@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own Google backup (Android 11 and older): everything the app keeps, except the downloaded colour
+     Qur'ān and the browser caches, so it stays well under Google's 25 MB limit per app. -->
+<full-backup-content>
+    <exclude domain="file" path="quran/" />
+    <exclude domain="root" path="app_webview/Default/Cache/" />
+    <exclude domain="root" path="app_webview/Default/Code Cache/" />
+    <exclude domain="root" path="app_webview/Default/GPUCache/" />
+    <exclude domain="root" path="app_webview/Default/Service Worker/" />
+</full-backup-content>

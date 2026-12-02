@@ -34,6 +34,7 @@ public class AdhanService extends Service {
     private AudioFocusRequest focus;
     private int noteId = 7000;
     private String title = "Adhān", body = "", day = null;
+    private boolean loud = false;   // play even on silent (chosen in the app for Fajr or every adhān)
     private int prayer = -1;
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -51,6 +52,7 @@ public class AdhanService extends Service {
             noteId = 7000 + intent.getIntExtra("id", 0);
             day = intent.getStringExtra("d");
             prayer = intent.getIntExtra("p", -1);
+            loud = intent.getBooleanExtra("loud", false);
         }
         channels(this);
         Notification n = build(true);
@@ -65,7 +67,7 @@ public class AdhanService extends Service {
         }
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
         // phone on silent or vibrate: show the notification quietly, don't play
-        if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
+        if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL && !loud) {
             log(this, noteId - 7000, title, am.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE ? "quiet: phone on vibrate" : "quiet: phone on silent");
             finish(false);
             return START_NOT_STICKY;

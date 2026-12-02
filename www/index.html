@@ -126,6 +126,7 @@ select,input[type=date],input[type=number]{border:1px solid var(--bd);background
 :root[data-theme="dark"] .day u.on{background:#7fd1ad}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day u.on{background:#7fd1ad}}
 .day.full{background:var(--ok)}.day.part{background:var(--part)}.day.none{background:var(--miss)}
+.day u.wu{margin-left:3px;border-radius:1px;transform:rotate(45deg)}.day u.wu.on{background:var(--gold)!important}
 .day.made{background:var(--made)}.day.pre{background:transparent;border-style:dashed;opacity:.75}.day u.mu{background:#3b8db0}
 :root[data-theme="dark"] .day u.mu{background:#7cc3e0}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day u.mu{background:#7cc3e0}}
 .pr.mud .ck{border-color:#3b8db0;color:#3b8db0;font-weight:700}.d-q{background:#3b8db0!important;opacity:.75}
@@ -286,6 +287,7 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 .hlog{margin:0;padding:0;list-style:none}#hlog h4{margin:16px 0 4px;font-size:15px;font-weight:600}.hlog li{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.hlog li:first-child{border-top:0}
 .hlog time{flex:none;width:76px;color:var(--mu,#7a7466);font-size:13px}.hlog i{font-style:normal;flex:none;width:14px;text-align:center;color:var(--em);font-weight:700}.hlog i.bad{color:#b0473a}
 .lvh{margin:18px 0 6px;font-size:15px}.lvpd{margin-top:8px}.lvpd summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--em);font-weight:600}#lvall{margin:2px 0 6px}
+.nsil{display:flex;flex-direction:column;gap:6px;margin:-2px 0 10px 42px;font-size:13.5px;color:var(--mu,#7a7466)}.nsil .seg button{font-size:13px;min-height:36px;padding:4px 6px}
 .nchk{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);font-size:14px}
 .nchk h4{margin:0 0 6px;font-size:14px;font-weight:600}.nchk p{margin:4px 0}.nchk .w{color:#b0473a}.nchk .g{color:var(--em)}
 .nchk ul{margin:6px 0 0;padding:0;list-style:none}.nchk li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--bd);font-size:13px}.nchk li:first-child{border-top:0}
@@ -743,6 +745,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <select id="loc"></select></div>
 <div class="row" style="margin-top:16px"><button class="pri" id="ps">Save &amp; start</button><button id="pc" hidden>Cancel</button></div>
 <small id="ph"></small>
+<p id="rsauto" style="margin:14px 0 0" hidden><span id="rsautot"></span><br><button type="button" class="pri" id="rsautob" style="margin-top:8px;width:100%">Restore it</button></p>
 <p id="rsto" class="mu" style="margin:14px 0 0" hidden>Moving from another phone? <button type="button" class="lnk" id="bkr2">Restore a backup</button></p>
 <div id="rs" hidden style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><p class="mu">Start from scratch: erases your start date, every tick and your make-up counts. This cannot be undone.</p><button id="rb">Reset all data</button></div>
 </section>
@@ -788,7 +791,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="nav"><button id="pv" aria-label="Previous month">‹</button><select id="ms"></select><select id="ys"></select><button id="nx" aria-label="Next month">›</button></div>
 <div class="wd"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
 <div id="grid" class="grid"></div>
-<div class="leg"><span><i style="background:var(--ok)"></i>All 5</span><span><i style="background:var(--part)"></i>Some</span><span><i style="background:var(--miss)"></i>None</span><span><i style="background:var(--made)"></i>Made up</span><span><i style="background:var(--late);border-radius:50%"></i>Late</span><span><i style="background:var(--dis);border:1px dashed var(--mu)"></i>Excused</span><span><i style="background:transparent;border:1px solid var(--bd)"></i>Before you started</span></div>
+<div class="leg"><span><i style="background:var(--ok)"></i>All 5</span><span><i style="background:var(--part)"></i>Some</span><span><i style="background:var(--miss)"></i>None</span><span><i style="background:var(--made)"></i>Made up</span><span><i style="background:var(--late);border-radius:50%"></i>Late</span><span class="lgw"><i style="background:var(--gold);transform:rotate(45deg) scale(.7);border-radius:1px"></i>Witr</span><span><i style="background:var(--dis);border:1px dashed var(--mu)"></i>Excused</span><span><i style="background:transparent;border:1px solid var(--bd)"></i>Before you started</span></div>
 </div>
 
 <div class="card" id="fzcard"><h2 class="serif">Missed fasts</h2><div id="fzb"></div></div>
@@ -841,6 +844,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <p id="nst" class="mu"></p>
 <div id="nopts">
 <label class="tg"><input type="checkbox" id="n_adh"><span>Adhān at prayer time<small class="mu" id="n_adh_s">When each prayer time starts</small></span></label>
+<div class="nsil" id="nsilr"><span>When the phone is on silent</span><div class="seg" id="nsil"><button data-v="">Stay quiet</button><button data-v="f">Play Fajr</button><button data-v="a">Play all</button></div></div>
 <label class="tg"><input type="checkbox" id="n_pre"><span>15 minutes before each prayer time starts</span></label>
 <label class="tg"><input type="checkbox" id="n_jam"><span>8 minutes before masjid jamā'ah<small class="mu" id="n_jam_s">Also before the Jumu'ah khutbah</small></span></label>
 <label class="tg"><input type="checkbox" id="n_jum"><span>Jumu'ah morning reminder<small class="mu">Fridays 08:00 · Sūrah al-Kahf and ghusl</small></span></label>
@@ -865,7 +869,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 
 <div class="card" id="bkcard">
 <h2 class="serif">Backup</h2>
-<p class="mu" style="margin:0 0 6px">Your prayers are saved only on this phone. Save a backup to Google Drive, WhatsApp or email so you can restore it on a new phone.</p>
+<p class="mu" style="margin:0 0 6px">The app saves a backup by itself every day. With Google backup on (phone Settings › Google › Backup), it comes back on its own when you install the app on a new phone. You can also save your own copy to Google Drive, WhatsApp or email.</p>
 <p id="bkst" style="margin:0 0 10px;font-size:14px"></p>
 <div class="row"><button class="pri" id="bkb">Back up now</button><button id="bkr">Restore</button></div>
 <p id="bkm" class="mu" style="margin:8px 0 0"></p>
@@ -876,6 +880,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="card"><h2 class="serif">Your privacy</h2><label class="tg" id="lkrow" hidden><input type="checkbox" id="lkon"><span>Lock the app<small class="mu" id="lks"></small></span></label><p style="margin:0;font-size:14px">Everything you enter stays on this phone: your prayers, qaḍā, fasts and adhkār. No ads, no accounts, no tracking. The app only downloads masjid times, Jamiat's Hijri dates and update checks.</p></div>
 <div class="card"><h2 class="serif">Something not working?</h2><p class="mu" style="margin:0 0 10px">Send a quick report from here. It adds the details needed to fix it.</p><button id="rpopen" style="width:100%">Report a problem</button></div>
 <div class="card"><h2 class="serif">App updates</h2><p id="vtxt" style="margin:0 0 10px;font-size:14px"></p><div class="row"><button id="vchk">Check for updates</button><button id="wnall">What’s new</button></div><p id="vmsg" class="mu" style="margin:8px 0 0"></p></div>
+<div class="card"><h2 class="serif">Share the app</h2><p class="mu" style="margin:0 0 10px">Send someone the download link and how to install it. Only the app is shared: they set up their own masjid and prayers.</p><button id="shapp" style="width:100%">Share the app</button><p id="shmsg" class="mu" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 class="serif">Settings</h2><p class="mu" style="margin:0 0 10px">Starting date, Asr method, masjid board and area.</p><div class="row"><button id="mset">Change settings</button><button id="mth">Light / dark</button></div></div>
 <small id="foot"></small>
 </div>
@@ -1042,7 +1047,7 @@ const tStart=()=>new Date(Math.max(+parse(S.pub),S.ts?+parse(S.ts):0)); // strea
 const WI=5,getW=d=>getSn(d)>>4&1,setW=(d,on)=>setSn(d,on?getSn(d)|16:getSn(d)&~16);
 const wReq=()=>((S.qz&&S.qz.mz)||S.asr)!=='shafii';
 const exDay=d=>(getEx(d)&31)===31;
-const dayFull=d=>pc(getMask(d))===5&&(!wReq()||getW(d));
+const dayFull=d=>pc(getMask(d))===5; // all 5 farḍ; Witr has its own small mark on the calendar
 const XK={j:'yj',x:'yx',n:'yn',o:'yo',q:'yq'};
 const yearDoc=y=>{const o={m:S.yrs[y]||'0'.repeat(366),l:S.yl[y]||'0'.repeat(366)};for(const k in XK)if(S[XK[k]][y])o[k]=S[XK[k]][y];return o};
 function setMask(d,m,l){
@@ -1074,6 +1079,7 @@ function clamp(){
   const c=Math.max(a,Math.min(b,V.y*12+V.m));V.y=Math.floor(c/12);V.m=c%12;
 }
 function renderCal(){
+  try{document.querySelector('.lgw').hidden=!wReq()}catch(e){}
   const pd=parse(S.pub),t=today0(),a=pd.getFullYear(),b=t.getFullYear(),ts0=tStart();
   $('#ms').innerHTML=MN.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');$('#ms').value=V.m;
   let yo='';for(let y=b;y>=a;y--)yo+='<option>'+y+'</option>';$('#ys').innerHTML=yo;$('#ys').value=V.y;
@@ -1085,7 +1091,7 @@ function renderCal(){
     const dt=new Date(V.y,V.m,d),dis=dt<pd||dt>t,m=getMask(dt),L=getLate(dt),c=pc(m),mu=getMu(dt)&~m,pre=dt<ts0||inPrayedRange(dt);
     const xc=pc(getEx(dt)|m),w=getW(dt);let cl=dis?'dis':dayFull(dt)?'full':xc==5&&c<5||exDay(dt)?'exc':mu&&pc(getEx(dt)|m|mu)===5?'made':c>0||w||mu?'part':pre&&dt<t?'pre':dt<t?'none':'';
     if(+dt==+t)cl+=' today';
-    h+='<button class="day '+cl+'" data-d="'+ymd(dt)+'"'+(dis?' disabled':'')+'><span>'+d+'</span><em>'+P.map((_,i)=>'<u'+(m>>i&1?' class="on'+(L>>i&1?' lx':'')+'"':mu>>i&1?' class="mu"':'')+'></u>').join('')+'<u class="wu'+(w?' on':'')+'"></u></em></button>';
+    h+='<button class="day '+cl+'" data-d="'+ymd(dt)+'"'+(dis?' disabled':'')+'><span>'+d+'</span><em>'+P.map((_,i)=>'<u'+(m>>i&1?' class="on'+(L>>i&1?' lx':'')+'"':mu>>i&1?' class="mu"':'')+'></u>').join('')+(wReq()?'<u class="wu'+(w?' on':'')+'"></u>':'')+'</em></button>';
   }
   $('#grid').innerHTML=h;
 }
@@ -1280,7 +1286,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 
 /* ---- prayer notifications: scheduled on the phone for the next 7 days ---- */
 const LN=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?(Capacitor.registerPlugin?Capacitor.registerPlugin('LocalNotifications'):Capacitor.Plugins.LocalNotifications):null;
-let NP={on:false,adh:true,pre:true,jam:true,end:true,jum:true,rm:true},NT;
+let NP={on:false,adh:true,pre:true,jam:true,end:true,jum:true,rm:true,sil:''},NT; // sil: on silent, play '' none, 'f' Fajr, 'a' every adhān
 const AP=LN&&Capacitor.registerPlugin?Capacitor.registerPlugin('AdhanPlayer'):null;
 const isAdhan=n=>n.id%10===4&&n.id<900;
 const ADHAN_CH={id:'adhan1',name:'Adhān',description:'Plays the adhān at each prayer time',importance:5,visibility:1,sound:'adhan.mp3',vibration:true};
@@ -1301,7 +1307,7 @@ function planNotifs(){
     for(let i=0;i<5;i++){
       const base=k*100+i*10,st=W[i][0],en=W[i][1],add=(n,t,title,body,x)=>{if(t.getTime()>now+30000)out.push(Object.assign({id:base+n,title,body,schedule:{at:t,allowWhileIdle:true}},x||{}))};
       const dd=ymd(d);
-      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&ba!=null&&liveSlug()&&isMain());if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+AR[i],(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv})}}
+      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&ba!=null&&liveSlug()&&isMain());if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+AR[i],(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv,loud:NP.sil==='a'||NP.sil==='f'&&i===0})}}
       if(NP.pre)add(1,at(st-15),P[i]+' in 15 minutes',P[i]+' time starts at '+hm(st)+'.');
       if(NP.jam){const j=jamaah(i,fri,d);if(j){if(S.trv>0)add(2,at(j.t-S.trv-2),'Leave now for '+j.label,j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid')+' is about '+S.trv+' min away.');else add(2,at(j.t-8),j.label+' in 8 minutes',j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid'));}}
       if(NP.end&&!(m>>i&1)&&!(getEx(d)>>i&1)&&k<3)add(3,at(en-10),P[i]+' time ends in 10 minutes','Not ticked yet. '+P[i]+' ends at '+hm(en)+'.',{d:dd,p:i});
@@ -1338,7 +1344,7 @@ async function scheduleNotifs(){
     const list=planNotifs(),isNat=n=>isAdhan(n)||n.id%10===3&&n.id<900,adh=list.filter(isNat);
     /* the adhān is played by the app's own alarm player (full recording, works with the app closed); plain notifications as a fallback */
     try{if(AP)await AP.setDone({done:doneList()})}catch(e){}
-    const native=await setAdhan(adh.map(n=>({id:n.id,at:new Date(n.schedule.at).getTime(),title:n.title,body:n.body,kind:n.live?'live':isAdhan(n)?'adhan':'end',d:n.d,p:n.p})));
+    const native=await setAdhan(adh.map(n=>({id:n.id,at:new Date(n.schedule.at).getTime(),title:n.title,body:n.body,kind:n.live?'live':isAdhan(n)?'adhan':'end',d:n.d,p:n.p,loud:!!n.loud})));
     if(native){try{await LN.deleteChannel({id:'adhan1'})}catch(e){}}else{try{await LN.createChannel(ADHAN_CH)}catch(e){}}
     const rest=(native?list.filter(n=>!isNat(n)):list).map(n=>{const o=Object.assign({},n);delete o.d;delete o.p;delete o.live;return o});
     if(rest.length)await LN.schedule({notifications:rest});
@@ -1368,7 +1374,8 @@ async function renderNotif(next){
   const st=$('#nst');try{renderLive()}catch(e){}
   if(!LN){st.textContent='Notifications work in the Android app.';$('#nopts').hidden=true;$('#non').hidden=true;$('#nex').hidden=true;$('#nadt').hidden=true;return}
   ['adh','pre','jam','end','jum','rm'].forEach(k=>{$('#n_'+k).checked=NP[k];$('#n_'+k).disabled=!NP.on});$('#nadt').hidden=!NP.on;
-  $('#n_adh_s').textContent=(S.board?'At '+(S.bname||'your masjid')+'’s adhān times':'When each prayer time starts')+(AP?' · quiet on silent':'');
+  $('#nsilr').hidden=!AP||!NP.on;$('#nsil').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(NP.sil||'')));
+  $('#n_adh_s').textContent=(S.board?'At '+(S.bname||'your masjid')+'’s adhān times':'When each prayer time starts')+(AP?(NP.sil==='a'?' · plays even on silent':NP.sil==='f'?' · Fajr plays even on silent':' · quiet on silent'):'');
   if(!S.board){$('#n_jam').disabled=true;$('#n_jam_s').textContent='Needs a masjid board · add one in settings (⚙︎)'}else $('#n_jam_s').textContent='Also before the Jumu’ah khutbah';
   $('#non').hidden=NP.on;
   let exact=true;try{exact=(await LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){}
@@ -1383,6 +1390,7 @@ $('#non').onclick=async()=>{
 };
 $('#nex').onclick=async()=>{try{await LN.changeExactNotificationSetting()}catch(e){};scheduleNotifs()};
 ['adh','pre','jam','end','jum','rm'].forEach(k=>$('#n_'+k).onchange=e=>{NP[k]=e.target.checked;saveNP();queueNotifs()});
+$('#nsil').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;NP.sil=b.dataset.v;saveNP();renderNotif();queueNotifs();try{if(HL)renderHealth()}catch(x){}};
 $('#nadt').onclick=async()=>{
   if(!LN)return;
   if(AP){try{await AP.test({delay:5000});$('#htmsg').textContent='Test adhān in 5 seconds. Lock your phone now to hear it the way it will play at prayer time. Tap “Stop adhān” on the notification to stop it.';setTimeout(()=>renderNotif(),20000);setTimeout(hRecent,9000);setTimeout(hRecent,200000);return}catch(e){}}
@@ -1406,15 +1414,21 @@ function hExtra(){ // checks only the app page knows about
   const out=[],nm=S.bname||'Your masjid';
   if(S.board&&MASJID.upd){const h=(Date.now()-MASJID.upd)/36e5;out.push({k:'times',ok:h<72,sev:'warn',text:h<72?nm+' times updated '+hAgo(MASJID.upd)+'.':nm+' times haven’t updated for '+Math.round(h/24)+' days. Check your internet.',fix:h<72?'':'board'})}
   if(LSP&&liveSlug()&&LV.pr.some(Boolean)&&LVDET){const bad=/^couldn/.test(LVDET);out.push({k:'live',ok:!bad,sev:'warn',text:bad?'At the last check the phone couldn’t reach '+nm+'’s live stream, so the recorded adhān would play instead.':'The live stream can be reached'+(/^on air/.test(LVDET)?' (on air now).':' (off air right now).'),fix:''})}
-  const lb=+(lsGet('salah_lastbk')||0);out.push({k:'backup',ok:!!lb&&Date.now()-lb<14*864e5,sev:'warn',text:lb?'Last backup '+hAgo(lb)+'.':'You haven’t made a backup yet.',fix:lb&&Date.now()-lb<14*864e5?'':'backup'});
+  const lb=+(lsGet('salah_lastbk')||0),ab=+(lsGet('salah_autobk')||0),abOk=!!ab&&Date.now()-ab<3*864e5,lbOk=!!lb&&Date.now()-lb<14*864e5;
+  out.push({k:'backup',ok:abOk||lbOk,sev:'warn',text:abOk?'Backed up automatically '+hAgo(ab)+'.':lb?'Last backup '+hAgo(lb)+'.':'You haven’t made a backup yet.',fix:abOk||lbOk?'':'backup'});
   if(lsGet('salah_rpbad'))out.push({k:'report',ok:false,sev:'warn',text:'Problem reports can’t be sent by themselves: the reports key needs renewing.'});
   if($('#upd')&&!$('#upd').hidden)out.push({k:'update',ok:false,sev:'warn',text:'A new version of the app is ready to install.',fix:'update'});
   return out}
+function silRow(r){ // "phone on silent" is fine when the person chose to play the adhān anyway
+  if(!r||r.k!=='ringer'||r.ok)return r;
+  if(NP.sil==='a')return Object.assign({},r,{ok:true,text:'Phone is on silent, but the adhān still plays (you chose Play all).'});
+  if(NP.sil==='f')return Object.assign({},r,{text:'Phone is on silent: only Fajr will play. Other adhāns stay quiet.'});
+  return r}
 function renderHealth(){
   const card=$('#hcard'),warn=$('#hwarn');if(!card)return;
   if(!HL||!S.pub){card.hidden=true;warn.hidden=true;return}
   card.hidden=false;
-  const rows=(HL.rows||[]).concat(hExtra()),miss=HL.missed||[],bad=rows.filter(r=>!r.ok&&r.sev==='bad'),wrn=rows.filter(r=>!r.ok&&r.sev!=='bad'),n=bad.length+miss.length;
+  const rows=(HL.rows||[]).map(silRow).concat(hExtra()),miss=HL.missed||[],bad=rows.filter(r=>!r.ok&&r.sev==='bad'),wrn=rows.filter(r=>!r.ok&&r.sev!=='bad'),n=bad.length+miss.length;
   const sum=n?'⚠ '+n+' thing'+(n>1?'s':'')+' could stop the adhān.':wrn.length?'✓ The adhān is set up properly. '+wrn.length+' thing'+(wrn.length>1?'s':'')+' worth a look.':'✓ Everything is set up for the adhān.';
   $('#hsum').textContent=sum;$('#hsum').className=n?'bad':'good';$('#hsum2').textContent=sum;
   $('#hopen').textContent=n?'Fix the adhān ('+n+')':'Open the adhān check';
@@ -1481,6 +1495,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:19,d:'2 Dec 2026',t:'Automatic backup and polish',new:[
+    '<b>Automatic backup:</b> the app backs up by itself every day. With Google backup on, it comes back on a new phone.',
+    '<b>On silent:</b> choose to play Fajr, or every adhān, even when the phone is on silent. More › Prayer notifications.',
+    '<b>Share the app:</b> send family the download link from More. Only the app is shared, never your setup.'],fix:[
+    'After restoring on a new phone, the adhān checklist opens by itself.',
+    'A day with all 5 prayers shows green; Witr has its own gold mark.',
+    'An adhān no longer shows twice in Recent adhāns.',
+    'Restoring a backup now keeps your “Adhān at prayer time” setting.']},
   {n:18,d:'1 Dec 2026',t:'A tracker that makes sense',new:[
     '<b>Made it up later:</b> tap a missed prayer on an old day and choose “Made it up later”. It comes off your qaḍā.',
     '<b>Streaks</b> now only count prayers prayed on the day, from when you started using the app.'],fix:[
@@ -1557,6 +1579,10 @@ $('#wnew').onclick=e=>{if(e.target.id==='wnok'){lsSet('salah_news',String(NEWS[0
 function wnOpen(){$('#wnb').innerHTML=NEWS.map(x=>'<section class="wn-u"><h4>'+esc(x.t)+'<small>'+esc(x.d)+'</small></h4>'+wnList([x])+'</section>').join('');$('#wnov').hidden=false;$('#wnb').scrollTop=0}
 function wnClose(){$('#wnov').hidden=true}
 $('#wnall').onclick=wnOpen;
+/* share the app: the download link and install steps only, never anyone's own setup */
+$('#shapp').onclick=async()=>{const t='Salah Tracker: prayer times and the adhān from your masjid (live too), a salāh tracker, qaḍā and the Qur’ān.\n\nTo install it on an Android phone:\n1. Open this link in Chrome: '+APK+'\n2. When it has downloaded, tap Open, then Install. If asked, allow Chrome to install apps.\n3. Open the app and choose your own masjid.';
+  try{if(SHP){await SHP.share({title:'Salah Tracker',text:t,dialogTitle:'Share the app'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
+  try{await navigator.clipboard.writeText(t);$('#shmsg').textContent='Copied. Paste it into a message.'}catch(e){$('#shmsg').textContent=APK}};
 /* ---- report a problem: the person's words plus the details needed to fix it, posted as an issue in a private reports repository ---- */
 const RPT='__RPT__',RPKEY=/^__/.test(RPT)?'':RPT,RPREPO='saleh-a11y/salah-reports'; // the key (Issues only, that repository only) is put in by the build
 let RPK='';
@@ -1720,13 +1746,22 @@ async function backupNow(){
 }
 function renderBackup(){
   const last=+lsGet('salah_lastbk')||0,now=Date.now(),days=last?Math.floor((now-last)/DAY):null;
-  $('#bkst').textContent=last?'Last backup: '+fmt(new Date(last))+(days>0?' ('+days+(days===1?' day':' days')+' ago)':' (today)'):'No backup yet.';
+  const ab=+lsGet('salah_autobk')||0;
+  $('#bkst').textContent=(ab?'Saved automatically: '+(now-ab<DAY?'today':fmt(new Date(ab)))+' · ':'')+(last?'your own copy: '+fmt(new Date(last))+(days>0?' ('+days+(days===1?' day':' days')+' ago)':' (today)'):'no copy of your own yet.');
   const has=Object.values(S.yrs).some(x=>x&&/[^0]/.test(x)),snooze=+lsGet('salah_bksnooze')||0;
-  const due=!!S.pub&&has&&(!last||now-last>7*DAY)&&snooze<now;
+  const due=!!S.pub&&has&&(!last||now-last>(ab?30:7)*DAY)&&snooze<now; // with the daily automatic backup, a reminder for your own copy once a month
   $('#bkdue').hidden=!due;
-  if(due)$('#bkdt').textContent=last?'Your last backup was '+days+' days ago.':'Nothing is backed up yet. It takes a few seconds.';
+  if(due)$('#bkdt').textContent=ab?(last?'Your own copy is '+days+' days old. An extra copy in Google Drive is good to have.':'The app backs up by itself. An extra copy of your own in Google Drive is good to have.'):last?'Your last backup was '+days+' days ago.':'Nothing is backed up yet. It takes a few seconds.';
 }
 $('#bkb').onclick=backupNow;$('#bkdb').onclick=backupNow;
+/* ---- automatic backup: a full copy in the app's own storage, refreshed once a day. Android's Google backup takes it
+   (with the rest of the app's data) to the person's Google account, and brings it back when the app is installed on a
+   new phone. If only this file comes back, the setup screen offers it in one tap. ---- */
+const AUTOBK='backup/auto.json';
+async function autoBackup(){if(!FSP||!S.pub)return;try{if(Date.now()-(+lsGet('salah_autobk')||0)<20*36e5)return;
+  await FSP.writeFile({path:AUTOBK,directory:'DATA',data:JSON.stringify(await backupData()),encoding:'utf8',recursive:true});lsSet('salah_autobk',String(Date.now()));renderBackup()}catch(e){}}
+async function findAutoBackup(){if(!FSP||S.pub)return;try{const r=await FSP.readFile({path:AUTOBK,directory:'DATA',encoding:'utf8'}),c=checkBackup(JSON.parse(r.data));if(!c)return;
+  const cr=new Date(c.o.created);$('#rsautot').textContent='A backup from '+(isNaN(cr)?'earlier':fmt(cr))+' is on this phone.';$('#rsauto').hidden=false;$('#rsautob').onclick=()=>showRestore(c)}catch(e){}}
 $('#bkdl').onclick=()=>{lsSet('salah_bksnooze',String(Date.now()+3*DAY));renderBackup()};
 /* restore: pick the file, check it, confirm, replace, reload */
 let pending=null;
@@ -1743,11 +1778,14 @@ $('#bkf').onchange=async()=>{
   const f=$('#bkf').files&&$('#bkf').files[0];if(!f)return;
   let c=null;try{if(f.size<5e6)c=checkBackup(JSON.parse(await f.text()))}catch(e){}
   if(!c){showMsg('That file isn’t a Salah Tracker backup. Choose the file named salah-tracker-backup-….json.');return}
+  showRestore(c);
+};
+function showRestore(c){
   pending=c;const st=c.o.settings,cr=new Date(c.o.created);
   const lines=['Saved on '+(isNaN(cr)?'an unknown date':fmt(cr)),'Starting date '+fmt(parse(st.pub)),tickCount(c.years).toLocaleString()+' prayers ticked',(st.asr==='shafii'?"Shāfi'i":'Hanafi')+' Asr'+(st.bname?' · '+st.bname:'')];
   $('#bksum').textContent='';lines.forEach((t,i)=>{if(i)$('#bksum').appendChild(document.createElement('br'));$('#bksum').appendChild(document.createTextNode(t))});
   $('#bkov').hidden=false;
-};
+}
 $('#bkc').onclick=()=>{pending=null;$('#bkov').hidden=true};
 $('#bkov').onclick=e=>{if(e.target.id==='bkov'){pending=null;$('#bkov').hidden=true}};
 $('#bkok').onclick=async()=>{
@@ -1766,7 +1804,7 @@ $('#bkok').onclick=async()=>{
     await save('settings',clean);
     for(const [y,v] of Object.entries(years))await save('y'+y,v);
     if(o.live&&typeof o.live==='object')lsSet('salah_live',JSON.stringify({s:o.live.s&&typeof o.live.s==='object'?o.live.s:{},pr:Array.isArray(o.live.pr)?o.live.pr:[0,0,0,0,0],jm:+o.live.jm||0,ot:+o.live.ot||0,always:!!o.live.always}));
-    if(o.notif&&typeof o.notif==='object')lsSet('salah_notif',JSON.stringify({on:!!o.notif.on,pre:o.notif.pre!==false,jam:o.notif.jam!==false,end:o.notif.end!==false,jum:o.notif.jum!==false,rm:o.notif.rm!==false}));
+    if(o.notif&&typeof o.notif==='object')lsSet('salah_notif',JSON.stringify({on:!!o.notif.on,adh:o.notif.adh!==false,sil:['f','a'].includes(o.notif.sil)?o.notif.sil:'',pre:o.notif.pre!==false,jam:o.notif.jam!==false,end:o.notif.end!==false,jum:o.notif.jum!==false,rm:o.notif.rm!==false}));
     if(o.theme==='dark'||o.theme==='light')lsSet('salah_theme',o.theme);
     try{if(o.quran)KH.load(o.quran)}catch(e){}
     if(/^[01]{99}$/.test(o.names||''))lsSet('salah_names',o.names);
@@ -1775,6 +1813,7 @@ $('#bkok').onclick=async()=>{
     try{localStorage.removeItem('salah_board')}catch(e){}
     const cr=Date.parse(o.created);if(cr)lsSet('salah_lastbk',String(Math.min(cr,Date.now())));
     if(!ref&&!(await load('settings')||{}).pub)throw new Error('not saved');
+    lsSet('salah_rready','1'); // a restored phone: open the adhān checklist after the reload (phone permissions don't come with a backup)
     $('#bkok').textContent='Restored ✓';setTimeout(()=>location.reload(),400);
   }catch(e){$('#bkok').disabled=false;$('#bkok').textContent='Restore';$('#bkov').hidden=true;showMsg('Couldn’t restore that backup. Please try again.')}
 };
@@ -2963,7 +3002,10 @@ function recentWhat(w){
 function recentEvents(lg){ // the log in plain words; a live adhān is named after the salāh it was for
   const mn=[S.bname,(mainB()||{}).name].filter(Boolean),nm=t=>{t=String(t||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test');return mn.includes(t)?'':t};
   const sal=(e,i)=>{if(!/^live: playing/.test(e.what||''))return nm(e.title);const w=lg.slice(i+1).find(x=>/waiting for the live/.test(x.what||'')&&e.t-x.t<15*6e4);return w?nm(w.title):''};
-  return lg.map((e,i)=>{const r=recentWhat(e.what||'');return r&&{t:e.t,i:r[0],x:r[1],n:sal(e,i)}}).filter(Boolean)}
+  const out=[];for(const [i,e] of lg.entries()){const r=recentWhat(e.what||'');if(!r)continue;const o={t:e.t,i:r[0],x:r[1],n:sal(e,i)},p=out[out.length-1];
+    if(p&&p.x===o.x&&p.n===o.n&&Math.abs(p.t-o.t)<10*6e4)continue; // the same adhān logged twice (e.g. the stream reconnected): show it once
+    out.push(o)}
+  return out}
 async function hRecent(){const L=$('#hlog'),G=$('#hguide');if(!L||!AP)return;
   let st;try{st=await AP.status()}catch(e){return}
   const ev=recentEvents(st.log||[]).slice(0,6);
@@ -3503,7 +3545,7 @@ function boot(){
   const ok=S.pub&&!S.edit;
   $('#setup').hidden=ok;$('#app').hidden=!ok;$('#gear').hidden=!S.pub;$('#sback').hidden=!S.pub;$('#qbtn').hidden=!ok;$('#pc').hidden=!S.pub;
   $('#pd').max=ymd(today0());
-  if(!ok){$('#tabs').hidden=true;document.body.classList.remove('has-tabs');document.querySelector('header').classList.remove('compact');clearInterval(cdTimer);$('#pd').value=S.pub||'';$('#rs').hidden=!S.pub;$('#rsto').hidden=!!S.pub;$('#ps').textContent=S.pub?'Save':'Save & start';fillSetup();return}
+  if(!ok){$('#tabs').hidden=true;document.body.classList.remove('has-tabs');document.querySelector('header').classList.remove('compact');clearInterval(cdTimer);$('#pd').value=S.pub||'';$('#rs').hidden=!S.pub;$('#rsto').hidden=!!S.pub;$('#ps').textContent=S.pub?'Save':'Save & start';fillSetup();findAutoBackup();return}
   const t=today0(),y=new Date(t);y.setDate(y.getDate()-1);
   V={y:t.getFullYear(),m:t.getMonth()};clamp();
   $('#qp').innerHTML='<option value="all">All 5 prayers</option>'+P.map((p,i)=>'<option value="'+i+'">'+p+' only</option>').join('');
@@ -3526,7 +3568,10 @@ function boot(){
   applyLoc();resetMasjid();
   if(S.pub&&!S.ts){S.ts=ymd(today0());saveSettings()}
   if(S.pub)await loadYears();
-  stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
+  stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();const dev=(()=>{const m=/Android [\d.]+;\s*([^;)]+?)(?: Build\/|;|\))/.exec(navigator.userAgent);return m?m[1]:''})(),wasDev=lsGet('salah_dev');if(dev)lsSet('salah_dev',dev);
+if(lsGet('salah_rready')){try{localStorage.removeItem('salah_rready')}catch(e){}if(AP)setTimeout(rOpen,1500)}
+else if(AP&&dev&&wasDev&&wasDev!==dev)setTimeout(rOpen,1800); // the app's data arrived on a new phone: phone permissions still need setting
+setTimeout(autoBackup,8000);setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){jmRefresh();checkBoardHijri();if(TAB==='more')try{renderAdhanCheck()}catch(e){}}});setInterval(()=>{if(!document.hidden)jmRefresh()},5*6e4);
 })();
 </script>

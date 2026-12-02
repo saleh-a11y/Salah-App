@@ -307,7 +307,7 @@ public class LiveService extends Service {
                 }
             } else if (waiting) {
                 if (AdhanService.playing) { h.postDelayed(tick, 5000); return; } // let the recorded adhān finish first
-                if (silent()) {
+                if (silent() && !(waitInfo != null && waitInfo.getBooleanExtra("loud", false))) {
                     AdhanService.log(this, 0, name, "live adhān: phone on silent, not played");
                     waiting = false; waitUntil = 0; hk(this, "s");
                 } else {
@@ -383,7 +383,8 @@ public class LiveService extends Service {
     static void recorded(Context c, Intent info) {
         Intent s = new Intent(c, AdhanService.class)
                 .putExtra("id", info.getIntExtra("id", 0)).putExtra("title", info.getStringExtra("title"))
-                .putExtra("body", info.getStringExtra("body")).putExtra("d", info.getStringExtra("d")).putExtra("p", info.getIntExtra("p", -1));
+                .putExtra("body", info.getStringExtra("body")).putExtra("d", info.getStringExtra("d")).putExtra("p", info.getIntExtra("p", -1))
+                .putExtra("loud", info.getBooleanExtra("loud", false));
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(s);
             else c.startService(s);

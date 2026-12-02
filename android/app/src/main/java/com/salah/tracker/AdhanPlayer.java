@@ -248,7 +248,7 @@ public class AdhanPlayer extends Plugin {
                 String kind = o.optString("kind", "adhan"), d = o.optString("d", null);
                 int pr = o.optInt("p", -1);
                 if (!kind.equals("adhan") && !kind.equals("live") && Ticks.has(c, d, pr)) continue;
-                PendingIntent pi = alarmIntent(c, o.optInt("id"), o.optString("title"), o.optString("body"), kind, d, pr);
+                PendingIntent pi = alarmIntent(c, o.optInt("id"), o.optString("title"), o.optString("body"), kind, d, pr, o.optBoolean("loud", false));
                 if (kind.equals("adhan") || kind.equals("live")) setClock(c, at, pi);   // the adhān must never be held back
                 else setAlarm(c, at, pi);
             }
@@ -256,8 +256,13 @@ public class AdhanPlayer extends Plugin {
     }
 
     static PendingIntent alarmIntent(Context c, int id, String title, String body, String kind, String d, int p) {
+        return alarmIntent(c, id, title, body, kind, d, p, false);
+    }
+
+    /** loud: play this adhān even when the phone is on silent or vibrate (the person chose it for Fajr or for every adhān). */
+    static PendingIntent alarmIntent(Context c, int id, String title, String body, String kind, String d, int p, boolean loud) {
         Intent i = new Intent(c, AdhanReceiver.class).setAction("com.salah.tracker.ADHAN." + id);
-        i.putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind).putExtra("d", d).putExtra("p", p);
+        i.putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind).putExtra("d", d).putExtra("p", p).putExtra("loud", loud);
         return PendingIntent.getBroadcast(c, RC_BASE + id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

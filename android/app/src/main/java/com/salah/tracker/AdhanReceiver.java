@@ -36,7 +36,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             Health.fired(c, intent.getIntExtra("id", 0));
             AdhanService.log(c, intent.getIntExtra("id", 0), intent.getStringExtra("title"), "waiting for the live adhān");
             Intent w = new Intent().putExtra("id", intent.getIntExtra("id", 0)).putExtra("title", intent.getStringExtra("title"))
-                    .putExtra("body", intent.getStringExtra("body")).putExtra("d", d).putExtra("p", p);
+                    .putExtra("body", intent.getStringExtra("body")).putExtra("d", d).putExtra("p", p).putExtra("loud", intent.getBooleanExtra("loud", false));
             if (LiveService.playing) { AdhanService.log(c, intent.getIntExtra("id", 0), intent.getStringExtra("title"), "masjid already live"); return; }
             LiveService.start(c, LiveService.A_WAIT, w);
             return;
@@ -58,7 +58,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 .putExtra("id", intent.getIntExtra("id", 0))
                 .putExtra("title", intent.getStringExtra("title"))
                 .putExtra("body", intent.getStringExtra("body"))
-                .putExtra("d", d).putExtra("p", p);
+                .putExtra("d", d).putExtra("p", p).putExtra("loud", intent.getBooleanExtra("loud", false));
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(s);
             else c.startService(s);

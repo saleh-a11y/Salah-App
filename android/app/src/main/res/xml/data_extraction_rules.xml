@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Cloud backup (to the person's Google account): everything except the downloaded colour
+     Qur'ān and the browser caches, to stay under the 25 MB limit. Phone-to-phone transfer: everything but caches. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="quran/" />
+        <exclude domain="root" path="app_webview/Default/Cache/" />
+        <exclude domain="root" path="app_webview/Default/Code Cache/" />
+        <exclude domain="root" path="app_webview/Default/GPUCache/" />
+        <exclude domain="root" path="app_webview/Default/Service Worker/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview/Default/Cache/" />
+        <exclude domain="root" path="app_webview/Default/Code Cache/" />
+        <exclude domain="root" path="app_webview/Default/GPUCache/" />
+    </device-transfer>
+</data-extraction-rules>
