@@ -726,6 +726,8 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <input type="date" id="pd" min="1930-01-01">
 <button type="button" class="lnk" id="pdh" style="font-size:13px;margin-top:6px">Not sure? Work it out from your date of birth</button>
 <div id="pdhb" hidden style="margin-top:6px"><input type="date" id="pdob" aria-label="Date of birth"> <button type="button" id="pdhu">Use 15 lunar years</button></div></div>
+<div class="fld"><b>You are</b>
+<div class="seg" role="group" aria-label="Male or female"><button type="button" id="g_m">Male</button><button type="button" id="g_f">Female</button></div></div>
 <div class="fld"><b>Asr time</b>
 <div class="seg" role="group" aria-label="Asr method"><button type="button" id="a_h" data-asr="hanafi">Hanafi</button><button type="button" id="a_s" data-asr="shafii">Shāfi'i</button></div>
 <small class="mu">Hanafi Asr starts later in the afternoon than Shāfi'i.</small></div>
@@ -998,7 +1000,7 @@ const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(
 const doy=d=>Math.round((d-new Date(d.getFullYear(),0,1))/864e5);
 const pc=m=>[0,1,2,3,4].reduce((a,i)=>a+(m>>i&1),0);
 const fmt=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-const S={qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},yq:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
+const S={qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},yq:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],gd:'',hold:null,asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
 
 /* storage: private account db when signed in, else this device */
 async function initStore(){
@@ -1111,7 +1113,7 @@ function renderSheet(){
     else s=rel<w[0]?'Starts '+hm(w[0]):rel<=w[1]?Math.floor(r/60)+'h '+r%60+'m left':'Time passed';
     const jm=getJam(sel)>>i&1,ex=getEx(sel)>>i&1;if(ex&&!on)s='Excused';
     return '<div class="prow'+(ex&&!on?' exd':'')+'"><button class="pr'+(on?' on':mu?' mud':'')+'" data-i="'+i+'"><span class="ck">'+(on?'✓':mu?'↺':'')+'</span><span class="nm"><b>'+p+' <span class="ar">'+AR[i]+'</span></b><small>'+hm(w[0])+' – '+hm(w[1])+'</small></span><small>'+s+'</small></button>'+(on?'<span class="sbt"><button class="jm'+(jm?' on':'')+'" data-j="'+i+'">Jamā‘ah</button><button class="lt'+(lt?' on':'')+'" data-i="'+i+'">Late</button>'+(i===4?wBtn(sel,'data-w'):'')+'</span>':'')+'</div>'+(i===4&&!on&&WPICK?wPick():'')+(MPICK===i&&!on?'<div class="mpick"><p>Did you pray '+p+' on this day, or make it up later?</p><button data-mp="p">Prayed it that day</button><button class="pri" data-mp="m">Made it up later</button><button class="wx" data-mp="x" aria-label="Cancel">✕</button></div>':'')}).join('')
-    +(isFem()?'<button class="exb'+((getEx(sel)&31)===31?' on':'')+'" data-a="ex">'+((getEx(sel)&31)===31?'✓ Ḥayḍ / nifās day: no salah owed':'Mark as a ḥayḍ / nifās day')+'</button>':'');
+    +(isFem()?'<button class="exb'+((getEx(sel)&31)===31?' on':'')+'" data-a="ex">'+((getEx(sel)&31)===31?'✓ On hold this day: no salāh owed':'Salāh on hold this day')+'</button>':'');
   $('#sm').textContent=MS;MS='';
 }
 let MPICK=-1;
@@ -1303,6 +1305,7 @@ function planNotifs(){
   const out=[],now=Date.now(),t0=today0();
   for(let k=0;k<7;k++){
     const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),W=win(d),fri=d.getDay()===5,m=getMask(d);
+    if(onHold(d))continue; // salāh on hold: no adhān or reminders
     const at=min=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(min));
     for(let i=0;i<5;i++){
       const base=k*100+i*10,st=W[i][0],en=W[i][1],add=(n,t,title,body,x)=>{if(t.getTime()>now+30000)out.push(Object.assign({id:base+n,title,body,schedule:{at:t,allowWhileIdle:true}},x||{}))};
@@ -1316,13 +1319,13 @@ function planNotifs(){
     if(NP.end&&k<3&&!getW(d)&&!exDay(d)){const j=S.board?jamaah(4,fri,d):null,t=(j?j.t:W[4][0])+60,id=k*100+53;
       if(at(t).getTime()>now+30000)out.push({id,title:'Witr before you sleep',body:'Not ticked yet. Witr can be prayed until Fajr ('+hm(W[4][1])+').',schedule:{at:at(t),allowWhileIdle:true},d:ymd(d),p:WI})}
   }
-  if(NP.rm)for(let k=0;k<7;k++){const d=addDays(t0,k);if(!rmActive(d))continue;const W=win(d),ba=boardAdhan(3,d.getDay()===5,d),ift=ba!=null?ba:W[3][0],at=m=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(m));
+  if(NP.rm)for(let k=0;k<7;k++){const d=addDays(t0,k);if(!rmActive(d)||onHold(d))continue;const W=win(d),ba=boardAdhan(3,d.getDay()===5,d),ift=ba!=null?ba:W[3][0],at=m=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(m));
     if(at(W[0][0]-30).getTime()>now+30000)out.push({id:920+k,title:'Sehri ends in 30 minutes',body:'Sehri ends at '+hm(W[0][0])+'. Make your intention for the fast.',schedule:{at:at(W[0][0]-30),allowWhileIdle:true}});
     if(at(ift).getTime()>now+30000)out.push({id:930+k,title:'Ifṭār time ✦',body:'Time to open your fast ('+hm(ift)+'). '+IFTAR_DUA,schedule:{at:at(ift),allowWhileIdle:true}});}
   // the board announces a time change in advance: remind the evening before (18:00), every time
   if(S.board&&Array.isArray(MASJID.up))MASJID.up.slice(0,20).forEach((c,i)=>{const d=boardDate(c.d);if(!d)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,18,0),n=String(c.n||'').replace(/^Esha$/i,'Isha');
     if(at.getTime()>now+30000)out.push({id:940+i,title:n+' time changes tomorrow',body:'From tomorrow ('+fmt(d)+'), '+n+' at '+(S.bname||'your masjid')+' is at '+c.t+'.',schedule:{at,allowWhileIdle:true}})});
-  if(NP.jum)for(let k=0;k<8;k++){const d=addDays(t0,k);if(d.getDay()!==5)continue;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0),j=S.board?jamaah(1,true,d):null;
+  if(NP.jum)for(let k=0;k<8;k++){const d=addDays(t0,k);if(d.getDay()!==5||onHold(d))continue;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0),j=S.board?jamaah(1,true,d):null;
     if(at.getTime()>now+30000)out.push({id:910+k,title:"Jumu'ah Mubārak ✦",body:'Read Sūrah al-Kahf today, make ghusl and go early.'+(j?' Khutbah at '+hm(j.t)+' · '+(S.bname||'your masjid')+'.':''),schedule:{at,allowWhileIdle:true}})}
   /* the khatam plan: one reminder a day after Fajr or Esha, skipped once today's pages are read */
   try{const st=KH.status(),rm=KH.reminder();if(st&&rm){const i=rm==='f'?0:4;for(let k=0;k<7;k++){const d=addDays(t0,k);if(k===0&&st.done>=st.target)continue;
@@ -1498,7 +1501,8 @@ const NEWS=[
   {n:19,d:'2 Dec 2026',t:'Automatic backup and polish',new:[
     '<b>Automatic backup:</b> the app backs up by itself every day. With Google backup on, it comes back on a new phone.',
     '<b>On silent:</b> choose to play Fajr, or every adhān, even when the phone is on silent. More › Prayer notifications.',
-    '<b>Share the app:</b> send family the download link from More. Only the app is shared, never your setup.'],fix:[
+    '<b>Share the app:</b> send family the download link from More. Only the app is shared, never your setup.',
+    '<b>Male or female</b> is now chosen in setup (and in Settings). Women get “Put salāh on hold” on Today.'],fix:[
     'After restoring on a new phone, the adhān checklist opens by itself.',
     'A day with all 5 prayers shows green; Witr has its own gold mark.',
     'An adhān no longer shows twice in Recent adhāns.',
@@ -1800,6 +1804,7 @@ $('#bkok').onclick=async()=>{
     clean.asr=clean.asr==='shafii'?'shafii':'hanafi';clean.board=boardURL(clean.board);
     for(const k of['blat','blon','glat','glon'])clean[k]=typeof st[k]==='number'?st[k]:null;
     clean.boards=cleanBoards(st.boards);if(clean.board&&!clean.boards.some(b=>b.url===clean.board))clean.boards.unshift({url:clean.board,name:clean.bname,town:clean.btown,lat:clean.blat,lon:clean.blon});
+    clean.gd=st.gd==='m'||st.gd==='f'?st.gd:'';clean.hold=/^\d{4}-\d{2}-\d{2}$/.test(st.hold||'')?st.hold:null;
     clean.qt=5;loadQz(clean,st);loadRm(clean,st);clean.ql={};if(st.ql&&typeof st.ql==='object')for(const [k,v] of Object.entries(st.ql))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&+v>0)clean.ql[k]=Math.floor(+v);
     await save('settings',clean);
     for(const [y,v] of Object.entries(years))await save('y'+y,v);
@@ -1899,6 +1904,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterv
 /* ---- today's prayers, ticked straight from the Today tab ---- */
 let TM='',TMT=null;
 function renderToday(){
+  try{holdFill()}catch(e){}
   if(!$('#tl')||!S.pub)return;
   try{renderNameToday()}catch(e){}
   try{renderHijriToday()}catch(e){}
@@ -1944,13 +1950,20 @@ function renderDots(){
     +'<span class="dtl"><i class="d-j"></i>Jamā‘ah <i class="d-a"></i>Prayed <i class="d-l"></i>Late <i class="d-m"></i>Missed'+(isFem()?' <i class="d-x"></i>Excused':'')+'</span>';
   el.setAttribute('aria-label','Today: '+[...P,'Witr'].map((p,i)=>p+' '+DOTL[dotState(d,i,now)]).join(', '));
 }
-const isFem=()=>!!(S.qz&&S.qz.g==='f');
+const isFem=()=>S.gd?S.gd==='f':!!(S.qz&&S.qz.g==='f');
+/* salāh on hold (women only, chosen at setup): nothing is owed while it's on hold, streaks aren't broken,
+   and the adhān and reminders pause until it's resumed. Kept simple and private: no other details are asked. */
+const onHold=d=>!!(S.hold&&isFem()&&ymd(d||today0())>=S.hold);
+function upcoming(d){const now=Date.now(),W=win(d);let b=0;for(let i=0;i<5;i++)if(d.getTime()+W[i][1]*6e4>now)b|=1<<i;return b} // prayers whose time hasn't ended
+function holdFill(){if(!S.hold||!isFem())return;const t=today0();for(let d=addDays(parse(S.hold),1);d<=t;d=addDays(d,1))if((getEx(d)&31)!==31)setEx(d,31)}
+function holdStart(){const t=today0();S.hold=ymd(t);setEx(t,getEx(t)|(upcoming(t)&~getMask(t)));sq=sq.then(saveSettings);renderToday();all();queueNotifs()}
+function holdEnd(){const t=today0();S.hold=null;setEx(t,getEx(t)&~upcoming(t));sq=sq.then(saveSettings);renderToday();all();queueNotifs()}
 function renderExBtn(){
   const el=$('#exb');if(!el)return;if(!isFem()){el.hidden=true;return}
-  const on=(getEx(today0())&31)===31;el.hidden=false;el.className='exb'+(on?' on':'');el.setAttribute('aria-pressed',on);
-  el.textContent=on?'✓ Ḥayḍ / nifās today: no salah owed':'Ḥayḍ / nifās today?';
+  const on=onHold();el.hidden=false;el.className='exb'+(on?' on':'');el.setAttribute('aria-pressed',on);
+  el.textContent=on?'🌙 Salāh on hold · tap to resume':'Put salāh on hold';
 }
-$('#exb').onclick=()=>{const d=today0(),on=(getEx(d)&31)===31;setEx(d,on?0:31);renderToday();all()};
+$('#exb').onclick=()=>{if(onHold())holdEnd();else holdStart()};
 const SNL=[['Fajr sunnah',0],['Dhuhr sunnah',1],['Maghrib sunnah',2],['Isha sunnah',3]],NFL=[['Tahajjud',0],['Ishrāq',1],['Ḍuḥā',2],['Awwābīn',4]];
 function renderSunnah(){
   const el=$('#sn');if(!el)return;const d=today0(),a=getSn(d)&15,b=getNf(d),n=[0,1,2,3,4].reduce((x,i)=>x+(a>>i&1)+(b>>i&1),0);
@@ -2022,7 +2035,7 @@ const MSL=[7,30,40,100,365];
 function msRow(st){
   const nx=MSL.find(n=>n>st.cur);
   return '<div class="msr">'+MSL.map(n=>'<span class="ms'+(st.best>=n?' got':'')+'" title="'+n+' days">'+(st.best>=n?'✦ ':'')+n+'</span>').join('')+'</div>'
-    +'<p class="mu" style="margin:6px 0 0;font-size:13px;text-align:center">'+(nx?'Next milestone: '+nx+' days · '+(nx-st.cur)+' to go':'MāshāAllāh, every milestone reached.')+' Ḥayḍ and nifās days never break a streak.</p>';
+    +'<p class="mu" style="margin:6px 0 0;font-size:13px;text-align:center">'+(nx?'Next milestone: '+nx+' days · '+(nx-st.cur)+' to go':'MāshāAllāh, every milestone reached.')+' Days on hold never break a streak.</p>';
 }
 function checkMilestone(){
   if(!S.pub)return;const c=streaks().cur,n=[...MSL].reverse().find(x=>c>=x);if(!n)return;
@@ -2252,7 +2265,7 @@ function rmDay(d){
 }
 function rmActive(d){const n=rmDay(d);return n?n:rmMode()==='on'?-1:0}
 function rmUntil(){for(let k=1;k<=40;k++){if(rmDay(addDays(today0(),k)))return k}return 0}
-const RMW={h:'ḥayḍ / nifās',i:'illness',t:'travel',o:'another reason'};
+const RMW={h:'on hold',i:'illness',t:'travel',o:'another reason'};
 const IFTAR_DUA='ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللّٰهُ';
 function renderRm(){
   const el=$('#rmcard');if(!el||!S.pub)return;const d=today0(),n=rmActive(d);
@@ -2267,7 +2280,7 @@ function renderRm(){
     +'<p class="rm-cd">'+(nextIsIftar?'Ifṭār':'Sehri ends')+' in <b id="rmcd" data-t="'+(+target)+'">'+cdf(target-now)+'</b></p>'
     +(nextIsIftar&&iftar-mins<60?'<p class="rm-dua"><span class="ar">'+IFTAR_DUA+'</span><small>“The thirst has gone, the veins are moistened, and the reward is certain, if Allah wills.” (Abū Dāwūd)</small></p>':'')
     +'<div class="rm-f"><span>Today’s fast</span><div class="seg" id="rmf"><button data-rf="f" class="'+(code==='f'?'on':'')+'">✓ Fasting</button><button data-rf="x" class="'+(code&&code!=='f'?'on':'')+'">Not fasting</button></div></div>'
-    +(code&&code!=='f'?'<div class="chips" id="rmw">'+Object.entries(RMW).map(([k,l])=>'<button data-rw="'+k+'" class="'+(code===k?'on':'')+'">'+l+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin:6px 0 0">Added to your missed fasts to make up later.</p>':'')
+    +(code&&code!=='f'?'<div class="chips" id="rmw">'+Object.entries(RMW).filter(([k])=>k!=='h'||isFem()).map(([k,l])=>'<button data-rw="'+k+'" class="'+(code===k?'on':'')+'">'+l+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin:6px 0 0">Added to your missed fasts to make up later.</p>':'')
     +'<div class="rm-x"><button id="rmtw" class="'+(tw?'on':'')+'" aria-pressed="'+!!tw+'">'+(tw?'✓ ':'')+'Tarāwīḥ tonight</button>'+(last10?'<button id="rmn" class="'+(S.rn[ymd(d)]?'on':'')+'">'+(S.rn[ymd(d)]?'✓ ':'')+'Night worship</button>':'')+'</div>';
   if(last10&&n>0){const nights=[21,23,25,27,29];h+='<p class="rm-l10">Last ten nights · odd nights: '+nights.map(x=>{const dd=addDays(d,x-1-n),k=ymd(dd);return '<span class="'+(S.rn[k]?'on':'')+(x===n+1?' tn':'')+'">'+x+'</span>'}).join('')+'</p>'}
   const fasted=Object.values(S.rd).filter(v=>v==='f').length,missed=rmMissed();
@@ -2370,7 +2383,7 @@ $('#yask').onclick=e=>{
 let QW=null,QS=0;
 const qzSteps=()=>QW.g==='f'?['you','bal','reg','hd','rev']:['you','bal','reg','rev'];
 function qzOpen(){
-  QW=cleanQz(S.qz)||cleanQz({mz:S.asr==='shafii'?'shafii':'hanafi',bm:'date',bd:S.pub||''});
+  QW=cleanQz(S.qz)||cleanQz({mz:S.asr==='shafii'?'shafii':'hanafi',bm:'date',bd:S.pub||'',g:S.gd||'m'});if(S.gd)QW.g=S.gd; // chosen at setup
   if(!S.qz&&S.pub){QW.bd=S.pub;QW.bm='date'}
   QS=0;$('#qzov').hidden=false;qzRender();
 }
@@ -2382,7 +2395,7 @@ function qzRender(){
   $('#qzb').style.visibility=QS?'visible':'hidden';
   $('#qzn').textContent=k==='rev'?'Save my plan':'Next';
   let h='';
-  if(k==='you')h='<h4>About you</h4><span class="my-l">I am</span>'+segH('g',W.g,[['m','Male'],['f','Female']])
+  if(k==='you')h='<h4>About you</h4>'+(S.gd?'':'<span class="my-l">I am</span>'+segH('g',W.g,[['m','Male'],['f','Female']]))
     +'<span class="my-l">Madhab</span>'+segH('mz',W.mz,[['hanafi','Hanafi'],['shafii','Shāfiʿī']])
     +'<p class="mu qz-tip">'+(W.mz==='hanafi'?'Hanafi: Witr is wājib, so it is counted as a 6th prayer to make up.':'Shāfiʿī: the 5 farḍ prayers are counted.')+'</p>';
   if(k==='bal'){
@@ -3304,7 +3317,7 @@ function wTick(d){
 }
 
 /* make-up (qada) prayers: counts per prayer, kept with the settings */
-const setDoc=()=>({qr:S.qr,rd:S.rd,rn:S.rn,trv:S.trv,pub:S.pub,q:S.q,qt:S.qt,ql:S.ql,qz:S.qz,qh:S.qh,qe:S.qe,qa:S.qa,fz:S.fz,ts:S.ts,asr:S.asr,boards:S.boards,board:S.board,bname:S.bname,btown:S.btown,loc:S.loc,blat:S.blat,blon:S.blon,glat:S.glat,glon:S.glon});
+const setDoc=()=>({gd:S.gd,hold:S.hold,qr:S.qr,rd:S.rd,rn:S.rn,trv:S.trv,pub:S.pub,q:S.q,qt:S.qt,ql:S.ql,qz:S.qz,qh:S.qh,qe:S.qe,qa:S.qa,fz:S.fz,ts:S.ts,asr:S.asr,boards:S.boards,board:S.board,bname:S.bname,btown:S.btown,loc:S.loc,blat:S.blat,blon:S.blon,glat:S.glat,glon:S.glon});
 async function saveSettings(){stat('Saving…');try{await save('settings',setDoc());stat('Saved ✓')}catch(e){stat('Couldn’t save')}}
 let sq=Promise.resolve();
 function qada(sign){
@@ -3448,7 +3461,7 @@ async function resetAll(){
       else try{localStorage.removeItem('salah_'+k)}catch(e){}
     }
   }catch(e){stat('Couldn’t reset, please try again');return}
-  S.pub=null;S.yrs={};S.yl={};S.q=[0,0,0,0,0,0];S.ts=null;S.qz=null;S.qh=false;S.qe=[];S.qa={};S.fz=null;S.rd={};S.rn={};S.qr={p:{},k:0};S.edit=false;D.clear();Object.assign(S,{asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null,qt:5,ql:{},boards:[]});LIVE=null;try{localStorage.removeItem('salah_board')}catch(e){}applyLoc();resetMasjid();queueNotifs();
+  S.pub=null;S.gd='';S.hold=null;S.yrs={};S.yl={};S.q=[0,0,0,0,0,0];S.ts=null;S.qz=null;S.qh=false;S.qe=[];S.qa={};S.fz=null;S.rd={};S.rn={};S.qr={p:{},k:0};S.edit=false;D.clear();Object.assign(S,{asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null,qt:5,ql:{},boards:[]});LIVE=null;try{localStorage.removeItem('salah_board')}catch(e){}applyLoc();resetMasjid();queueNotifs();
   stat('Reset done');boot();
 }
 let rt;
@@ -3476,10 +3489,12 @@ function fillLoc(){
 function fillSetup(){
   F={asr:S.asr,board:S.board,boards:JSON.parse(JSON.stringify(S.boards)),loc:S.pub?S.loc:'gps'}; // a new phone starts on its own location
   $('#bu').value='';$('#bmsg').textContent='';$('#bmsg').className='mu';
-  setAsr(S.asr);renderBList();fillLoc();$('#trv').value=S.trv||'';
+  setAsr(S.asr);setGd(S.gd||(S.qz&&S.qz.g)||'');renderBList();fillLoc();$('#trv').value=S.trv||'';
 }
 function setAsr(a){F.asr=a;$('#a_h').classList.toggle('on',a==='hanafi');$('#a_s').classList.toggle('on',a==='shafii');$('#a_h').setAttribute('aria-pressed',a==='hanafi');$('#a_s').setAttribute('aria-pressed',a==='shafii')}
 $('#a_h').onclick=()=>setAsr('hanafi');$('#a_s').onclick=()=>setAsr('shafii');
+function setGd(g){F.gd=g;$('#g_m').classList.toggle('on',g==='m');$('#g_f').classList.toggle('on',g==='f');$('#g_m').setAttribute('aria-pressed',g==='m');$('#g_f').setAttribute('aria-pressed',g==='f')}
+$('#g_m').onclick=()=>setGd('m');$('#g_f').onclick=()=>setGd('f');
 $('#bu').oninput=()=>{$('#bmsg').textContent='';$('#bmsg').className='mu'};
 async function checkBoard(){
   const url=boardURL($('#bu').value),m=$('#bmsg');
@@ -3519,12 +3534,14 @@ async function gpsRefresh(){ // on opening: if they moved more than 3 km, times 
 $('#ps').onclick=async()=>{
   const v=$('#pd').value,first=!S.pub;
   if(!v||parse(v)>today0()){$('#ph').textContent='Please choose a date that is today or earlier.';return}
+  if(!F.gd){$('#ph').textContent='Please choose male or female.';$('#g_m').scrollIntoView({block:'center'});return}
   if($('#bu').value.trim()){if(!(await checkBoard()))return}
   if(F.boards[0]&&(!S.boards[0]||S.boards[0].url!==F.boards[0].url))F.board=F.boards[0].url; /* a new primary masjid shows straight away */
   if(!fActive()){const a=F.boards[0];F.board=a?a.url:''}
   const A=fActive()||{url:'',name:'',town:'',lat:null,lon:null},asrCh=F.asr!==S.asr,changed=A.url!==S.board||asrCh;
   S.trv=Math.max(0,Math.min(120,Math.floor(+$('#trv').value||0)));
   let lv=$('#loc').value||'jhb';if(lv==='gps'&&S.glat==null){$('#ph').textContent='Finding your location…';if(!(await getGps(true))){lv='jhb';$('#ph').textContent='Couldn’t get your location, so Johannesburg is used. Allow location and choose My location again.'}else $('#ph').textContent=''}
+  S.gd=F.gd;if(S.qz)S.qz.g=F.gd;if(S.gd!=='f')S.hold=null;
   Object.assign(S,{pub:v,asr:F.asr,boards:F.boards,board:A.url,bname:A.name,btown:A.town,blat:A.lat,blon:A.lon,loc:lv,edit:false});
   if(!S.ts)S.ts=ymd(today0());stat('Saving…');
   try{await save('settings',setDoc());await loadYears();stat('Saved ✓')}catch(e){stat('Couldn’t save')}
@@ -3559,6 +3576,7 @@ function boot(){
   const st=await load('settings');if(st&&st.pub)S.pub=st.pub;
   loadRm(S,st);loadQz(S,st);if(st&&Number.isInteger(st.trv)&&st.trv>=0&&st.trv<=120)S.trv=st.trv;
   if(st&&typeof st.ts==='string')S.ts=st.ts;
+  if(st&&(st.gd==='m'||st.gd==='f'))S.gd=st.gd;if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.hold||''))S.hold=st.hold;
   if(st&&st.ql&&typeof st.ql==='object')for(const [k,v] of Object.entries(st.ql))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&+v>0)S.ql[k]=Math.floor(+v);
   if(st&&st.pub&&st.asr===undefined){Object.assign(S,{asr:'hanafi',board:LAKE.url,bname:LAKE.name,btown:LAKE.town,blat:LAKE.lat,blon:LAKE.lon,loc:'board'});saveSettings()}
   else if(st){for(const k of['asr','board','bname','btown','loc'])if(typeof st[k]==='string')S[k]=st[k];for(const k of['blat','blon','glat','glon'])if(typeof st[k]==='number')S[k]=st[k]}
