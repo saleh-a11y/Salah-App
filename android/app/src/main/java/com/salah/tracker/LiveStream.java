@@ -21,7 +21,7 @@ public class LiveStream extends Plugin {
         String win = call.getArray("win") == null ? LiveService.prefs(c).getString("win", "[]") : call.getArray("win").toString();
         String old = LiveService.prefs(c).getString("slug", "");
         int ojm = LiveService.prefs(c).getInt("jm", 0), oot = LiveService.prefs(c).getInt("ot", 0);
-        LiveService.prefs(c).edit().putString("slug", slug).putString("name", name).putInt("jm", jm).putInt("ot", ot).putString("win", win).remove("always").apply();
+        LiveService.prefs(c).edit().putString("slug", slug).putString("name", name).putInt("jm", jm).putInt("ot", ot).putString("win", win).putBoolean("up", call.getBoolean("up", true)).remove("always").apply();
         if (!old.equals(slug) || ojm != jm || oot != ot) LiveService.prefs(c).edit().remove("nextCheck").apply();   // changed: check again soon
         if (jm > 0 || ot > 0) LiveService.arm(c);
         else LiveService.disarm(c);

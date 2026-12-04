@@ -106,6 +106,9 @@ public class AdhanPlayer extends Plugin {
             r.put("ringer", am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL ? "sound" : am.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE ? "vibrate" : "silent");
             r.put("alarmVol", am.getStreamVolume(AudioManager.STREAM_ALARM));
             r.put("alarmMax", am.getStreamMaxVolume(AudioManager.STREAM_ALARM));
+            r.put("mediaVol", am.getStreamVolume(AudioManager.STREAM_MUSIC));
+            r.put("mediaMax", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            r.put("route", LiveService.route(am));
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {

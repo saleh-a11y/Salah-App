@@ -77,6 +77,9 @@ public class LiveService extends Service {
     private String slug = "", name = "Your masjid";
     private boolean manual = false, fg = false;
     private String cur = "", curName = "", shown = "";
+    private String playNote = "";         // volume / Bluetooth at adhān time, added to the "live: playing" log line
+    private int restoreVol = -1, raisedTo = -1;   // media volume to put back after the adhān (when the app turned it up)
+    static final int LOW_PCT = 30, UP_PCT = 60;    // media volume below 30% counts as too low; turned up to 60%
     private long waitUntil = 0;
     private int checks = 0;
     private Intent waitInfo;
@@ -311,6 +314,11 @@ public class LiveService extends Service {
                 if (silent() && !(waitInfo != null && waitInfo.getBooleanExtra("loud", false))) {
                     AdhanService.log(this, 0, name, "live adhān: phone on silent, not played");
                     waiting = false; waitUntil = 0; hk(this, "s");
+                } else if (!loudEnough()) {
+                    // media volume too low and the person chose not to let the app turn it up: recorded adhān (alarm volume)
+                    AdhanService.log(this, 0, name, "live adhān: media volume too low (" + playNote + "): recorded adhān instead");
+                    waiting = false; waitUntil = 0; hk(this, "s");
+                    if (waitInfo != null) recorded(this, waitInfo);
                 } else {
                     cur = slug; curName = name;
                     startPlay(true);                    // the adhān at prayer time stops when it's over
@@ -323,6 +331,37 @@ public class LiveService extends Service {
     }
 
     private boolean silent() { return am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL; }
+
+    /** Where media sound goes right now: "Bluetooth", "headphones" or "" (the phone's speaker). */
+    static String route(AudioManager am) {
+        try {
+            for (android.media.AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                int t = d.getType();
+                if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || (Build.VERSION.SDK_INT >= 31 && t == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET)) return "Bluetooth";
+                if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET || t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET) return "headphones";
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    /** Before the live adhān: is media volume high enough to hear it? Turns it up when the person allowed that
+     *  (setting "up", on by default). Fills playNote for the log either way. */
+    private boolean loudEnough() {
+        restoreVol = -1; raisedTo = -1; playNote = "";
+        if (am == null) return true;
+        try {
+            int mx = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            String out = route(am);
+            playNote = "media " + v + "/" + mx + (out.isEmpty() ? "" : ", " + out);
+            if (mx <= 0 || v * 100 >= mx * LOW_PCT) return true;
+            if (!prefs(this).getBoolean("up", true)) return false;
+            int to = Math.max(1, Math.round(mx * UP_PCT / 100f));
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);
+            restoreVol = v; raisedTo = to;
+            playNote += ", turned up to " + to + "/" + mx;
+        } catch (Exception e) { playNote += ", couldn't turn up"; }
+        return true;
+    }
 
     /** Salāh time (s), Jumu'ah bayān and khutbah (j) or any other time (o), from the windows the app sends. */
     static String kindAt(Context c, long now) {
@@ -444,7 +483,9 @@ public class LiveService extends Service {
     }
 
     private void startPlay(boolean adhan) {
+        int rv = restoreVol, rt = raisedTo;
         stopPlayer();
+        if (adhan) { restoreVol = rv; raisedTo = rt; } else { playNote = ""; restoreVol = -1; raisedTo = -1; }
         try {
             meter.clear();
             adhanOnly = adhan;
@@ -464,7 +505,7 @@ public class LiveService extends Service {
                     .build();
             xp.addListener(new Player.Listener() {
                 @Override public void onPlaybackStateChanged(int state) {
-                    if (state == Player.STATE_READY && playing) { AdhanService.log(LiveService.this, 0, name, "live: playing"); update(); }
+                    if (state == Player.STATE_READY && playing) { AdhanService.log(LiveService.this, 0, name, "live: playing" + (playNote.isEmpty() ? "" : " (" + playNote + ")")); playNote = ""; update(); }
                     if (state == Player.STATE_ENDED) h.post(() -> done("live: broadcast ended", null));
                 }
                 @Override public void onPlayerError(PlaybackException e) { h.post(() -> done("live: stream ended (" + e.getErrorCodeName() + ")", null)); }
@@ -515,6 +556,10 @@ public class LiveService extends Service {
     }
 
     private void stopPlayer() {
+        if (restoreVol >= 0 && am != null) {   // put the media volume back, unless the person changed it meanwhile
+            try { if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == raisedTo) am.setStreamVolume(AudioManager.STREAM_MUSIC, restoreVol, 0); } catch (Exception ignored) {}
+        }
+        restoreVol = -1; raisedTo = -1;
         playing = false;
         adhanOnly = false;
         h.removeCallbacks(guard);

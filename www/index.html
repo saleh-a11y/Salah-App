@@ -873,6 +873,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <div class="seg" id="lvall"><button data-v="0">Recorded</button><button data-v="1">Live</button></div>
 <small class="mu" id="lvprs"></small>
 <details class="lvpd" id="lvpd"><summary>Choose for each salāh</summary><div id="lvpr"></div></details>
+<label class="tg" id="lvuprow"><input type="checkbox" id="lvup"><span>Turn up the volume for the live adhān<small class="mu">The live adhān uses media volume. If it’s very low, the app turns it up for the adhān and puts it back after. Off: the recorded adhān plays instead.</small></span></label>
 <h3 class="lvh">Bayāns and talks</h3>
 <div id="lvot"></div>
 <small class="mu" id="lvots"></small>
@@ -1437,9 +1438,10 @@ const BGB=[['honor','Honor','Switch off “Manage automatically” for Salah Tra
   ['vivo','vivo','Allow Salah Tracker to run in the background (high background power).'],['iqoo','iQOO','Allow Salah Tracker to run in the background (high background power).']];
 let CALON=false,RBR='';
 const bgBrand=()=>{const m=(RBR+' '+RMK).toLowerCase();return BGB.find(b=>m.includes(b[0]))||null};
+let MV=null; // media volume and where it plays (for the live adhān)
 async function healthCheck(){
   if(!AP||!AP.health)return null;
-  try{const st=await AP.status();RMK=st&&st.maker||RMK;RBR=st&&st.brand||RBR;CALON=!!(st&&st.cal)}catch(e){}
+  try{const st=await AP.status();RMK=st&&st.maker||RMK;RBR=st&&st.brand||RBR;CALON=!!(st&&st.cal);MV=st&&st.mediaMax?{v:+st.mediaVol||0,m:+st.mediaMax,r:st.route||''}:null}catch(e){}
   try{HL=await AP.health()}catch(e){HL=null}
   renderHealth();return HL}
 function hExtra(){ // checks only the app page knows about
@@ -1449,6 +1451,9 @@ function hExtra(){ // checks only the app page knows about
     if(lsGet('salah_bgok')!=='1')out.push({k:'bgapp',ok:false,sev:'warn',text:bb[1]+' phones can close the app when recent apps are cleared. '+bb[2],fix:'bg'});
     out.push({k:'calbk',ok:CALON,sev:'warn',text:CALON?'Backup reminder is on: if the phone ever closes the app, your calendar still shows “adhān time”.':'Turn on the backup reminder: if the phone closes the app, your calendar still shows “adhān time”.',fix:CALON?'':'cal'})}
   if(S.board&&MASJID.upd){const h=(Date.now()-MASJID.upd)/36e5;out.push({k:'times',ok:h<72,sev:'warn',text:h<72?nm+' times updated '+hAgo(MASJID.upd)+'.':nm+' times haven’t updated for '+Math.round(h/24)+' days. Check your internet.',fix:h<72?'':'board'})}
+  if(LSP&&MV&&mainB()&&LV.s[mainB().url]&&LV.pr.some(Boolean)){const low=MV.v*100<MV.m*30;
+    if(low)out.push({k:'mvol',ok:LV.up!==false,sev:'warn',text:LV.up!==false?'Media volume is low, so the app will turn it up for the live adhān.':'Media volume is low, so the recorded adhān will play instead of the live one. Turn media volume up, or switch on “Turn up the volume” under Live.',fix:''});
+    if(MV.r)out.push({k:'route',ok:false,sev:'warn',text:MV.r+' is connected, so the live adhān will play through it, not the phone’s speaker.',fix:''})}
   if(LSP&&liveSlug()&&LV.pr.some(Boolean)&&LVDET){const bad=/^couldn/.test(LVDET);out.push({k:'live',ok:!bad,sev:'warn',text:bad?'At the last check the phone couldn’t reach '+nm+'’s live stream, so the recorded adhān would play instead.':'The live stream can be reached'+(/^on air/.test(LVDET)?' (on air now).':' (off air right now).'),fix:''})}
   const lb=+(lsGet('salah_lastbk')||0),ab=+(lsGet('salah_autobk')||0),abOk=!!ab&&Date.now()-ab<3*864e5,lbOk=!!lb&&Date.now()-lb<14*864e5;
   out.push({k:'backup',ok:abOk||lbOk,sev:'warn',text:abOk?'Backed up automatically '+hAgo(ab)+'.':lb?'Last backup '+hAgo(lb)+'.':'You haven’t made a backup yet.',fix:abOk||lbOk?'':'backup'});
@@ -1542,10 +1547,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 const NEWS=[
   {n:23,d:'2 Dec 2026',t:'New icon and live switching',new:[
     '<b>New icon:</b> notifications now show a small masjid dome in the status bar.',
-    '<b>Listening live?</b> Tap another masjid on Today and it plays that masjid instead, if it’s on air.'],fix:[
+    '<b>Listening live?</b> Tap another masjid on Today and it plays that masjid instead, if it’s on air.',
+    '<b>Live adhān volume:</b> if media volume is very low, the app turns it up for the adhān. Switch it off under Live.'],fix:[
     'Weekly check-in (random code, version, phone brand) so we can count users.',
     'What’s new shows technical fixes as one line.',
-    'The live card shows which masjid is really playing; it keeps playing if the masjid you tap is off air.']},
+    'The live card shows which masjid is really playing; it keeps playing if the masjid you tap is off air.',
+    'Live adhān: media volume below 30% is turned up to 60% and put back after; if that switch is off, the recorded adhān plays. Adhān check warns about low media volume and Bluetooth; reports show media volume.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
     '<b>Easier start for new people:</b> setup asks just three things, then a short welcome and only the phone steps still needed.',
     '<b>Tips:</b> new users see one short tip the first time they open each page.']},
@@ -1675,7 +1682,8 @@ async function rpDetails(){const L=[],ua=navigator.userAgent,m=/Android ([\d.]+)
   L.push('Masjid: '+(S.bname||'none')+(S.btown?', '+S.btown:'')+(isMain()?'':' (not the main one)'));
   try{const lv=P.slice(0,5).filter((p,i)=>LV.pr[i]);L.push('Adhān: '+(!NP.on?'notifications off':(NP.adh?'recorded on':'recorded off')+' · live for '+(lv.length?lv.join(', '):'none'))+(liveSlug()?' · stream '+liveSlug():''))}catch(e){}
   try{if(HL){const bad=(HL.rows||[]).concat(hExtra()).filter(r=>!r.ok);L.push('Adhān check: '+(bad.length?bad.map(r=>r.text).join(' / '):'all ✓')+((HL.missed||[]).length?' · missed: '+HL.missed.map(x=>x.title).join(', '):''))}}catch(e){}
-  try{const ev=recentEvents((st&&st.log)||[]).slice(0,5).map(e=>hWhen(e.t)+' '+(e.n?e.n+': ':'')+e.x);if(ev.length)L.push('Recent:\n'+ev.map(x=>'  '+x).join('\n'))}catch(e){}
+  try{if(st&&st.mediaMax)L.push('Media volume: '+st.mediaVol+'/'+st.mediaMax+(st.route?' · '+st.route+' connected':''))}catch(e){}
+  try{const ev=recentEvents((st&&st.log)||[]).slice(0,5).map(e=>{const m=String(e.w).match(/\((media [^)]*)\)/);return hWhen(e.t)+' '+(e.n?e.n+': ':'')+e.x+(m?' ['+m[1]+']':'')});if(ev.length)L.push('Recent:\n'+ev.map(x=>'  '+x).join('\n'))}catch(e){}
   return L.join('\n')}
 async function rpText(){const msg=$('#rpm').value.trim();return 'Salah Tracker problem'+(RPK?' · '+RPK:'')+'\n\n'+(msg||'(no message)')+($('#rpd').checked?'\n\n— Details —\n'+await rpDetails():'')}
 async function rpPreview(){$('#rpp').textContent=await rpText()}
@@ -1725,8 +1733,8 @@ $('#rps').onclick=async()=>{
 
 /* ---- live from the masjid: the board's LiveMasjid stream (relay.livemasjid.com:8443/<name>) ---- */
 const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('LiveStream'):null;
-let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
-try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
+let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0,up:true},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
+try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);LV.up=o.up!==false;const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
 const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
 const LM_SKIP=/^(www|images?|img|css|js|assets?|includes?|api|php|activestream|activetakbeer|activemanzil|newstream|conduct|status-json|embed|player|stream|streams|live|index|about|contact|login|register|recordings?|wp-content|favicon)$/i;
@@ -1768,7 +1776,7 @@ function liveWin(){ // salāh windows (s) and Jumu'ah bayān + khutbah (j) for t
       out.push([a-5*M,j+20*M,'s'])}}
   return out}
 function liveCfg(){ // the background listener always follows the main masjid
-  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=o&&o.slug||'',x={slug,name:b&&b.name||'Your masjid',jm:LV.jm,ot:LV.ot};
+  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=o&&o.slug||'',x={slug,name:b&&b.name||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false};
   if(isMain())try{x.win=liveWin()}catch(e){}
   try{LSP.config(x)}catch(e){}}
 async function liveCheck(force){ // on air now? (checked at most once a minute while the app is open)
@@ -1803,13 +1811,14 @@ function renderLive(){
   $('#lvot').innerHTML=[['jm',"Jumu’ah bayān & khutbah"],['ot','Other bayāns']].map(([k,l])=>'<div class="lvr"><span>'+l+'</span><span class="sg" data-k="'+k+'">'+['Off','Notify','Play'].map((t,v)=>'<button data-m="'+v+'" class="'+(LV[k]===v?'on':'')+'"'+(v&&!ml?' disabled':'')+'>'+t+'</button>').join('')+'</span></div>').join('');
   $('#lvots').textContent=!ml?'Your main masjid ('+mn+') needs a LiveMasjid stream for this.':'When '+mn+' is live outside salāh times. Notify sends a message, Play starts it by itself.';
   $('#lvpr').innerHTML=P.slice(0,5).map((p,i)=>'<div class="lvr"><span>'+p+' <span class="mu" style="font-size:13px">'+AR[i]+'</span></span><span class="sg" data-i="'+i+'"><button data-v="0" class="'+(LV.pr[i]?'':'on')+'">Recorded</button><button data-v="1" class="'+(LV.pr[i]?'on':'')+'"'+(ml?'':' disabled')+'>Live</button></span></div>').join('');
-  const all=LV.pr.slice(0,5),mixed=all.some(v=>v)&&!all.every(v=>v);
+  const all=LV.pr.slice(0,5),mixed=all.some(v=>v)&&!all.every(v=>v);$('#lvup').checked=LV.up!==false;$('#lvuprow').hidden=!(ml&&all.some(v=>v));
   $('#lvall').innerHTML='<button data-v="0"'+(!mixed&&!all[0]?' class="on"':'')+'>Recorded</button><button data-v="1"'+(!mixed&&all[0]?' class="on"':'')+(ml?'':' disabled')+'>Live</button>';
   $('#lvpd summary').textContent=mixed?'Live for '+P.filter((p,i)=>all[i]).join(', ').replace(/, ([^,]*)$/,' and $1')+' · change':'Choose for each salāh';if(mixed)$('#lvpd').open=true;
   $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on Today to change this.':!ml?'Needs a LiveMasjid stream for '+mn+'.':!NP.on?'Turn on prayer notifications for this to work.':!NP.adh&&!all.every(v=>v)?'“Adhān at prayer time” is off, so Recorded stays quiet. Live still plays.':'Live plays the masjid’s own adhān. If it isn’t on air, the recording plays.';
 }
 $('#lvplay').onclick=liveToggle;
-$('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot});const r=await LSP.testWait({seconds:60});$('#htmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#htmsg').textContent='Couldn’t set the test.'}};
+$('#lvup').onchange=e=>{LV.up=e.target.checked;saveLV();liveCfg();healthCheck()};
+$('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false});const r=await LSP.testWait({seconds:60});$('#htmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#htmsg').textContent='Couldn’t set the test.'}};
 document.addEventListener('click',e=>{if(e.target.closest('#lvchip')){e.stopPropagation();liveToggle()}},true);
 $('#lvall').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;LV.pr=[0,0,0,0,0].map(()=>+b.dataset.v);saveLV();$('#lvpd').open=false;renderLive();queueNotifs()};
 $('#lvpr').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const i=+b.parentElement.dataset.i;LV.pr[i]=+b.dataset.v;saveLV();renderLive();queueNotifs()};
@@ -1915,7 +1924,7 @@ $('#bkok').onclick=async()=>{
     clean.qt=5;loadQz(clean,st);loadRm(clean,st);clean.ql={};if(st.ql&&typeof st.ql==='object')for(const [k,v] of Object.entries(st.ql))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&+v>0)clean.ql[k]=Math.floor(+v);
     await save('settings',clean);
     for(const [y,v] of Object.entries(years))await save('y'+y,v);
-    if(o.live&&typeof o.live==='object')lsSet('salah_live',JSON.stringify({s:o.live.s&&typeof o.live.s==='object'?o.live.s:{},pr:Array.isArray(o.live.pr)?o.live.pr:[0,0,0,0,0],jm:+o.live.jm||0,ot:+o.live.ot||0,always:!!o.live.always}));
+    if(o.live&&typeof o.live==='object')lsSet('salah_live',JSON.stringify({s:o.live.s&&typeof o.live.s==='object'?o.live.s:{},pr:Array.isArray(o.live.pr)?o.live.pr:[0,0,0,0,0],jm:+o.live.jm||0,ot:+o.live.ot||0,always:!!o.live.always,up:o.live.up!==false}));
     if(o.notif&&typeof o.notif==='object')lsSet('salah_notif',JSON.stringify({on:!!o.notif.on,adh:o.notif.adh!==false,sil:['f','a'].includes(o.notif.sil)?o.notif.sil:'',pre:o.notif.pre!==false,jam:o.notif.jam!==false,end:o.notif.end!==false,jum:o.notif.jum!==false,rm:o.notif.rm!==false}));
     if(o.theme==='dark'||o.theme==='light')lsSet('salah_theme',o.theme);
     try{if(o.quran)KH.load(o.quran)}catch(e){}
@@ -3111,7 +3120,8 @@ function renderAdhanCheck(){if(!$('#hov').hidden)hRecent()}
 /* the adhān check: what happened at the last few adhāns, in plain words */
 function recentWhat(w){
   if(/^waiting for the live|^alarm went off|^masjid already live|^nightly check|^live: notified|broadcast|^live: stream ended|quiet after the adhān|adhān time over|recorded adhān skipped|^playing/.test(w))return null;
-  if(/^live: playing/.test(w))return['✓','Live adhān from the masjid'];
+  if(/^live: playing/.test(w)){const b=(w.match(/, (Bluetooth|headphones)/)||[])[1];return[b?'!':'✓','Live adhān from the masjid'+(/turned up/.test(w)?' · volume was low, so the app turned it up':'')+(b?' · played through '+b:'')]}
+  if(/^live adhān: media volume too low/.test(w))return['✓','Media volume was low, so the recorded adhān played'];
   if(/^not live at adhān time/.test(w))return['✓','Masjid wasn’t on air, so the recorded adhān played'];
   if(/live adhān: phone on silent/.test(w))return['–','Stayed quiet: phone on silent'];
   if(/^live: stopped/.test(w))return['■','Live stopped: another app took the sound'];
@@ -3123,7 +3133,7 @@ function recentWhat(w){
 function recentEvents(lg){ // the log in plain words; a live adhān is named after the salāh it was for
   const mn=[S.bname,(mainB()||{}).name].filter(Boolean),nm=t=>{t=String(t||'').replace(/ adhān.*$/i,'').replace(/^Adhān test$/,'Test');return mn.includes(t)?'':t};
   const sal=(e,i)=>{if(!/^live: playing/.test(e.what||''))return nm(e.title);const w=lg.slice(i+1).find(x=>/waiting for the live/.test(x.what||'')&&e.t-x.t<15*6e4);return w?nm(w.title):''};
-  const out=[];for(const [i,e] of lg.entries()){const r=recentWhat(e.what||'');if(!r)continue;const o={t:e.t,i:r[0],x:r[1],n:sal(e,i)},p=out[out.length-1];
+  const out=[];for(const [i,e] of lg.entries()){const r=recentWhat(e.what||'');if(!r)continue;const o={t:e.t,i:r[0],x:r[1],n:sal(e,i),w:e.what||''},p=out[out.length-1];
     if(p&&p.x===o.x&&p.n===o.n&&Math.abs(p.t-o.t)<10*6e4)continue; // the same adhān logged twice (e.g. the stream reconnected): show it once
     out.push(o)}
   return out}
