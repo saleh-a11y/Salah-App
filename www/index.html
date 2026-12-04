@@ -680,6 +680,7 @@ h2{font-size:20px!important;letter-spacing:.01em!important}
 .rps textarea{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit;resize:vertical;min-height:96px}
 .rps .chips button.on{background:var(--em);border-color:var(--em);color:#fbf4e2}.rps .tg{margin-top:10px}
 .rp-see{margin-top:8px;font-size:13.5px}.rp-see summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.rp-see pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0 0;color:var(--tx)}
+.wn-ic{display:flex;align-items:center;gap:7px;width:max-content;margin:7px 0 2px;padding:4px 12px;border-radius:10px;background:#111;color:#fff;font-size:12px;font-weight:600}.wn-ic svg{width:18px;height:18px}
 .wn-new{margin:4px 0 2px;padding-left:18px;font-size:14.5px;line-height:1.45}.wn-new li{margin:5px 0}
 .wn-fix{margin:6px 0 0;font-size:13.5px;color:var(--mu,#7a7466)}.wn-fix summary{cursor:pointer;color:var(--mu,#7a7466);padding:4px 0}.wn-fix ul{margin:2px 0 0;padding-left:18px;line-height:1.45;color:var(--mu,#7a7466)}.wn-fix li{margin:4px 0}
 .wn-u{padding:10px 0 8px;border-top:1px solid var(--bd)}.wn-u:first-child{border-top:0;padding-top:0}.wn-u h4{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:15px;color:var(--gold)}.wn-u h4 small{font-weight:400;font-size:12px;color:var(--mu,#7a7466);flex:none}
@@ -1545,10 +1546,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:23,d:'2 Dec 2026',t:'New icon and live switching',new:[
-    '<b>New icon:</b> notifications now show a small masjid dome in the status bar.',
-    '<b>Listening live?</b> Tap another masjid on Today and it plays that masjid instead, if it’s on air.',
-    '<b>Live adhān volume:</b> if media volume is very low, the app turns it up for the adhān. Switch it off under Live.'],fix:[
+  {n:23,d:'4 Dec 2026',t:'New icon and live improvements',new:[
+    '<b>New notification icon:</b> Salah Tracker notifications now show a masjid dome in the status bar.<span class="wn-ic" aria-hidden="true">12:30<svg viewBox="0 0 200 200"><path fill="currentColor" d="M46,150 C46,112 74,98 100,68 C126,98 154,112 154,150 Z M36,150 L164,150 L164,174 L36,174 Z M96,68 L96,44 L104,44 L104,68 Z M100,24 A11,11 0 1,1 99.9,24 Z"/></svg></span>',
+    '<b>Live stream follows your masjid:</b> while listening live, choosing another masjid on Today switches the stream to that masjid, as long as it is on air.',
+    '<b>Live adhān volume:</b> if media volume is very low at adhān time, the app raises it for the adhān and restores it afterwards. You can switch this off under More › Live from your masjid.'],fix:[
     'Weekly check-in (random code, version, phone brand) so we can count users.',
     'What’s new shows technical fixes as one line.',
     'The live card shows which masjid is really playing; it keeps playing if the masjid you tap is off air.',
