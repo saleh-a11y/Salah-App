@@ -1013,7 +1013,7 @@ body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 
 <script src="khatam.js"></script>
 <script>
-const P=['Fajr','Dhuhr','Asr','Maghrib','Isha'],AR=['الفجر','الظهر','العصر','المغرب','العشاء'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const P=['Fajr','Dhuhr','Asr','Maghrib','Isha'],AR=['الفجر','الظهر','العصر','المغرب','العشاء'],arOf=x=>x.name==="Jumu'ah"?'الجمعة':AR[x.i],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -1332,7 +1332,7 @@ function planNotifs(){
     for(let i=0;i<5;i++){
       const base=k*100+i*10,st=W[i][0],en=W[i][1],add=(n,t,title,body,x)=>{if(t.getTime()>now+30000)out.push(Object.assign({id:base+n,title,body,schedule:{at:t,allowWhileIdle:true}},x||{}))};
       const dd=ymd(d);
-      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&ba!=null&&liveSlug()&&isMain());if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+AR[i],(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv,loud:NP.sil==='a'||NP.sil==='f'&&i===0})}}
+      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&ba!=null&&liveSlug()&&isMain());if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+(nm==="Jumu'ah"?'الجمعة':AR[i]),(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv,loud:NP.sil==='a'||NP.sil==='f'&&i===0})}}
       if(NP.pre)add(1,at(st-15),P[i]+' in 15 minutes',P[i]+' time starts at '+hm(st)+'.');
       if(NP.jam){const j=jamaah(i,fri,d);if(j){if(S.trv>0)add(2,at(j.t-S.trv-2),'Leave now for '+j.label,j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid')+' is about '+S.trv+' min away.');else add(2,at(j.t-8),j.label+' in 8 minutes',j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid'));}}
       if(NP.end&&!(m>>i&1)&&!(getEx(d)>>i&1)&&k<3)add(3,at(en-10),P[i]+' time ends in 10 minutes','Not ticked yet. '+P[i]+' ends at '+hm(en)+'.',{d:dd,p:i});
@@ -1552,6 +1552,7 @@ const NEWS=[
     '<b>Live adhān volume:</b> if media volume is very low at adhān time, the app raises it for the adhān and restores it afterwards. You can switch this off under More › Live from your masjid.'],fix:[
     'Weekly check-in (random code, version, phone brand) so we can count users.',
     'What’s new shows technical fixes as one line.',
+    'Fridays: the Jumu’ah row, countdown and adhān notification show الجمعة and “Jumu’ah time” instead of Dhuhr.',
     'The live card shows which masjid is really playing; it keeps playing if the masjid you tap is off air.',
     'Live adhān: media volume below 30% is turned up to 60% and put back after; if that switch is off, the recorded adhān plays. Adhān check warns about low media volume and Bluetooth; reports show media volume.']},
   {n:22,d:'2 Dec 2026',t:'An easier start',new:[
@@ -2003,7 +2004,7 @@ function renderCountdown(){
     const cur=dayPrayers(today0()).concat(dayPrayers(addDays(today0(),-1))).find(y=>y.start<=now&&now<y.end);
     const tm=x.d>today0(),jl=x.name==="Jumu'ah"?'Khutbah':"Jamā'ah",lw=live?{a:'Adhān in',j:jl+' in',s:'Starts in'}[live.k]:'';
     el.innerHTML='<div class="cd-top"><span class="lbl">Next prayer'+(tm?' · tomorrow':'')+'</span>'+(S.board?'<span class="cd-src">'+esc(S.bname||'Your masjid')+'</span>':'<span class="cd-src">Calculated</span>')+'</div>'
-      +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+AR[x.i]+'</span></div>'
+      +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+arOf(x)+'</span></div>'
       +'<div class="cd-big'+(live?'':' done')+'"><small>'+(live?lw:'')+'</small><span class="cd-c" data-k="'+(live?live.k:'-')+'">'+(live?'':'✓ called')+'</span></div>'
       +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b>'+(b!==live&&b.at>now?'<span class="cd-pc" data-k="'+b.k+'"></span>':'')+'</span>').join('')+'</div>'
       +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()||LVPLAY?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
@@ -2014,7 +2015,7 @@ function renderCountdown(){
   boxes.forEach(b=>{const c=el.querySelector('.cd-c[data-k="'+b.k+'"]');if(c&&b.at>now)c.textContent=cdf(b.at-now);const pc=el.querySelector('.cd-pc[data-k="'+b.k+'"]');if(pc&&b.at>now)pc.textContent=' · in '+cdf(b.at-now)});
   const cc=$('#cdcur');if(cc){const cs=+cc.dataset.s,ce=+cc.dataset.e,cur=now>=cs&&now<ce?{start:new Date(cs),end:new Date(ce),i:+cc.dataset.i,d:parse(cc.dataset.d)}:null;
     if(cur){const fr=Math.min(1,(now-cur.start)/(cur.end-cur.start)),left=Math.max(0,Math.round((cur.end-now)/6e4)),warn=left<=15,C=2*Math.PI*15,done=getMask(cur.d)>>cur.i&1;
-      cc.className='cd-cur'+(warn&&!done?' warn':'');cc.innerHTML='<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" class="r0"/><circle cx="18" cy="18" r="15" class="r1" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)"/></svg><span><b>'+esc(P[cur.i])+' time</b> · '+(left>=60?Math.floor(left/60)+'h '+left%60+'m':left+'m')+' left'+(done?' · ✓ prayed':'')+'</span>'}else cc.remove()}
+      cc.className='cd-cur'+(warn&&!done?' warn':'');cc.innerHTML='<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" class="r0"/><circle cx="18" cy="18" r="15" class="r1" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)"/></svg><span><b>'+esc((dayPrayers(cur.d).find(y=>y.i===cur.i)||{name:P[cur.i]}).name)+' time</b> · '+(left>=60?Math.floor(left/60)+'h '+left%60+'m':left+'m')+' left'+(done?' · ✓ prayed':'')+'</span>'}else cc.remove()}
 }
 function startCountdown(){clearInterval(cdTimer);cdKey='';renderCountdown();cdTimer=setInterval(renderCountdown,1000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterval(cdTimer);else if(S.pub&&!S.edit)startCountdown()});
@@ -2037,7 +2038,7 @@ function renderToday(){
     const times=x.adhan||x.jam?(x.adhan?'Adhān '+clock(x.adhan):'')+(x.adhan&&x.jam?' · ':'')+(x.jam?(x.name==="Jumu'ah"?'Khutbah ':"Jamā'ah ")+clock(x.jam):''):clock(x.start)+' – '+clock(x.end);
     const isNext=nx&&nx.i===i&&+nx.d===+d;
     const jm=getJam(d)>>i&1,ex=getEx(d)>>i&1;if(ex&&!on)st='Excused';
-    return '<div class="prow'+(ex&&!on?' exd':'')+'"><button class="pr'+(on?' on':'')+(isNext&&!on?' now':'')+'" data-ti="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><span class="nm"><b>'+esc(x.name)+' <span class="ar">'+AR[i]+'</span></b><small>'+times+'</small></span><small>'+st+'</small></button>'+(on?'<span class="sbt"><button class="jm'+(jm?' on':'')+'" data-tj="'+i+'" aria-pressed="'+!!jm+'">Jamā‘ah</button><button class="lt'+(lt?' on':'')+'" data-tl="'+i+'">Late</button>'+(i===4?wBtn(d,'data-tw'):'')+'</span>':'')+'</div>'
+    return '<div class="prow'+(ex&&!on?' exd':'')+'"><button class="pr'+(on?' on':'')+(isNext&&!on?' now':'')+'" data-ti="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><span class="nm"><b>'+esc(x.name)+' <span class="ar">'+arOf(x)+'</span></b><small>'+times+'</small></span><small>'+st+'</small></button>'+(on?'<span class="sbt"><button class="jm'+(jm?' on':'')+'" data-tj="'+i+'" aria-pressed="'+!!jm+'">Jamā‘ah</button><button class="lt'+(lt?' on':'')+'" data-tl="'+i+'">Late</button>'+(i===4?wBtn(d,'data-tw'):'')+'</span>':'')+'</div>'
       +(i===4&&!on&&WPICK?wPick():'');
   }).join('');
   $('#tm').textContent=TM;
@@ -2050,7 +2051,7 @@ let WGT=null;
 function pushWidget(){clearTimeout(WGT);WGT=setTimeout(async()=>{
   if(!AP||!S.pub)return;
   try{
-    const days=[0,1,2].map(k=>{const d=addDays(today0(),k);return{d:ymd(d),m:getMask(d)|getEx(d),p:dayPrayers(d).map(x=>({n:x.name,ar:AR[x.i],s:+x.start,a:x.adhan?+x.adhan:0,j:x.jam?+x.jam:0,jl:x.name==="Jumu'ah"?'Khutbah':"Jamā'ah"}))}});
+    const days=[0,1,2].map(k=>{const d=addDays(today0(),k);return{d:ymd(d),m:getMask(d)|getEx(d),p:dayPrayers(d).map(x=>({n:x.name,ar:arOf(x),s:+x.start,a:x.adhan?+x.adhan:0,j:x.jam?+x.jam:0,jl:x.name==="Jumu'ah"?'Khutbah':"Jamā'ah"}))}});
     let foot='';try{const C=qzCalc();if(C.rt)foot='Qaḍā '+pctTxt(C.pct)+'% made up · finish '+monthYear(finishDate(C.rt,qzPace()))}catch(e){}
     try{const h=hijriOf(today0());if(h)foot=(foot?foot+' · ':'')+hFmt(h)}catch(e){}
     await AP.widget({data:{days,masjid:S.board?(S.bname||''):'',foot}});
