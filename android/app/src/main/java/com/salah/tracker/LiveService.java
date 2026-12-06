@@ -77,6 +77,7 @@ public class LiveService extends Service {
     private String slug = "", name = "Your masjid";
     private boolean manual = false, fg = false;
     private String cur = "", curName = "", shown = "";
+    private int resumes = 0;             // times the adhān carried on after another app / Bluetooth took the sound
     private String playNote = "";         // volume / Bluetooth at adhān time, added to the "live: playing" log line
     private int restoreVol = -1, raisedTo = -1;   // media volume to put back after the adhān (when the app turned it up)
     static final int LOW_PCT = 30, UP_PCT = 60;    // media volume below 30% counts as too low; turned up to 60%
@@ -489,6 +490,7 @@ public class LiveService extends Service {
         if (adhan) { restoreVol = rv; raisedTo = rt; } else { playNote = ""; if (rv >= 0 && am != null) { try { if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == rt) am.setStreamVolume(AudioManager.STREAM_MUSIC, rv, 0); } catch (Exception ignored) {} } }
         try {
             meter.clear();
+            resumes = 0;
             adhanOnly = adhan;
             playStart = System.currentTimeMillis();
             Context ctx = getApplicationContext();
@@ -511,8 +513,17 @@ public class LiveService extends Service {
                 }
                 @Override public void onPlayerError(PlaybackException e) { h.post(() -> done("live: stream ended (" + e.getErrorCodeName() + ")", null)); }
                 @Override public void onPlayWhenReadyChanged(boolean go, int reason) {
-                    // another app took the sound, or headphones were unplugged: stop for this broadcast
-                    if (!go && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) h.post(() -> done("live: stopped (sound taken or headphones out)", "x"));
+                    // another app took the sound, or headphones / Bluetooth were unplugged: stop for this broadcast.
+                    // The adhān itself carries on instead (a car's Bluetooth connecting or leaving must not cut it).
+                    if (go || reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) return;
+                    boolean route = reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS || reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY;
+                    if (adhanOnly && route && resumes < 6) {
+                        resumes++;
+                        AdhanService.log(LiveService.this, 0, name, "live: sound moved (Bluetooth or another app), carrying on");
+                        h.postDelayed(() -> { if (xp != null && playing && adhanOnly) { try { xp.play(); } catch (Exception ignored) {} } }, 800);
+                        return;
+                    }
+                    h.post(() -> done("live: stopped (sound taken or headphones out)", "x"));
                 }
             });
             String s0 = cur.isEmpty() ? slug : cur, src = probe(s0);

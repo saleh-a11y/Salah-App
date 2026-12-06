@@ -3126,6 +3126,7 @@ function recentWhat(w){
   if(/^live adhān: media volume too low/.test(w))return['✓','Media volume was low, so the recorded adhān played'];
   if(/^not live at adhān time/.test(w))return['✓','Masjid wasn’t on air, so the recorded adhān played'];
   if(/live adhān: phone on silent/.test(w))return['–','Stayed quiet: phone on silent'];
+  if(/^live: sound moved/.test(w))return['✓','Sound moved (Bluetooth or another app) · the adhān carried on'];
   if(/^live: stopped/.test(w))return['■','Live stopped: another app took the sound'];
   const a=adhanWhat(w);
   if(/^✓ /.test(a))return['✓','Recorded adhān played in full'];
