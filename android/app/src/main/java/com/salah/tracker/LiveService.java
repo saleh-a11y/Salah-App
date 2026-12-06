@@ -484,8 +484,9 @@ public class LiveService extends Service {
 
     private void startPlay(boolean adhan) {
         int rv = restoreVol, rt = raisedTo;
+        restoreVol = -1; raisedTo = -1;      // stopPlayer() below must not put the volume back before the adhān has played
         stopPlayer();
-        if (adhan) { restoreVol = rv; raisedTo = rt; } else { playNote = ""; restoreVol = -1; raisedTo = -1; }
+        if (adhan) { restoreVol = rv; raisedTo = rt; } else { playNote = ""; if (rv >= 0 && am != null) { try { if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == rt) am.setStreamVolume(AudioManager.STREAM_MUSIC, rv, 0); } catch (Exception ignored) {} } }
         try {
             meter.clear();
             adhanOnly = adhan;
