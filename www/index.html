@@ -1546,6 +1546,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:24,d:'6 Dec 2026',t:'Technical fixes',fix:[
+    'Live adhān keeps the raised volume instead of putting it back as it starts.',
+    'Live adhān carries on when car Bluetooth connects or leaves, or another app takes the sound.']},
   {n:23,d:'4 Dec 2026',t:'New icon and live improvements',new:[
     '<b>New notification icon:</b> Salah Tracker notifications now show a masjid dome in the status bar.<span class="wn-ic" aria-hidden="true">12:30<svg viewBox="0 0 200 200"><path fill="currentColor" d="M46,150 C46,112 74,98 100,68 C126,98 154,112 154,150 Z M36,150 L164,150 L164,174 L36,174 Z M96,68 L96,44 L104,44 L104,68 Z M100,24 A11,11 0 1,1 99.9,24 Z"/></svg></span>',
     '<b>Live stream follows your masjid:</b> while listening live, choosing another masjid on Today switches the stream to that masjid, as long as it is on air.',
