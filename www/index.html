@@ -1550,7 +1550,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
   {n:31,d:'8 Dec 2026',t:'Live stream finds your masjid',new:[
-  '<b>Live stream:</b> if your masjid’s board doesn’t name its stream, the app now finds it on the LiveMasjid map by where the masjid is. Change stream also lists the streams closest to your masjid.'],fix:[
+  '<b>Live stream:</b> if your masjid’s board doesn’t name its stream, the app now finds it on the LiveMasjid map by where the masjid is. If it still can’t tell, it asks you: tap Yes if the stream it suggests is your masjid’s.'],fix:[
   'LiveMasjid’s map feed (pins) is used to match a masjid to its stream when the board names none: a stream pinned within 100 m that is clearly the one, or the only name match within 150 m.',
   'Streams found this way are marked “found automatically” on the live card.']},
 {n:30,d:'8 Dec 2026',t:'Technical fixes',new:[],fix:[
@@ -1784,7 +1784,7 @@ async function lmList(){ // LiveMasjid's list of masjids: [[stream name, descrip
   if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.l)&&c.l.length)return c.l;
   const doc=new DOMParser().parseFromString(await httpGet('https://www.livemasjid.com/'),'text/html'),seen=new Set(),l=[];
   doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href')||'',m=/livemasjid\.com\/([a-z0-9_]{3,40})\/?$/i.exec(h)||/^\/?([a-z0-9_]{3,40})\/?$/i.exec(h);if(!m||LM_SKIP.test(m[1]))return;
-    const k=m[1].toLowerCase();if(seen.has(k))return;seen.add(k);const p=a.parentElement;let t=a.textContent;if(p&&p.textContent.length<240)t=p.textContent;l.push([k,t.replace(/\s+/g,' ').trim().slice(0,200)])});
+    const k=m[1].toLowerCase();if(seen.has(k))return;seen.add(k);const p=a.parentElement;let t=a.textContent;if(p&&p.textContent.length<240)t=p.textContent;l.push([k,t.replace(/\s+/g,' ').trim().replace(/\s*\b(offline|online|live)$/i,'').slice(0,200)])});
   if(l.length)try{localStorage.setItem('salah_lmlist',JSON.stringify({t:Date.now(),l}))}catch(e){}
   return l}
 const lmNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -1865,7 +1865,10 @@ function renderLive(){
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o&&LV.o&&LV.o[S.board]){$('#lvst').textContent=nm+' broadcasts on '+LV.o[S.board]+', which this app can’t play. If it is also on LiveMasjid, tap Change stream to find it.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
-  else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
+  else if(!o){const g=LVNEAR[S.board];
+    if(g&&g.k)$('#lvst').innerHTML='Is <b>'+esc(g.t)+'</b> ('+(g.d<1?Math.round(g.d*1000)+' m':g.d.toFixed(1)+' km')+' away) the live stream of '+esc(nm)+'?<div class="row" style="margin-top:8px"><button class="pri" id="lvyes">Yes, that’s it</button><button id="lvno">No</button></div>';
+    else $('#lvst').textContent=g?nm+' wasn’t found on LiveMasjid. If it streams there, tap Change stream.':'Looking for '+nm+' on LiveMasjid…';
+    $('#lvplay').disabled=true;$('#lvchg').hidden=false;if(!g)lvGuess()}
   else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(o.src==='match'?' <small class="mu">(found automatically)</small> · ':'')+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
   if(LVPLAY&&LVSL&&LVSL!==(o&&o.slug)){$('#lvst').innerHTML='<span class="lvdot on"></span><b>'+esc(lvName(LVSL))+'</b> · playing'+(LVNOTE?'<br><small class="mu">'+esc(LVNOTE)+'</small>':'');$('#lvplay').disabled=false}
   try{$('#lvcur').textContent=o?'Now: livemasjid.com/'+o.slug+(o.lm?' ('+o.lm.slice(0,60)+')':''):''}catch(e){}
@@ -1880,6 +1883,17 @@ function renderLive(){
   $('#lvpd summary').textContent=mixed?'Live for '+P.filter((p,i)=>all[i]).join(', ').replace(/, ([^,]*)$/,' and $1')+' · change':'Choose for each salāh';if(mixed)$('#lvpd').open=true;
   $('#lvprs').textContent=!isMain()?'Live adhān uses your main masjid ('+mn+'). Switch to it on Today to change this.':!ml?'Needs a LiveMasjid stream for '+mn+'.':!NP.on?'Turn on prayer notifications for this to work.':!NP.adh&&!all.every(v=>v)?'“Adhān at prayer time” is off, so Recorded stays quiet. Live still plays.':'Live plays the masjid’s own adhān. If it isn’t on air, the recording plays.';
 }
+/* no stream found: offer the closest LiveMasjid stream within 1.5 km so the person can confirm it with one tap */
+const LVNEAR={};let lvNo={};try{lvNo=JSON.parse(localStorage.getItem('salah_lvno'))||{}}catch(e){}
+async function lvGuess(){const u=S.board,bd=S.boards.find(x=>x.url===u);if(!bd||LVNEAR[u]!==undefined)return;LVNEAR[u]=null;
+  try{const [m,l]=await Promise.all([lmMap(),lmList()]),used=new Set(Object.values(LV.s).map(x=>x&&x.slug)),no=new Set(lvNo[u]||[]);
+    if(bd.lat==null){LVNEAR[u]={};return renderLive()}
+    const c=m.filter(x=>!used.has(x[0])&&!no.has(x[0])).map(x=>[lmKm(bd.lat,bd.lon,x[1],x[2]),x[0]]).filter(x=>x[0]<=1.5).sort((a,b)=>a[0]-b[0])[0];
+    LVNEAR[u]=c?{k:c[1],d:c[0],t:((l.find(x=>x[0]===c[1])||[0,''])[1]||c[1]).replace(/\s*\b(offline|online|live)$/i,'').slice(0,70)}:{}}catch(e){LVNEAR[u]=undefined;return}
+  if(S.board===u)renderLive()}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#lvyes')){const g=LVNEAR[S.board];if(!g||!g.k)return;LV.s[S.board]={slug:g.k,src:'user',t:Date.now(),lm:g.t};saveLV();liveCfg();renderLive();await liveCheck(true);renderLive();queueNotifs()}
+  else if(e.target.closest('#lvno')){const g=LVNEAR[S.board];if(!g||!g.k)return;(lvNo[S.board]=lvNo[S.board]||[]).push(g.k);try{localStorage.setItem('salah_lvno',JSON.stringify(lvNo))}catch(x){}delete LVNEAR[S.board];renderLive()}});
 $('#lvplay').onclick=liveToggle;
 $('#lvup').onchange=e=>{LV.up=e.target.checked;saveLV();liveCfg();healthCheck()};
 $('#lvtest').onclick=async()=>{if(!LSP||!liveSlug())return;try{await LSP.config({slug:liveSlug(),name:S.bname||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false});const r=await LSP.testWait({seconds:60});$('#htmsg').textContent='Set for '+new Date(r.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. Lock your screen. If '+(S.bname||'the masjid')+' is live, it plays by itself; if not, the recorded adhān plays about 6 minutes later.'}catch(e){$('#htmsg').textContent='Couldn’t set the test.'}};
