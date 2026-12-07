@@ -67,10 +67,10 @@ body.intro-in .card{box-shadow:none!important}
 @font-face{font-family:"Amiri";src:url(fonts/amiri-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+25CC}
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+25CC}
 @font-face{font-family:"Marcellus";src:url(fonts/marcellus.woff2) format("woff2");font-display:swap}
-:root{--bg:#f6f3ec;--card:#fffefb;--tx:#1b2a22;--mu:#66716a;--em:#1f7a4c;--em2:#0f4f31;--gold:#94702a;--gold2:#e6c983;--ac:#1f7a4c;--ok:#d6ecdc;--part:#f3e3b5;--miss:#f2d4cb;--dis:#eeeae0;--bd:#e4ddcd;--late:#c08a1c;--made:#c6e1ee;--shadow:0 6px 22px rgba(30,40,30,.07);--sky1:#0b3a26;--sky2:#17694a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f6f3ec;--card:#fffefb;--tx:#1b2a22;--mu:#66716a;--em:#1f7a4c;--em2:#0f4f31;--gold:#94702a;--gold2:#e6c983;--ac:#1f7a4c;--ok:#d6ecdc;--part:#f3e3b5;--miss:#f2d4cb;--dis:#eeeae0;--bd:#e4ddcd;--late:#c08a1c;--made:#c6e1ee;--shadow:0 6px 22px rgba(30,40,30,.07);--sky1:#0b3a26;--sky2:#17694a;--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));box-sizing:border-box;padding-top:var(--sat);padding-bottom:var(--sab)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--made:#1d4a5c;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}}
 :root[data-theme="dark"]{--bg:#0a1411;--card:#13211b;--tx:#f2ecdd;--mu:#a3ad9f;--em:#2a8f5b;--em2:#12583a;--gold:#dcbc6c;--gold2:#ecd496;--ac:#dcbc6c;--ok:#18503a;--part:#5b4818;--miss:#562a24;--dis:#0e1a15;--bd:#28392f;--late:#e0ad3a;--made:#1d4a5c;--shadow:0 6px 22px rgba(0,0,0,.35);--sky1:#06170f;--sky2:#0f4a32}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:var(--sat)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .018' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)' opacity='.07'/%3E%3C/svg%3E");background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -143,7 +143,7 @@ details[open] summary::after{transform:rotate(180deg)}
 .f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .row{display:flex;gap:8px}.row button{flex:1}
 .ov{position:fixed;inset:0;background:rgba(4,14,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;backdrop-filter:blur(2px)}
-.sheet{position:relative;background:var(--card);width:100%;max-width:560px;border-radius:50% 50% 0 0 / 34px 34px 0 0;padding:28px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--gold);overflow:hidden}
+.sheet{position:relative;background:var(--card);width:100%;max-width:560px;border-radius:50% 50% 0 0 / 34px 34px 0 0;padding:28px 16px calc(16px + var(--sab));border-top:3px solid var(--gold);overflow:hidden}
 .sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:70px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d4b25e' stroke-width='1'%3E%3Cpath d='M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");background-size:48px 48px;opacity:.12;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .sheet h3{position:relative;margin:0 0 14px;font-size:18px;font-weight:400;text-align:center;font-family:"Marcellus",Georgia,serif}
 .pr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px 14px;text-align:left;border-radius:16px;background:var(--bg)}
@@ -174,7 +174,7 @@ td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
 .bkdue button{padding:8px 10px}
 #bkm.okm{color:var(--em)}
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:14;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 20px rgba(0,0,0,.06);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:14;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 20px rgba(0,0,0,.06);padding:6px 6px calc(6px + var(--sab))}
 .tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
 /* hijri calendar */
 #hjt{margin:-6px 0 10px;font-size:13px;color:var(--mu)}#hjt .ar,#intro .ih .ar{unicode-bidi:isolate}
@@ -203,7 +203,7 @@ td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
 :root[data-theme="dark"] .tabs button.on{color:var(--gold)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button.on{color:var(--gold)}}
 body.has-tabs .wrap{padding-bottom:96px}
-body.has-tabs .upd{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .upd{bottom:calc(78px + var(--sab))}
 header.compact{padding-bottom:40px}header.compact .sky{display:none}
 /* countdown */
 .cd-card{text-align:center;color:#f6efdc;background:linear-gradient(170deg,var(--em) 0%,var(--em2) 100%);border-color:color-mix(in srgb,var(--gold) 55%,var(--em2));padding:18px 14px 16px}
@@ -361,7 +361,7 @@ header.compact{padding-bottom:40px}header.compact .sky{display:none}
 #bmsg{display:block;margin-top:6px;font-size:13px}#bmsg.okm{color:var(--em)}
 :root[data-theme="dark"] #bmsg.okm{color:#7fd1ad}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bmsg.okm{color:#7fd1ad}}
-.upd{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;z-index:15;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-radius:18px;background:linear-gradient(180deg,var(--em),var(--em2));color:#fbf4e2;border:1px solid rgba(227,194,122,.5);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sab));max-width:536px;margin:0 auto;z-index:15;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-radius:18px;background:linear-gradient(180deg,var(--em),var(--em2));color:#fbf4e2;border:1px solid rgba(227,194,122,.5);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .upd span{flex:1;font-size:14px}.upd .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.upd .bar i{display:block;height:100%;width:0;background:var(--gold2);transition:width .2s}.upd b{display:block;color:var(--gold2);font-weight:400;font-family:"Marcellus",Georgia,serif;font-size:16px}
 .upd button{border-color:rgba(227,194,122,.5);background:transparent;color:#fbf4e2;padding:8px 10px}.upd button.go{background:var(--gold2);color:#0a3f30;border-color:var(--gold2);font-weight:600}
 
@@ -489,7 +489,7 @@ button.pri{background:linear-gradient(180deg,#1c8253 0%,#0f5a37 55%,#0b4a2d 100%
 .d-n i{border-color:#c9a24f;box-shadow:0 0 0 4px rgba(201,162,79,.2)}
 @keyframes lxpulse2{50%{box-shadow:0 0 0 5px rgba(201,162,79,.18)}}
 /* tab bar: floating glass with a gold hairline */
-.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:26px;border:1px solid rgba(201,162,79,.45);background:rgba(255,253,246,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -6px rgba(30,40,20,.25),inset 0 1px 0 rgba(255,255,255,.8)}
+.tabs{left:10px;right:10px;bottom:calc(10px + var(--sab));padding:6px;border-radius:26px;border:1px solid rgba(201,162,79,.45);background:rgba(255,253,246,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -6px rgba(30,40,20,.25),inset 0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="dark"] .tabs{background:rgba(10,24,18,.78);box-shadow:0 10px 30px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
 .tabs button{border-radius:20px}
 .tabs button.on{color:#fff8e6!important;background:linear-gradient(180deg,#1c8253,#0b4a2d);box-shadow:inset 0 0 0 1px rgba(241,215,146,.6),0 4px 12px -2px rgba(11,74,45,.5)}
@@ -714,12 +714,15 @@ html.ovopen,html.ovopen body{overflow:hidden;overscroll-behavior:none}
 .alltimes{margin-left:auto;background:none;border:0;padding:4px 0;color:#e6c983;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .cd-pc{color:#f1d792;font-variant-numeric:tabular-nums;font-weight:600}
 /* the tab bar: the floating glass bar, slimmer and lower so it covers less; it slides away while scrolling down */
-nav.tabs{left:12px;right:12px;bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:3px;border-radius:24px}
+nav.tabs{left:12px;right:12px;bottom:calc(6px + var(--sab));padding:3px;border-radius:24px}
 nav.tabs button{min-height:46px;padding:4px 0 2px;gap:1px;font-size:10.5px}
 nav.tabs button svg.lg2{width:25px;height:25px;margin:1px 0 0}
 nav.tabs button.on::before{inset:1px 2px;border-radius:20px}
-body.has-tabs .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-body.has-tabs .upd{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .wrap{padding-bottom:calc(84px + var(--sab))}
+body.has-tabs .upd{bottom:calc(66px + var(--sab))}
+/* Phone navigation bar: pop-ups and the setup page always leave room for it, even if the phone doesn't report its size */
+.sheet,.wlsheet{padding-bottom:calc(16px + max(var(--sab),48px))!important}
+#setup{margin-bottom:max(0px,calc(56px - var(--sab)))}
 </style>
 </head>
 <body>
@@ -1546,6 +1549,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:27,d:'7 Dec 2026',t:'Technical fixes',fix:[
+    'First-time setup and the pick-lists (province, suburb, masjid, welcome) now always leave room for the phone’s navigation bar, even when the phone does not report its size; one shared setting for the bar sizes (--sat/--sab, max of env() and Capacitor’s CSS variables).']},
   {n:26,d:'7 Dec 2026',t:'Glass clock widget, redesigned',new:[
     '<b>Glass clock widget:</b> a more premium look: smoked emerald glass with a gold edge, a large clock with the date and weekday, the next prayer’s countdown and today’s start times. It now sits at 5 × 2, the size of a normal clock widget. If you already added it, remove it and add it again to pick up the new size.'],fix:[
     'Glass clock widget (WidgetGlass) redesigned in place; minimum height lowered so launchers no longer make it three rows tall; compact layout for shorter sizes.']},
@@ -3474,7 +3479,7 @@ $('#sback').onclick=()=>{S.edit=false;boot();window.scrollTo(0,0)};
 })();
 /* Qur'an reader: the 13-line page viewer runs full screen in its own frame */
 /* the phone's status bar and navigation bar sizes, passed to the reader frame (a frame reads them as 0) */
-window.qrBars=function(){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(d);
+window.qrBars=function(){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;padding-top:var(--sat);padding-bottom:var(--sab)';document.body.appendChild(d);
   const cs=getComputedStyle(d);let t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   // Android draws the app behind its bars but some WebViews still report 0: keep clear with safe defaults
   if(/Android/i.test(navigator.userAgent)){if(t<1)t=28;if(b<1)b=Math.max(16,Math.round((screen.height-innerHeight)>40?0:48))}
