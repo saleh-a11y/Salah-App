@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 5 columns x 2 rows (about 364 x 156 dp). The height is kept low on purpose: launchers that round
+     the minimum up to whole rows would otherwise make it three rows tall. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="300dp" android:minHeight="140dp" android:targetCellWidth="5" android:targetCellHeight="2"
+    android:minWidth="300dp" android:minHeight="100dp" android:minResizeWidth="250dp" android:minResizeHeight="60dp"
+    android:targetCellWidth="5" android:targetCellHeight="2"
     android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget_glass"
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
     android:description="@string/widget_glass_desc" android:previewLayout="@layout/widget_glass" />

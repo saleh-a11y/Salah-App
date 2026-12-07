@@ -6,5 +6,5 @@
     <string name="custom_url_scheme">com.salah.tracker</string>
     <string name="widget_small_desc">Next prayer with a countdown</string>
     <string name="widget_large_desc">Next prayer, today\'s five prayers and your qada progress</string>
-    <string name="widget_glass_desc">Glass clock with today\'s prayer start times</string>
+    <string name="widget_glass_desc">Premium glass clock with the next prayer and today\'s start times</string>
 </resources>

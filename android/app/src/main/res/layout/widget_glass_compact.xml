@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/g_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_glass_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+        <ImageView android:layout_width="match_parent" android:layout_height="6dp" android:src="@drawable/widget_glass_ticks"
+            android:scaleType="fitXY" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:baselineAligned="false" android:layout_marginTop="2dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start|center_vertical">
+                <TextClock android:id="@+id/g_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:format24Hour="d MMM" android:format12Hour="d MMM" android:textColor="#D9F1D792" android:textSize="15sp"
+                    android:fontFamily="sans-serif-medium" android:letterSpacing="0.05" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                <TextClock android:id="@+id/g_hh" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:format24Hour="HH" android:format12Hour="HH" android:textColor="#FFFFFFFF" android:textSize="50sp"
+                    android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":"
+                    android:textColor="#FFF1D792" android:textSize="44sp" android:fontFamily="sans-serif-light"
+                    android:includeFontPadding="false" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+                <TextClock android:id="@+id/g_mm" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:format24Hour="mm" android:format12Hour="mm" android:textColor="#F2FFFFFF" android:textSize="50sp"
+                    android:fontFamily="sans-serif-thin" android:includeFontPadding="false" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end|center_vertical">
+                <TextClock android:id="@+id/g_day" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:format24Hour="EEE" android:format12Hour="EEE" android:textColor="#FFFFFFFF" android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium" android:letterSpacing="0.06" android:maxLines="1"
+                    android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+                    android:background="@drawable/widget_glass_pill" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="1dp">
+            <TextView android:id="@+id/g_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Asr starts in"
+                android:textColor="#FFF1D792" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.05" android:maxLines="1" />
+            <Chronometer android:id="@+id/g_cd" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:textColor="#E6FFFFFF" android:textSize="12sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <ImageView android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="5dp" android:src="@drawable/widget_glass_ticks"
+            android:scaleType="fitXY" android:rotation="180" android:importantForAccessibility="no" />
+    </LinearLayout>
+</FrameLayout>
