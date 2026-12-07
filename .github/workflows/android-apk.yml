@@ -100,8 +100,8 @@ jobs:
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk SalahTracker.apk
 
-      - name: Publish "preview" pre-release (all-phases branch only; the app never updates from it)
-        if: github.ref == 'refs/heads/all-phases'
+      - name: Publish "preview" pre-release (test branches only; the app never updates from it)
+        if: github.ref == 'refs/heads/all-phases' || github.ref == 'refs/heads/widget-hijri'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -110,7 +110,7 @@ jobs:
           git push origin :refs/tags/preview || true
           gh release create preview SalahTracker-preview.apk \
             --title "preview (not released)" \
-            --notes "Preview build ${{ github.run_number }} from the all-phases branch. Installing it replaces the app on your phone and keeps your data." \
+            --notes "Preview build ${{ github.run_number }} from the ${{ github.ref_name }} branch. Installing it replaces the app on your phone and keeps your data." \
             --target "${GITHUB_SHA}" --prerelease --latest=false
 
       - name: Publish "latest" release

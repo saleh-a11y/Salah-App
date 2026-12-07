@@ -9,7 +9,10 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.util.SizeF;
 import android.widget.RemoteViews;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,6 +58,24 @@ public class WidgetGlass extends AppWidgetProvider {
         return fill(c, R.layout.widget_glass, true);
     }
 
+    /** The Islamic date as the app worked it out (Jamiatul Ulama SA's months). The Islamic day begins at Maghrib, so from
+     *  today's Maghrib start the widget shows tomorrow's date. Null when the app hasn't sent a date for today. */
+    static JSONObject hijri(JSONObject d, long now) {
+        JSONArray days = d.optJSONArray("days");
+        if (days == null) return null;
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
+        for (int k = 0; k < days.length(); k++) {
+            JSONObject day = days.optJSONObject(k);
+            if (day == null || !today.equals(day.optString("d"))) continue;
+            JSONArray ps = day.optJSONArray("p");
+            JSONObject mg = ps == null ? null : ps.optJSONObject(3);
+            boolean after = mg != null && start(mg) > 0 && now >= start(mg);
+            JSONObject use = after ? days.optJSONObject(k + 1) : day;
+            return use == null ? null : use.optJSONObject("h");
+        }
+        return null;
+    }
+
     private static RemoteViews fill(Context c, int layout, boolean strip) {
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -62,6 +83,10 @@ public class WidgetGlass extends AppWidgetProvider {
         int[] tn = {R.id.g_n0, R.id.g_n1, R.id.g_n2, R.id.g_n3, R.id.g_n4}, tt = {R.id.g_t0, R.id.g_t1, R.id.g_t2, R.id.g_t3, R.id.g_t4};
         JSONObject d = PrayerWidget.data(c);
         long now = System.currentTimeMillis();
+        JSONObject h = hijri(d, now);
+        v.setTextViewText(R.id.g_hd, h == null ? "" : String.valueOf(h.optInt("d")));
+        v.setTextViewText(R.id.g_hm, h == null ? "" : h.optString("mn"));
+        v.setTextColor(R.id.g_hd, h != null && !"j".equals(h.optString("s")) ? 0xB3F1D792 : 0xFFF1D792); // dimmer while the date is only expected
         JSONObject[] nx = nextStart(d, now);
         if (nx == null) {
             v.setTextViewText(R.id.g_next, "Open Salah Tracker to load prayer times");

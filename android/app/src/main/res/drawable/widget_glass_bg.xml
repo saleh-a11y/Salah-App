@@ -1,28 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Smoked emerald glass: dark enough for white text on any wallpaper, a soft sheen on top,
-     a gold edge and a fine inner hairline like a watch bezel. -->
+<!-- Liquid glass: a light-catching rim (bright on top, warm gold below), a clear tinted body, a soft sheen on the
+     top half, a warm glow rising from the bottom edge and a fine inner hairline. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#7A12372A" android:endColor="#8C071B14" />
+            <gradient android:angle="270" android:startColor="#CCFFFFFF" android:centerColor="#4DFFFFFF" android:endColor="#80F1D792" />
             <corners android:radius="28dp" />
         </shape>
     </item>
-    <item>
+    <item android:top="1.2dp" android:bottom="1.2dp" android:left="1.2dp" android:right="1.2dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#38FFFFFF" android:centerColor="#0DFFFFFF" android:endColor="#00FFFFFF" />
-            <corners android:radius="28dp" />
+            <gradient android:angle="270" android:startColor="#661B6B53" android:endColor="#8C09241A" />
+            <corners android:radius="26.8dp" />
         </shape>
     </item>
-    <item>
+    <item android:top="1.2dp" android:bottom="1.2dp" android:left="1.2dp" android:right="1.2dp">
         <shape android:shape="rectangle">
-            <stroke android:width="1dp" android:color="#8CF1D792" />
-            <corners android:radius="28dp" />
+            <gradient android:angle="270" android:startColor="#52FFFFFF" android:centerColor="#14FFFFFF" android:endColor="#00FFFFFF" />
+            <corners android:radius="26.8dp" />
+        </shape>
+    </item>
+    <item android:top="1.2dp" android:bottom="1.2dp" android:left="1.2dp" android:right="1.2dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="90" android:startColor="#33F1D792" android:centerColor="#00F1D792" android:endColor="#00F1D792" />
+            <corners android:radius="26.8dp" />
         </shape>
     </item>
     <item android:top="4dp" android:bottom="4dp" android:left="4dp" android:right="4dp">
         <shape android:shape="rectangle">
-            <stroke android:width="0.5dp" android:color="#33FFFFFF" />
+            <stroke android:width="0.5dp" android:color="#38FFFFFF" />
             <corners android:radius="24dp" />
         </shape>
     </item>

@@ -1546,6 +1546,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:27,d:'7 Dec 2026',t:'Islamic date on the glass clock widget',new:[
+    '<b>Glass clock widget:</b> now shows the Islamic date (from Jamiatul Ulama SA, the same as the Calendar tab) beside the clock, with the weekday and date on the other side. It changes at Maghrib on its own, and updates as soon as the app gets a new date from Jamiat. The glass is now a clearer liquid-glass look. Remove and re-add the widget if it looks unchanged.'],fix:[
+    'Widget data now carries each day’s Islamic date and is refreshed whenever the Jamiat calendar updates.']},
   {n:26,d:'7 Dec 2026',t:'Glass clock widget, redesigned',new:[
     '<b>Glass clock widget:</b> a more premium look: smoked emerald glass with a gold edge, a large clock with the date and weekday, the next prayer’s countdown and today’s start times. It now sits at 5 × 2, the size of a normal clock widget. If you already added it, remove it and add it again to pick up the new size.'],fix:[
     'Glass clock widget (WidgetGlass) redesigned in place; minimum height lowered so launchers no longer make it three rows tall; compact layout for shorter sizes.']},
@@ -2060,7 +2063,9 @@ let WGT=null;
 function pushWidget(){clearTimeout(WGT);WGT=setTimeout(async()=>{
   if(!AP||!S.pub)return;
   try{
-    const days=[0,1,2].map(k=>{const d=addDays(today0(),k);return{d:ymd(d),m:getMask(d)|getEx(d),p:dayPrayers(d).map(x=>({n:x.name,ar:arOf(x),s:+x.start,a:x.adhan?+x.adhan:0,j:x.jam?+x.jam:0,jl:x.name==="Jumu'ah"?'Khutbah':"Jamā'ah"}))}});
+    /* the Islamic date of each day (Jamiat's declared months); the widget switches to the next one at Maghrib, even with the app closed */
+    const hj=d=>{try{const h=hijriOf(d);return h?{d:h.d,m:h.m,y:h.y,mn:HM[h.m-1],s:h.src}:null}catch(e){return null}};
+    const days=[0,1,2].map(k=>{const d=addDays(today0(),k);return{d:ymd(d),h:hj(d),m:getMask(d)|getEx(d),p:dayPrayers(d).map(x=>({n:x.name,ar:arOf(x),s:+x.start,a:x.adhan?+x.adhan:0,j:x.jam?+x.jam:0,jl:x.name==="Jumu'ah"?'Khutbah':"Jamā'ah"}))}});
     let foot='';try{const C=qzCalc();if(C.rt)foot='Qaḍā '+pctTxt(C.pct)+'% made up · finish '+monthYear(finishDate(C.rt,qzPace()))}catch(e){}
     try{const h=hijriOf(today0());if(h)foot=(foot?foot+' · ':'')+hFmt(h)}catch(e){}
     await AP.widget({data:{days,masjid:S.board?(S.bname||''):'',foot}});
@@ -2843,7 +2848,7 @@ async function jmRefresh(force){
       JM.at=Date.now();JM.ok=true;JM.err='';
       try{localStorage.setItem('salah_hijri',JSON.stringify({at:JM.at,recs:JM.recs}))}catch(e){}
     }catch(e){JM.err='Couldn’t reach Jamiatul Ulama’s calendar just now.'}
-    finally{jmBusy=null;try{renderHijriAll()}catch(e){}}
+    finally{jmBusy=null;try{renderHijriAll()}catch(e){}try{pushWidget()}catch(e){}} /* a new Jamiat date reaches the home-screen widget too */
   })();
   return jmBusy;
 }
