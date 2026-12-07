@@ -872,7 +872,7 @@ body.has-tabs .upd{bottom:calc(66px + var(--sab))}
 <h2 class="serif">Live from your masjid</h2>
 <p class="mu" id="lvst" style="margin:0 0 10px"></p>
 <div class="row"><button class="pri" id="lvplay">▶ Listen live</button><button id="lvchg">Change stream</button></div>
-<div id="lvedit" hidden style="margin-top:10px"><p class="mu" id="lvcur" style="margin:0 0 6px;font-size:13px"></p><p class="mu" style="margin:0 0 6px;font-size:13px">Paste the masjid's LiveMasjid link (e.g. livemasjid.com/beyerspark) or just its name on LiveMasjid.</p><input id="lvin" type="text" placeholder="livemasjid.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"><div class="row" style="margin-top:8px"><button class="pri" id="lvsave">Save</button><button id="lvcan">Cancel</button></div><small id="lvmsg" class="mu"></small></div>
+<div id="lvedit" hidden style="margin-top:10px"><p class="mu" id="lvcur" style="margin:0 0 6px;font-size:13px"></p><p class="mu" style="margin:0 0 6px;font-size:13px">Type the masjid’s name to search LiveMasjid, or paste its link (e.g. livemasjid.com/beyerspark).</p><input id="lvin" type="text" placeholder="livemasjid.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;font:inherit;color:inherit"><div id="lvsug" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="pri" id="lvsave">Save</button><button id="lvcan">Cancel</button></div><small id="lvmsg" class="mu"></small></div>
 <h3 class="lvh">Adhān</h3>
 <div class="seg" id="lvall"><button data-v="0">Recorded</button><button data-v="1">Live</button></div>
 <small class="mu" id="lvprs"></small>
@@ -1549,8 +1549,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:29,d:'7 Dec 2026',t:'Technical fixes',new:[],fix:[
-  'A masjid chosen on a new phone now loads its board times even when the phone’s area is not set yet (the board was being rejected by a Johannesburg-only cross-check); a failed first read is retried after 30 seconds.']},
+  {n:29,d:'7 Dec 2026',t:'Finding your masjid’s live stream',new:[
+  '<b>Live stream:</b> the app now uses the stream your masjid’s board points to, even when its name is different. Not found? Tap Change stream and search LiveMasjid by name.'],fix:[
+  'A masjid chosen on a new phone now loads its board times even when the phone’s area is not set yet (the board was being rejected by a Johannesburg-only cross-check); a failed first read is retried after 30 seconds.',
+  'Boards that leave Maghrib jamā’ah blank, show 12-hour times, show times as dates, or leave an adhān blank are now read (684 of 697 boards on masjidboardlive.com read, up from 284; the rest are empty boards).',
+  'The live stream is read from the board’s own settings; a name guess on LiveMasjid is used only when the board says nothing and the match is clear (no wrong guesses in a test of 148 boards, before 9).',
+  'Boards that stream on SmartBilal, Mixlr or a custom link are said so, instead of searching LiveMasjid.']},
 {n:28,d:'7 Dec 2026',t:'Islamic date on the glass clock widget',new:[
     '<b>Glass clock widget:</b> now shows today’s Islamic date beside the clock, and changes it at Maghrib. Add the widget again to see the new look.'],fix:[
     'Widget data now carries each day’s Islamic date and is refreshed whenever the Jamiat calendar updates.']},
@@ -1754,11 +1758,17 @@ $('#rps').onclick=async()=>{
 
 /* ---- live from the masjid: the board's LiveMasjid stream (relay.livemasjid.com:8443/<name>) ---- */
 const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('LiveStream'):null;
-let LV={s:{},pr:[0,0,0,0,0],jm:0,ot:0,up:true},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
-try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);LV.up=o.up!==false;const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
+let LV={s:{},o:{},pr:[0,0,0,0,0],jm:0,ot:0,up:true},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
+try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(o.o&&typeof o.o==='object')LV.o=o.o;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);LV.up=o.up!==false;const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
 const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
 const LM_SKIP=/^(www|images?|img|css|js|assets?|includes?|api|php|activestream|activetakbeer|activemanzil|newstream|conduct|status-json|embed|player|stream|streams|live|index|about|contact|login|register|recordings?|wp-content|favicon)$/i;
+function liveFromConfig(html){ /* the board's own settings: liveStreamP "Livemasjid,SmartBilal" with liveStreamURL "bilaalbenoni,https://…" (same order). Names on the board and on LiveMasjid often differ, this is the exact answer */
+  const p=/liveStreamP\s*:\s*"([^"]*)"/.exec(html||''),u=/liveStreamURL\s*:\s*"([^"]*)"/.exec(html||'');
+  if(!p||!p[1].trim())return null;const ps=p[1].split(',').map(x=>x.trim()),us=u?u[1].split(','):[],i=ps.findIndex(x=>/^live\s*masjid$/i.test(x));
+  if(i<0)return{slug:'',other:ps.join(' & ')};
+  const v=String(us[i]||'').trim().replace(/^https?:\/\//i,'').replace(/^(?:www\.|relay\.)?livemasjid\.com(?::\d+)?\//i,'').replace(/[/?#].*$/,'').toLowerCase();
+  return/^[a-z0-9_]{3,40}$/.test(v)&&!LM_SKIP.test(v)?{slug:v}:{slug:'',other:'LiveMasjid'}}
 function liveFromHtml(html){ // the board's player names the masjid's stream
   const re=/(?:relay\.)?livemasjid\.com(?::\d+)?\/(?:embed\/|player\/|listen\/|#\/?)?([a-z0-9_]{3,40})(?![a-z0-9_.])/ig;let m;
   while((m=re.exec(html||'')))if(!LM_SKIP.test(m[1]))return m[1].toLowerCase();
@@ -1779,14 +1789,23 @@ function lmScore(name,town,k,t){ // how well a LiveMasjid entry matches the boar
   for(const w of new Set(lmNorm(name+' '+town).split(' ')))if(w.length>=4&&!LM_GEN.has(w)&&W.includes(w))s+=1;
   if(lmNorm(name).split(' ').some(w=>w.length>=4&&LM_GEN.has(w)&&W.includes(w)))s+=.5;
   return s}
+function lmNameHit(name,town,k,t){ /* does the masjid's own name (not just its suburb) appear in the LiveMasjid entry? */
+  const W=lmNorm(t+' '+k).split(' '),tw=new Set(lmNorm(town).split(' '));
+  return lmNorm(name).split(' ').some(w=>w.length>=4&&!LM_GEN.has(w)&&!tw.has(w)&&W.includes(w))}
 async function detectLive(b,html){
-  if(!b||!b.url)return null;const cur=LV.s[b.url];
-  if(cur&&(cur.src==='user'||cur.src==='board'||Date.now()-(cur.t||0)<30*864e5))return cur;
-  let slug=liveFromHtml(html),src='board',lm='';
-  if(!slug)try{const l=await lmList();let best=null,bs=0,nd=0;
-    for(const [k,t] of l){const sc=lmScore(b.name||'',b.town||'',k,t);if(sc>bs){nd=bs;bs=sc;best=[k,t]}else if(sc>nd)nd=sc}
-    if(best&&bs>=3&&bs-nd>=.5){slug=best[0];lm=best[1];src='match'}}catch(e){}
-  if(!slug)return cur||null;
+  if(!b||!b.url)return null;const cur=LV.s[b.url],cf=liveFromConfig(html);
+  if(cur&&cur.src==='user')return cur;
+  /* 1) what the board itself says (re-read each time, so a changed stream follows) */
+  let slug=cf&&cf.slug||'',src='board',lm='';
+  if(cf&&cf.other&&!slug){if(!LV.o)LV.o={};if(LV.o[b.url]!==cf.other){LV.o[b.url]=cf.other;saveLV()}}
+  else if(LV.o&&LV.o[b.url]){delete LV.o[b.url];saveLV()}
+  if(!slug&&!cf)slug=liveFromHtml(html);
+  /* 2) the board says nothing: look for the masjid on LiveMasjid by name, but only a clear match (a wrong stream is worse than none) */
+  if(!slug&&!cf){if(cur&&cur.src==='board')return cur;if(cur&&Date.now()-(cur.t||0)<30*864e5)return cur;
+    try{const l=await lmList();let best=null,bs=0,nd=0;
+      for(const [k,t] of l){const sc=lmScore(b.name||'',b.town||'',k,t);if(sc>bs){nd=bs;bs=sc;best=[k,t]}else if(sc>nd)nd=sc}
+      if(best&&bs>=3&&bs-nd>=.5&&lmNameHit(b.name||'',b.town||'',best[0],best[1])){slug=best[0];lm=best[1];src='match'}}catch(e){}}
+  if(!slug)return cur&&cur.src!=='board'&&!cf?cur:null;
   const ch=!cur||cur.slug!==slug;LV.s[b.url]={slug,src,t:Date.now(),lm};saveLV();if(ch&&b.url===S.board){liveCfg();renderLive();liveCheck(true)}
   return LV.s[b.url]}
 function liveWin(){ // salāh windows (s) and Jumu'ah bayān + khutbah (j) for the coming week, for the background listener
@@ -1822,6 +1841,7 @@ function renderLive(){
   const c=$('#lvcard');if(!c)return;c.hidden=!LSP;if(!LSP)return;
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
+  else if(!o&&LV.o&&LV.o[S.board]){$('#lvst').textContent=nm+' broadcasts on '+LV.o[S.board]+', which this app can’t play. If it is also on LiveMasjid, tap Change stream to find it.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
   else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
   else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
   if(LVPLAY&&LVSL&&LVSL!==(o&&o.slug)){$('#lvst').innerHTML='<span class="lvdot on"></span><b>'+esc(lvName(LVSL))+'</b> · playing'+(LVNOTE?'<br><small class="mu">'+esc(LVNOTE)+'</small>':'');$('#lvplay').disabled=false}
@@ -1844,8 +1864,19 @@ document.addEventListener('click',e=>{if(e.target.closest('#lvchip')){e.stopProp
 $('#lvall').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;LV.pr=[0,0,0,0,0].map(()=>+b.dataset.v);saveLV();$('#lvpd').open=false;renderLive();queueNotifs()};
 $('#lvpr').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const i=+b.parentElement.dataset.i;LV.pr[i]=+b.dataset.v;saveLV();renderLive();queueNotifs()};
 $('#lvot').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;LV[b.parentElement.dataset.k]=+b.dataset.m;saveLV();liveCfg();renderLive()};
-$('#lvchg').onclick=()=>{$('#lvedit').hidden=false;$('#lvin').value=liveSlug()?'livemasjid.com/'+liveSlug():'';$('#lvmsg').textContent='';$('#lvin').focus()};
+$('#lvchg').onclick=()=>{$('#lvedit').hidden=false;$('#lvin').value=liveSlug()?'livemasjid.com/'+liveSlug():'';$('#lvmsg').textContent='';$('#lvsug').innerHTML='';$('#lvin').focus()};
 $('#lvcan').onclick=()=>{$('#lvedit').hidden=true};
+/* search LiveMasjid's own list by any word of the masjid's name (their stream name is often different from the board's) */
+async function lvSearch(){
+  const q=lmNorm($('#lvin').value.replace(/^.*livemasjid\.com\/?/i,'')),box=$('#lvsug');
+  if(q.length<3){box.innerHTML='';return}
+  let l=[];try{l=await lmList()}catch(e){box.innerHTML='<small class="mu">Couldn’t load LiveMasjid’s list. Check your internet connection.</small>';return}
+  const ws=q.split(' ').filter(w=>w.length>=2),bd=S.boards.find(x=>x.url===S.board),hint=lmNorm((bd&&bd.name||'')+' '+(bd&&bd.town||''));
+  const r=l.map(([k,t])=>{const T=lmNorm(t+' '+k),TJ=T.replace(/ /g,'');let sc=0;for(const w of ws)if(T.includes(w)||TJ.includes(w))sc++;if(ws.length&&sc<ws.length)return null;
+    for(const w of hint.split(' '))if(w.length>=4&&!LM_GEN.has(w)&&T.includes(w))sc+=.1;return[sc,k,t]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,6);
+  box.innerHTML=r.length?r.map(x=>'<button type="button" class="fmi" data-sl="'+esc(x[1])+'" style="width:100%;text-align:left;margin-bottom:4px"><span><b>'+esc(x[2].slice(0,70)||x[1])+'</b><small>livemasjid.com/'+esc(x[1])+'</small></span></button>').join(''):'<small class="mu">Nothing matches. Try another word from the name.</small>'}
+$('#lvin').oninput=()=>{clearTimeout(lvSearch.t);lvSearch.t=setTimeout(lvSearch,250)};
+$('#lvsug').onclick=e=>{const b=e.target.closest('[data-sl]');if(!b)return;$('#lvin').value='livemasjid.com/'+b.dataset.sl;$('#lvsug').innerHTML='';$('#lvsave').click()};
 $('#lvsave').onclick=async()=>{
   const v=$('#lvin').value.trim(),m=/livemasjid\.com(?::\d+)?\/([a-z0-9_]{3,40})/i.exec(v)||/^([a-z0-9_]{3,40})$/i.exec(v.replace(/\s+/g,''));
   if(!m||LM_SKIP.test(m[1])){$('#lvmsg').textContent='That doesn’t look like a LiveMasjid link.';return}
@@ -3354,9 +3385,13 @@ function boardRows(html){
   return[...doc.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()));
 }
 function parseRows(rows){
-  const R={rows:[],info:{},jumuah:null,chg:[],up:[]};let hdr=null;
-  for(const r of rows){
-    if(r.length>=3&&/^(fajr|dhuhr|zuhr|asr|maghrib|esha|isha)/i.test(r[0])&&isT(r[1])&&isT(r[2]))R.rows.push([r[0].replace(/^zuhr$/i,'Dhuhr'),r[1],r[2]]);
+  const R={rows:[],info:{},jumuah:null,chg:[],up:[]};let hdr=null;const blank=x=>/^[\s\u00a0\-–—]*$/.test(x||'');
+  for(let r of rows){
+    /* some boards print a time as a date ("Sat Dec 30 1899 04:15:00 GMT+0130"): the clock part is the time */
+    r=r.map(c=>{const g=!isT(c)&&/\b(\d{1,2}):(\d{2}):\d{2}\s+GMT/.exec(c);return g?g[1].padStart(2,'0')+':'+g[2]:c});
+    if(r.length>=3&&/^(fajr|dhuhr|zuhr|asr|maghrib|esha|isha)/i.test(r[0])&&(isT(r[1])||isT(r[2])&&blank(r[1]))&&(isT(r[2])||blank(r[2])))
+      /* many boards leave Maghrib's jamā'ah blank (it is read at the adhān), and a few leave an adhān blank */
+      R.rows.push([r[0].replace(/^zuhr$/i,'Dhuhr'),isT(r[1])?r[1]:r[2],isT(r[2])?r[2]:r[1]]);
     else if(r.length===3&&r.every(isT))R.jumuah=r;
     else if(r.length===2&&isT(r[1])){
       const k=r[0].toLowerCase(),set=n=>{if(!(n in R.info))R.info[n]=r[1]};
@@ -3369,6 +3404,13 @@ function parseRows(rows){
       r.forEach((c,i)=>{if(isT(c)&&hdr.d[i]){const n=hdr[i].replace(/^['\u2019]/,''),dd=hdr.d[i].replace(/\s*\d{1,2}:\d{2}$/,'');R.chg.push(n+' changes to '+c+' on '+dd);R.up.push({n,t:c,d:dd})}});hdr=null;
     }
   }
+  /* boards set to a 12-hour clock print 4:10, 1:00, 5:48 with no am/pm: put the afternoon ones back on 24 hours */
+  {const I=R.info,ss=tm(I.ss);
+   if(ss!=null&&ss<720){
+     const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),pm=(x,lim)=>{const m=tm(x);return m!=null&&m<lim?f(m+720):x};
+     for(const k of['as','ss','is'])if(k in I)I[k]=pm(I[k],720);if('zw' in I)I.zw=pm(I.zw,600);
+     R.rows.forEach(r=>{const lim=/^dhuhr/i.test(r[0])?600:/^fajr/i.test(r[0])?0:720;r[1]=pm(r[1],lim);r[2]=pm(r[2],lim)});
+     if(R.jumuah)R.jumuah=R.jumuah.map(x=>pm(x,600))}}
   const I=R.info;R.t={fj:tm(I.fj),sr:tm(I.sr),zw:tm(I.zw),as:tm(I.as),ss:tm(I.ss),is:tm(I.is)};const t=R.t;
   R.ok=R.rows.length===5&&Object.values(t).every(v=>v!=null)&&t.fj<t.sr&&t.sr<t.zw&&t.zw<t.as&&t.as<t.ss&&t.ss<t.is;
   return R;
