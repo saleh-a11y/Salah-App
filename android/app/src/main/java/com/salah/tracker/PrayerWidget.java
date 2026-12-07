@@ -38,6 +38,8 @@ public abstract class PrayerWidget extends AppWidgetProvider {
             boolean big = k == WidgetLarge.class;
             for (int id : ids) m.updateAppWidget(id, build(c, big));
         }
+        int[] gids = m.getAppWidgetIds(new ComponentName(c, WidgetGlass.class));
+        for (int id : gids) m.updateAppWidget(id, WidgetGlass.build(c));
         scheduleNext(c);
     }
 
@@ -108,6 +110,8 @@ public abstract class PrayerWidget extends AppWidgetProvider {
         if (am == null) return;
         PendingIntent pi = PendingIntent.getBroadcast(c, 4, new Intent(c, WidgetSmall.class).setAction(ACTION_REFRESH), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long at = nx == null ? System.currentTimeMillis() + 3600_000L : when(nx[0]) + 60_000L;
+        JSONObject[] st = WidgetGlass.nextStart(data(c), System.currentTimeMillis());
+        if (st != null) at = Math.min(at, WidgetGlass.start(st[0]) + 2_000L); // glass widget moves on right as a prayer starts
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi); else am.set(AlarmManager.RTC, at, pi);
     }
 }

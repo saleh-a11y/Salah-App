@@ -60,6 +60,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="com.salah.tracker.WIDGET_REFRESH" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
         </receiver>
+        <receiver android:name=".WidgetGlass" android:exported="false" android:label="Glass clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="com.salah.tracker.WIDGET_REFRESH" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_glass_info" />
+        </receiver>
         <receiver android:name=".Ticks" android:exported="false" />
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".LiveService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
