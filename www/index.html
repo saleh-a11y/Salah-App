@@ -1549,7 +1549,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:30,d:'8 Dec 2026',t:'Technical fixes',new:[],fix:[
+  {n:31,d:'8 Dec 2026',t:'Live stream finds your masjid',new:[
+  '<b>Live stream:</b> if your masjid’s board doesn’t name its stream, the app now finds it on the LiveMasjid map by where the masjid is. Change stream also lists the streams closest to your masjid.'],fix:[
+  'LiveMasjid’s map feed (pins) is used to match a masjid to its stream when the board names none: a stream pinned within 100 m that is clearly the one, or the only name match within 150 m.',
+  'Streams found this way are marked “found automatically” on the live card.']},
+{n:30,d:'8 Dec 2026',t:'Technical fixes',new:[],fix:[
   'Masjid boards (for example Cape Town in summer) were rejected by the check against calculated times because Fajr, Isha or Asr follow the masjid’s own method; only sunrise and sunset are now compared, with a wide margin.']},
 {n:29,d:'7 Dec 2026',t:'Finding your masjid’s live stream',new:[
   '<b>Live stream:</b> the app now uses the stream your masjid’s board points to, even when its name is different. Not found? Tap Change stream and search LiveMasjid by name.'],fix:[
@@ -1791,6 +1795,21 @@ function lmScore(name,town,k,t){ // how well a LiveMasjid entry matches the boar
   for(const w of new Set(lmNorm(name+' '+town).split(' ')))if(w.length>=4&&!LM_GEN.has(w)&&W.includes(w))s+=1;
   if(lmNorm(name).split(' ').some(w=>w.length>=4&&LM_GEN.has(w)&&W.includes(w)))s+=.5;
   return s}
+async function lmMap(){ /* LiveMasjid's map feed: every stream with its pin and whether it is on air, kept a week */
+  let c=null;try{c=JSON.parse(localStorage.getItem('salah_lmmap'))}catch(e){}
+  if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.l)&&c.l.length)return c.l;
+  const doc=new DOMParser().parseFromString(await httpGet('https://www.livemasjid.com/api/getMapContent.php'),'text/xml'),l=[];
+  doc.querySelectorAll('marker').forEach(m=>{const k=(m.getAttribute('name')||'').toLowerCase(),la=parseFloat(m.getAttribute('lat')),lo=parseFloat(m.getAttribute('lng'));
+    if(/^[a-z0-9_]{3,40}$/.test(k)&&!LM_SKIP.test(k)&&isFinite(la)&&isFinite(lo)&&(la||lo))l.push([k,la,lo,(m.getAttribute('address')||'').slice(0,120)])});
+  if(l.length)try{localStorage.setItem('salah_lmmap',JSON.stringify({t:Date.now(),l}))}catch(e){}
+  return l}
+const lmKm=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
+function lmByPin(name,town,lat,lon,map,list){ /* the stream pinned at the masjid's own spot, when it is clearly the one */
+  if(lat==null||lon==null)return null;const d=map.map(m=>[lmKm(lat,lon,m[1],m[2]),m[0]]).filter(x=>x[0]<=.25).sort((a,b)=>a[0]-b[0]);if(!d.length)return null;
+  const txt=k=>(list.find(x=>x[0]===k)||[k,''])[1],hits=d.filter(x=>lmNameHit(name,town,x[1],txt(x[1])));
+  if(hits.length===1)return hits[0][1];
+  if(d[0][0]<=.1&&(!d[1]||d[1][0]>=Math.max(.08,d[0][0]*1.8)))return d[0][1];
+  return null}
 function lmNameHit(name,town,k,t){ /* does the masjid's own name (not just its suburb) appear in the LiveMasjid entry? */
   const W=lmNorm(t+' '+k).split(' '),tw=new Set(lmNorm(town).split(' '));
   return lmNorm(name).split(' ').some(w=>w.length>=4&&!LM_GEN.has(w)&&!tw.has(w)&&W.includes(w))}
@@ -1804,7 +1823,9 @@ async function detectLive(b,html){
   if(!slug&&!cf)slug=liveFromHtml(html);
   /* 2) the board says nothing: look for the masjid on LiveMasjid by name, but only a clear match (a wrong stream is worse than none) */
   if(!slug&&!cf){if(cur&&cur.src==='board')return cur;if(cur&&Date.now()-(cur.t||0)<30*864e5)return cur;
-    try{const l=await lmList();let best=null,bs=0,nd=0;
+    try{const l=await lmList(),bm=boardMeta(html||''),pin=lmByPin(b.name||bm.name||'',b.town||bm.town||'',b.lat!=null?b.lat:bm.lat,b.lon!=null?b.lon:bm.lon,await lmMap(),l);
+      if(pin){slug=pin;lm=(l.find(x=>x[0]===pin)||[0,''])[1];src='match'}}catch(e){}
+    if(!slug)try{const l=await lmList();let best=null,bs=0,nd=0;
       for(const [k,t] of l){const sc=lmScore(b.name||'',b.town||'',k,t);if(sc>bs){nd=bs;bs=sc;best=[k,t]}else if(sc>nd)nd=sc}
       if(best&&bs>=3&&bs-nd>=.5&&lmNameHit(b.name||'',b.town||'',best[0],best[1])){slug=best[0];lm=best[1];src='match'}}catch(e){}}
   if(!slug)return cur&&cur.src!=='board'&&!cf?cur:null;
@@ -1845,7 +1866,7 @@ function renderLive(){
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o&&LV.o&&LV.o[S.board]){$('#lvst').textContent=nm+' broadcasts on '+LV.o[S.board]+', which this app can’t play. If it is also on LiveMasjid, tap Change stream to find it.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
   else if(!o){$('#lvst').textContent='Looking for '+nm+' on LiveMasjid… If it isn’t found, tap Change stream.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
-  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
+  else{$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+esc(nm)+'</b> · '+(o.src==='match'?' <small class="mu">(found automatically)</small> · ':'')+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');$('#lvplay').disabled=false;$('#lvchg').hidden=false}
   if(LVPLAY&&LVSL&&LVSL!==(o&&o.slug)){$('#lvst').innerHTML='<span class="lvdot on"></span><b>'+esc(lvName(LVSL))+'</b> · playing'+(LVNOTE?'<br><small class="mu">'+esc(LVNOTE)+'</small>':'');$('#lvplay').disabled=false}
   try{$('#lvcur').textContent=o?'Now: livemasjid.com/'+o.slug+(o.lm?' ('+o.lm.slice(0,60)+')':''):''}catch(e){}
   try{$('#lvtrow').hidden=!(o&&isMain())}catch(e){}
@@ -1866,12 +1887,16 @@ document.addEventListener('click',e=>{if(e.target.closest('#lvchip')){e.stopProp
 $('#lvall').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;LV.pr=[0,0,0,0,0].map(()=>+b.dataset.v);saveLV();$('#lvpd').open=false;renderLive();queueNotifs()};
 $('#lvpr').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const i=+b.parentElement.dataset.i;LV.pr[i]=+b.dataset.v;saveLV();renderLive();queueNotifs()};
 $('#lvot').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;LV[b.parentElement.dataset.k]=+b.dataset.m;saveLV();liveCfg();renderLive()};
-$('#lvchg').onclick=()=>{$('#lvedit').hidden=false;$('#lvin').value=liveSlug()?'livemasjid.com/'+liveSlug():'';$('#lvmsg').textContent='';$('#lvsug').innerHTML='';$('#lvin').focus()};
+$('#lvchg').onclick=()=>{$('#lvedit').hidden=false;$('#lvin').value=liveSlug()?'livemasjid.com/'+liveSlug():'';$('#lvmsg').textContent='';$('#lvsug').innerHTML='';$('#lvin').value='';lvSearch();$('#lvin').focus()};
 $('#lvcan').onclick=()=>{$('#lvedit').hidden=true};
 /* search LiveMasjid's own list by any word of the masjid's name (their stream name is often different from the board's) */
 async function lvSearch(){
   const q=lmNorm($('#lvin').value.replace(/^.*livemasjid\.com\/?/i,'')),box=$('#lvsug');
-  if(q.length<3){box.innerHTML='';return}
+  if(q.length<3){ /* nothing typed: show the streams pinned closest to this masjid */
+    const bd=S.boards.find(x=>x.url===S.board);if(!bd||bd.lat==null){box.innerHTML='';return}
+    try{const [m,l]=await Promise.all([lmMap(),lmList()]),r=m.map(x=>[lmKm(bd.lat,bd.lon,x[1],x[2]),x[0]]).filter(x=>x[0]<=4).sort((a,b)=>a[0]-b[0]).slice(0,6);
+      box.innerHTML=r.length?'<small class="mu">Streams near '+esc(bd.name||'this masjid')+':</small>'+r.map(([d,k])=>{const t=(l.find(x=>x[0]===k)||[0,k])[1];return'<button type="button" class="fmi" data-sl="'+esc(k)+'" style="width:100%;text-align:left;margin:4px 0"><span><b>'+esc((t||k).slice(0,70))+'</b><small>'+(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km')+' away · livemasjid.com/'+esc(k)+'</small></span></button>'}).join(''):''}catch(e){box.innerHTML=''}
+    return}
   let l=[];try{l=await lmList()}catch(e){box.innerHTML='<small class="mu">Couldn’t load LiveMasjid’s list. Check your internet connection.</small>';return}
   const ws=q.split(' ').filter(w=>w.length>=2),bd=S.boards.find(x=>x.url===S.board),hint=lmNorm((bd&&bd.name||'')+' '+(bd&&bd.town||''));
   const r=l.map(([k,t])=>{const T=lmNorm(t+' '+k),TJ=T.replace(/ /g,'');let sc=0;for(const w of ws)if(T.includes(w)||TJ.includes(w))sc++;if(ws.length&&sc<ws.length)return null;
