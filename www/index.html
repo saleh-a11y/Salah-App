@@ -1800,7 +1800,7 @@ async function lmMap(){ /* LiveMasjid's map feed: every stream with its pin and 
   if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.l)&&c.l.length)return c.l;
   const doc=new DOMParser().parseFromString(await httpGet('https://www.livemasjid.com/api/getMapContent.php'),'text/xml'),l=[];
   doc.querySelectorAll('marker').forEach(m=>{const k=(m.getAttribute('name')||'').toLowerCase(),la=parseFloat(m.getAttribute('lat')),lo=parseFloat(m.getAttribute('lng'));
-    if(/^[a-z0-9_]{3,40}$/.test(k)&&!LM_SKIP.test(k)&&isFinite(la)&&isFinite(lo)&&(la||lo))l.push([k,la,lo,(m.getAttribute('address')||'').slice(0,120)])});
+    if(/^[a-z0-9_]{3,40}$/.test(k)&&!LM_SKIP.test(k)&&isFinite(la)&&isFinite(lo)&&(la||lo))l.push([k,la,lo,(m.getAttribute('address')||'').slice(0,120),m.getAttribute('type')||''])});
   if(l.length)try{localStorage.setItem('salah_lmmap',JSON.stringify({t:Date.now(),l}))}catch(e){}
   return l}
 const lmKm=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
@@ -1890,7 +1890,7 @@ const LVNEAR={};let lvNo={};try{lvNo=JSON.parse(localStorage.getItem('salah_lvno
 async function lvGuess(){const u=S.board,bd=S.boards.find(x=>x.url===u);if(!bd||LVNEAR[u]!==undefined)return;LVNEAR[u]=null;
   try{const [m,l]=await Promise.all([lmMap(),lmList()]),used=new Set([...LM_TAKEN,...Object.values(LV.s).map(x=>x&&x.slug)]),no=new Set(lvNo[u]||[]);
     if(bd.lat==null){LVNEAR[u]={};return renderLive()}
-    const c=m.filter(x=>!used.has(x[0])&&!no.has(x[0])).map(x=>[lmKm(bd.lat,bd.lon,x[1],x[2]),x[0]]).filter(x=>x[0]<=1.5).sort((a,b)=>a[0]-b[0])[0];
+    const c=m.filter(x=>!used.has(x[0])&&!no.has(x[0])&&x[4]!=='Aalim').map(x=>[lmKm(bd.lat,bd.lon,x[1],x[2]),x[0]]).filter(x=>x[0]<=1.5).sort((a,b)=>a[0]-b[0])[0];
     LVNEAR[u]=c?{k:c[1],d:c[0],t:((l.find(x=>x[0]===c[1])||[0,''])[1]||c[1]).replace(/\s*\b(offline|online|live)$/i,'').slice(0,70)}:{}}catch(e){LVNEAR[u]=undefined;return}
   if(S.board===u)renderLive()}
 document.addEventListener('click',async e=>{
