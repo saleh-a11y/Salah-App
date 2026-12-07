@@ -1549,7 +1549,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
-  {n:29,d:'7 Dec 2026',t:'Finding your masjid’s live stream',new:[
+  {n:30,d:'8 Dec 2026',t:'Technical fixes',new:[],fix:[
+  'Masjid boards (for example Cape Town in summer) were rejected by the check against calculated times because Fajr, Isha or Asr follow the masjid’s own method; only sunrise and sunset are now compared, with a wide margin.']},
+{n:29,d:'7 Dec 2026',t:'Finding your masjid’s live stream',new:[
   '<b>Live stream:</b> the app now uses the stream your masjid’s board points to, even when its name is different. Not found? Tap Change stream and search LiveMasjid by name.'],fix:[
   'A masjid chosen on a new phone now loads its board times even when the phone’s area is not set yet (the board was being rejected by a Johannesburg-only cross-check); a failed first read is retried after 30 seconds.',
   'Boards that leave Maghrib jamā’ah blank, show 12-hour times, show times as dates, or leave an adhān blank are now read (684 of 697 boards on masjidboardlive.com read, up from 284; the rest are empty boards).',
@@ -3469,7 +3471,7 @@ async function pullBoard(){
     /* the calculated times are only a cross-check when we know where the masjid is (its own map pin, or a city picked on purpose);
        on a new phone the area is still a guess (GPS off, or Johannesburg), which wrongly threw away every board outside Johannesburg */
     const exact=S.loc==='board'&&S.blat!=null||S.loc==='gps'&&S.glat!=null&&be&&be.lat!=null&&kmBetween(S.glat,S.glon,be.lat,be.lon)<30;
-    if(!R.ok||exact&&['fj','sr','zw','as','ss','is'].some(k=>Math.abs(R.t[k]-c[k])>20))throw new Error('unreadable');
+    if(!R.ok||exact&&['sr','ss'].some(k=>Math.abs(R.t[k]-c[k])>120) /* only a gross-mistake check: sunrise and sunset. Fajr, Isha and Asr depend on each masjid's own angle and Asr method, and a masjid's map pin can be a little off */)throw new Error('unreadable');
     applyBoard(R);
   }catch(e){
     if(!MASJID.rows.length&&!pullBoard.retried){pullBoard.retried=1;setTimeout(()=>{pulled=0;pullBoard()},30000)}
