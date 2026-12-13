@@ -39,10 +39,11 @@ in the same commit as the change:
 
 ## Weekly check-in (user count)
 
-- Silent, by the user's choice: no switch and no mention in the app or in What's new. `checkIn()` runs 15 s after
-  start, at most once a week or when the version changes, and only if the build has the reports key.
+- Silent, by the user's choice: no switch and no mention in the app or in What's new. `checkIn()` runs 4 s after
+  start and when the app comes back to the front, at most once a day (again when the version or setup state changes), and only if the build has the reports key.
+  It also counts people who haven't finished setup (body line "Setup: done / not finished").
 - Each install keeps one **closed** issue in `salah-reports` titled `User XXXX-XXXX` (random code) with label `users`;
-  the body is just version, phone brand, Android version, first seen and last seen. Closed so open issues stay real problems.
+  the body is just version, phone brand, Android version, setup state, first seen and last seen. Closed so open issues stay real problems.
 - How many users: `gh api "repos/saleh-a11y/salah-reports/issues?labels=users&state=all&per_page=100" -q length`;
   active = "Last seen" within the past 2 weeks.
 

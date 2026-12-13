@@ -1549,6 +1549,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:32,d:'13 Dec 2026',t:'Technical fixes',new:[],fix:[
+  'The silent user count now updates once a day (was weekly), starts 4 seconds after opening and again when the app comes back to the front, and also counts people who opened the app but have not finished setup (the issue body says “Setup: done / not finished”).']},
   {n:31,d:'8 Dec 2026',t:'Live stream finds your masjid',new:[
   '<b>Live stream:</b> if your masjid’s board doesn’t name its stream, the app now finds it on the LiveMasjid map by where the masjid is. If it still can’t tell, it asks you: tap Yes if the stream it suggests is your masjid’s.'],fix:[
   'LiveMasjid’s map feed (pins) is used to match a masjid to its stream when the board names none: a stream pinned within 100 m that is clearly the one, or the only name match within 150 m.',
@@ -1728,12 +1730,13 @@ $('#rpd').onchange=rpPreview;
 /* ---- anonymous weekly check-in: a random code, the app version and the phone brand, kept as one closed
    issue per person (label "users") in the private reports box, so the owner can see how many people use the app ---- */
 async function checkIn(){
-  if(!RPKEY||!AP||!S.pub)return;
+  if(!RPKEY||!AP)return;
   const ver=/^\d+$/.test(BUILD)?'1.'+BUILD:'';if(!ver)return;
-  const last=+(lsGet('salah_ckat')||0);if(Date.now()-last<7*864e5&&lsGet('salah_ckv')===ver)return;
+  const day=ymd(today0()),setup=S.pub?'done':'not finished';
+  if(lsGet('salah_ckd')===day&&lsGet('salah_ckv')===ver&&lsGet('salah_cks')===setup)return; // at most once a day (again when the version or setup changes)
   let id=lsGet('salah_uid');if(!id){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>a[b%a.length]).join('').replace(/^(.{4})/,'$1-');lsSet('salah_uid',id)}
   let st=null;try{st=await AP.status()}catch(e){}
-  const m=/Android ([\d.]+)/.exec(navigator.userAgent),first=lsGet('salah_ckfirst')||ymd(today0()),body=['App: Salah Tracker '+ver,'Phone: '+((st&&(st.brand||st.maker))||'unknown')+(m?' · Android '+m[1]:''),'First seen: '+first,'Last seen: '+ymd(today0())].join('\n');
+  const m=/Android ([\d.]+)/.exec(navigator.userAgent),first=lsGet('salah_ckfirst')||ymd(today0()),body=['App: Salah Tracker '+ver,'Phone: '+((st&&(st.brand||st.maker))||'unknown')+(m?' · Android '+m[1]:''),'Setup: '+setup,'First seen: '+first,'Last seen: '+day].join('\n');
   const H={Accept:'application/vnd.github+json',Authorization:'Bearer '+RPKEY,'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},U='https://api.github.com/repos/'+RPREPO+'/issues';
   try{let n=+(lsGet('salah_uiss')||0),r=null;
     if(n)r=await fetch(U+'/'+n,{method:'PATCH',headers:H,body:JSON.stringify({body})});
@@ -1741,7 +1744,7 @@ async function checkIn(){
       r=await fetch(U,{method:'POST',headers:H,body:JSON.stringify({title:'User '+id,body,labels:['users']})});
       if(r.status===201){const j=await r.json();n=j.number;lsSet('salah_uiss',String(n));lsSet('salah_ckfirst',first);
         await fetch(U+'/'+n,{method:'PATCH',headers:H,body:JSON.stringify({state:'closed',state_reason:'completed'})})}} // closed, so open issues stay real problems
-    if(r&&r.status<300){lsSet('salah_ckat',String(Date.now()));lsSet('salah_ckv',ver)}
+    if(r&&r.status<300){lsSet('salah_ckd',day);lsSet('salah_ckat',String(Date.now()));lsSet('salah_ckv',ver);lsSet('salah_cks',setup)}
   }catch(e){}}
 async function rpShare(t,why){ // no key, or the key stopped working: let the person send it another way
   try{if(SHP){$('#rpmsg').textContent=why;await SHP.share({text:t,dialogTitle:'Send your report'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
@@ -3821,8 +3824,8 @@ function boot(){
   stat('');checkUpdate(true);loadBoardCache();boot();takeTicks();if(lockOn())lockNow();pullBoard();renderNotif();queueNotifs();jmRefresh();checkBoardHijri();introEnd();newsInit();const dev=(()=>{const m=/Android [\d.]+;\s*([^;)]+?)(?: Build\/|;|\))/.exec(navigator.userAgent);return m?m[1]:''})(),wasDev=lsGet('salah_dev');if(dev)lsSet('salah_dev',dev);
 if(lsGet('salah_rready')){try{localStorage.removeItem('salah_rready')}catch(e){}if(AP)setTimeout(rOpen,1500)}
 else if(AP&&dev&&wasDev&&wasDev!==dev)setTimeout(rOpen,1800); // the app's data arrived on a new phone: phone permissions still need setting
-setTimeout(autoBackup,8000);setTimeout(checkIn,15000);setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){jmRefresh();checkBoardHijri();if(TAB==='more')try{renderAdhanCheck()}catch(e){}}});setInterval(()=>{if(!document.hidden)jmRefresh()},5*6e4);
+setTimeout(autoBackup,8000);setTimeout(checkIn,4000);setTimeout(healthCheck,2500);setTimeout(gpsRefresh,4000);liveCfg();renderLive();liveCheck(true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(checkIn,1500);jmRefresh();checkBoardHijri();if(TAB==='more')try{renderAdhanCheck()}catch(e){}}});setInterval(()=>{if(!document.hidden)jmRefresh()},5*6e4);
 })();
 </script>
 <div id="qrov" hidden style="position:fixed;inset:0;z-index:90;background:#efe8d8"></div>
