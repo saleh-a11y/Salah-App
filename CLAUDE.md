@@ -30,7 +30,10 @@ in the same commit as the change:
 ## Two editions
 
 - Two editions: public (`latest`) and master (owner only). Hidden features check `MASTER`. Share message always links the public app.
-- The build stamps `const EDITION` (matrix in `android-apk.yml`); an unstamped file counts as public. Same app id and signing key.
+- They are released separately: pushing `main` releases ONLY the master; pushing the `family` branch releases ONLY the public app.
+- **"Send it" = push to `main` (master only). Never push `family` unless the user clearly says to push to the family**, and show the
+  What's new text family will see first. To release to family: fast-forward `family` to `main`, then push it.
+- The build stamps `const EDITION` and checks it inside the finished APK before publishing; an unstamped file counts as public. Same app id and signing key.
 - A master-only feature gets a fix-only What's new entry, so family never see it.
 
 ## Report a problem
