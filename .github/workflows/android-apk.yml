@@ -14,6 +14,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Two editions from one code base: public (release "latest") and master (owner only, release "master").
+    strategy:
+      max-parallel: 1
+      matrix:
+        edition: [public, master]
     steps:
       - name: Check out code
         uses: actions/checkout@v5
@@ -73,6 +78,11 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode $N/; s/versionName \"[^\"]*\"/versionName \"1.$N\"/" android/app/build.gradle
           grep -nE "versionCode|versionName" android/app/build.gradle
 
+      - name: Stamp edition
+        run: |
+          sed -i "s/const EDITION='__EDITION__'/const EDITION='${{ matrix.edition }}'/" www/index.html
+          grep -q "const EDITION='${{ matrix.edition }}'" www/index.html
+
       - name: Sync Capacitor
         run: npx cap sync android
 
@@ -101,7 +111,7 @@ jobs:
         run: cp android/app/build/outputs/apk/debug/app-debug.apk SalahTracker.apk
 
       - name: Publish "preview" pre-release (test branches only; the app never updates from it)
-        if: github.ref == 'refs/heads/all-phases' || github.ref == 'refs/heads/widget-hijri'
+        if: matrix.edition == 'public' && (github.ref == 'refs/heads/all-phases' || github.ref == 'refs/heads/widget-hijri')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -114,7 +124,7 @@ jobs:
             --target "${GITHUB_SHA}" --prerelease --latest=false
 
       - name: Publish "latest" release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.edition == 'public'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -131,4 +141,22 @@ jobs:
           else
             gh release create latest SalahTracker.apk version.json \
               --title "latest" --notes "$NOTES" --target "${GITHUB_SHA}" --latest
+          fi
+
+      - name: Publish "master" release (owner only, never marked as the latest)
+        if: github.ref == 'refs/heads/main' && matrix.edition == 'master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo '{"build":${{ github.run_number }}}' > version.json
+          cat version.json
+          NOTES="Build ${{ github.run_number }}. Debug APK built from ${GITHUB_SHA} on ${GITHUB_REF_NAME}."
+          if gh release view master >/dev/null 2>&1; then
+            # APK first, version.json last (same reason as above)
+            gh release upload master SalahTracker.apk --clobber
+            gh release upload master version.json --clobber
+            gh release edit master --notes "$NOTES" --latest=false || true
+          else
+            gh release create master SalahTracker.apk version.json \
+              --title "master" --notes "$NOTES" --target "${GITHUB_SHA}" --latest=false
           fi

@@ -772,6 +772,7 @@ body.has-tabs .upd{bottom:calc(66px + var(--sab))}
 <div class="card wnew" id="wnew" hidden aria-live="polite"></div>
 <div class="card bchg" id="bchg" hidden aria-live="polite"></div>
 <div class="card yask" id="yask" hidden aria-live="polite"></div>
+<div class="seg" id="umsw" role="group" aria-label="Umrah mode" hidden style="margin:0 0 10px"></div>
 <div class="msw" id="msw" role="group" aria-label="Masjid"></div>
 <div class="card cd-card" id="cdcard" aria-live="polite"></div>
 <div class="card rm-card" id="rmcard" hidden></div>
@@ -1024,7 +1025,7 @@ const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(
 const doy=d=>Math.round((d-new Date(d.getFullYear(),0,1))/864e5);
 const pc=m=>[0,1,2,3,4].reduce((a,i)=>a+(m>>i&1),0);
 const fmt=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-const S={qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},yq:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],gd:'',hold:null,asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
+const S={um:'',qr:{p:{},k:0},rd:{},rn:{},pub:null,yrs:{},yl:{},yj:{},yx:{},yn:{},yo:{},yq:{},trv:0,ts:null,edit:false,q:[0,0,0,0,0,0],qt:5,ql:{},qz:null,qh:false,qe:[],qa:{},fz:null,boards:[],gd:'',hold:null,asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null},D=new Set();let V={y:0,m:0},sel=null,ref=null,T;
 
 /* storage: private account db when signed in, else this device */
 async function initStore(){
@@ -1173,16 +1174,19 @@ $('#ys').onchange=()=>{V.y=+$('#ys').value;clamp();renderCal()};
 const LAKE={url:'https://masjidboardlive.com/boards/?id=lakefield-ansaar',name:'Masjid-ul-Ansaar',town:'Lakefield',lat:-26.186925,lon:28.282288};
 const CITIES=[['jhb','Johannesburg',-26.2041,28.0473],['pta','Pretoria',-25.7479,28.2293],['dbn','Durban',-29.8587,31.0218],['cpt','Cape Town',-33.9249,18.4241],['gqb','Gqeberha (Port Elizabeth)',-33.9608,25.6022],['bfn','Bloemfontein',-29.0852,26.1596],['pmb','Pietermaritzburg',-29.6006,30.3794],['plk','Polokwane',-23.9045,29.4689],['mbo','Mbombela (Nelspruit)',-25.4753,30.9694],['ksd','Kimberley',-28.7282,24.7499]];
 let LAT=LAKE.lat,LON=LAKE.lon;const ANG=18;
+/* Umrah mode (master edition only): the two Harams, Umm al-Qura times worked out on the phone */
+const UM={mad:{n:'Madinah',m:'Masjid an-Nabawi',lat:24.4672,lon:39.6111},mak:{n:'Makkah',m:'Masjid al-Haram',lat:21.4225,lon:39.8262}};
+function umRamadan(d){try{return+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'}).formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)).find(x=>x.type==='month').value===9}catch(e){return false}}
 const hm=m=>{m=Math.round(((m%1440)+1440)%1440);return pad(Math.floor(m/60))+':'+pad(m%60)};
 let LIVE=null; /* today's exact times from the board, when it has been read */
-function sun(d){const c=sunCalc(d),L=LIVE;if(L&&L.date===ymd(d))for(const k in L.t)if(L.t[k]!=null)c[k]=L.t[k];return c}
+function sun(d){const c=sunCalc(d),L=LIVE;if(!S.um&&L&&L.date===ymd(d))for(const k in L.t)if(L.t[k]!=null)c[k]=L.t[k];return c}
 function sunCalc(d){
   const R=Math.PI/180,g=2*Math.PI/365*doy(d);
   const eq=229.18*(7.5e-5+1.868e-3*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
   const dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+9.07e-4*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
-  const noon=720-4*LON-eq-d.getTimezoneOffset(),af=S.asr==='shafii'?1:2;
+  const um=!!S.um,noon=720-4*LON-eq-d.getTimezoneOffset(),af=um||S.asr==='shafii'?1:2,AN=um?18.5:ANG;
   const ha=a=>Math.acos(Math.max(-1,Math.min(1,(Math.sin(a*R)-Math.sin(LAT*R)*Math.sin(dc))/(Math.cos(LAT*R)*Math.cos(dc)))))/R*4;
-  return{fj:noon-ha(-ANG),sr:noon-ha(-.833),zw:noon+5,as:noon+ha(Math.atan(1/(af+Math.tan(Math.abs(LAT*R-dc))))/R),ss:noon+ha(-.833),is:noon+ha(-ANG)};
+  return{fj:noon-ha(-AN),sr:noon-ha(-.833),zw:um?noon:noon+5,as:noon+ha(Math.atan(1/(af+Math.tan(Math.abs(LAT*R-dc))))/R),ss:noon+ha(-.833),is:um?noon+ha(-.833)+(umRamadan(d)?120:90):noon+ha(-ANG)};
 }
 function win(d){const a=sun(d),b=sun(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1));return[[a.fj,a.sr],[a.zw,a.as],[a.as,a.ss],[a.ss,a.is],[a.is,1440+b.fj]]}
 /* Masjid board times: saved defaults, replaced by the live board whenever it can be reached */
@@ -1199,10 +1203,11 @@ function freshTxt(){
 }
 function resetMasjid(){
   for(const k of Object.keys(MASJID))delete MASJID[k];
-  Object.assign(MASJID,{rows:[],info:[],jumuah:null,note:'',up:[],asOf:ymd(today0())},S.board===LAKE.url&&S.asr==='hanafi'?JSON.parse(JSON.stringify(LAKE_SNAP)):{});
+  Object.assign(MASJID,{rows:[],info:[],jumuah:null,note:'',up:[],asOf:ymd(today0())},!S.um&&S.board===LAKE.url&&S.asr==='hanafi'?JSON.parse(JSON.stringify(LAKE_SNAP)):{});
   MASJID.url=S.board;
 }
 function applyLoc(){
+  if(S.um&&UM[S.um]){LAT=UM[S.um].lat;LON=UM[S.um].lon;return}
   const c=CITIES.find(x=>x[0]===S.loc),j=CITIES[0];
   if(S.loc==='gps'&&S.glat!=null){LAT=S.glat;LON=S.glon}else if(S.loc==='board'&&S.blat!=null){LAT=S.blat;LON=S.blon}else if(c){LAT=c[2];LON=c[3]}else if(S.loc==='board'&&S.board===LAKE.url){LAT=LAKE.lat;LON=LAKE.lon}else{LAT=j[2];LON=j[3]}
 }
@@ -1220,12 +1225,22 @@ function switchMasjid(url){
   if(was)liveFollow();else liveCheck(true);
 }
 function renderSwitch(){
-  const el=$('#msw');if(!el)return;
+  const el=$('#msw');if(!el)return;el.style.display=S.um?'none':'';
   el.innerHTML='<div class="msl">'+S.boards.map(b=>'<button data-mu="'+esc(b.url)+'" class="'+(b.url===S.board?'on':'')+'" aria-pressed="'+(b.url===S.board)+'"><b>'+esc(b.name||'Masjid board')+'</b><small>'+esc(b.town||'')+'</small></button>').join('')+'</div>'
     +(S.boards.length?'<button class="add plus" id="madd" aria-label="Add a masjid">+</button>':'<button class="add" id="madd">+ Add your masjid</button>');
   const l=el.querySelector('.msl'),on=l&&l.querySelector('.on'),fade=()=>{if(l)l.classList.toggle('more',l.scrollLeft+l.clientWidth<l.scrollWidth-4)};
   if(on&&on.offsetLeft+on.offsetWidth>l.clientWidth)l.scrollLeft=on.offsetLeft-12;if(l){l.onscroll=fade;requestAnimationFrame(fade)}
 }
+/* Umrah mode: master edition only. Nothing of the person's own masjid, area or Asr setting is changed: Home just turns the override off. */
+function umRender(){const el=$('#umsw');if(!el)return;const on=MASTER;el.hidden=!on;if(!on)return;
+  el.innerHTML=[['mad','Madinah'],['mak','Makkah'],['','Home']].map(([k,n])=>'<button data-um="'+k+'" class="'+((S.um||'')===k?'on':'')+'" aria-pressed="'+((S.um||'')===k)+'">'+n+'</button>').join('')}
+function umSet(v){
+  if(!MASTER||(S.um||'')===v)return;
+  S.um=v;applyLoc();LIVE=null;resetMasjid();if(!v){loadBoardCache();pulled=0}
+  cdKey='';renderMasjid();renderSwitch();umRender();refreshViews();renderNotif();queueNotifs();pushWidget();liveCfg();renderLive();saveSettings();
+  if(!v){pullBoard();liveCheck(true)}else if(LVPLAY)liveToggle(); // a live stream that is playing stops
+  try{if(QB.on)qbPlace()}catch(e){}}
+$('#umsw').onclick=e=>{const b=e.target.closest('[data-um]');if(b)umSet(b.dataset.um)};
 $('#msw').onclick=e=>{const b=e.target.closest('[data-mu]');if(b)return switchMasjid(b.dataset.mu);if(e.target.closest('#madd'))openFinder(addFromToday,S.boards.map(b=>b.url))};
 function boardCache(){try{const c=JSON.parse(localStorage.getItem('salah_board'));if(c&&c.board&&c.t)return{[c.board]:c};return c&&typeof c==='object'?c:{}}catch(e){return{}}}
 const bLabel=()=>S.bname?(S.bname+(S.btown?', '+S.btown:'')):'your masjid';
@@ -1233,6 +1248,7 @@ const bShort=u=>{try{return new URL(u).search.replace(/^\?(id=)?/,'')||new URL(u
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderMasjid(){
   const M=MASJID;
+  if(S.um){$('#mj').innerHTML='<small>Umrah mode · '+UM[S.um].m+', '+UM[S.um].n+'. Times by the Umm al-Qura method, worked out on your phone. Masjid boards are paused.</small>';return}
   if(!S.board){$('#mj').innerHTML='<p class="mu">No masjid added. Tap “+ Add your masjid” above to see its jamā\'ah times here and get jamā\'ah reminders.</p>';return}
   if(!M.rows.length){$('#mj').innerHTML='<small>'+esc(bLabel())+'. '+(M.status||'Times will appear once the board has been read.')+'</small><br><a href="'+esc(M.url)+'" target="_blank" rel="noopener">Open the live board ↗</a>';return}
   $('#mj').innerHTML='<small>'+esc(bLabel())+'. '+(M.status||'Saved times from '+fmt(parse(M.asOf))+'.')+'</small>'
@@ -1245,7 +1261,10 @@ function renderMasjid(){
 /* ---- update check: compare this build with the newest one on GitHub ---- */
 /* GHT: read-only GitHub key put in by the build when the repository is private (never stored in the code) */
 const GHT='__GHT__',TOK=/^__/.test(GHT)?'':GHT;
-const BUILD='__BUILD__',REL='https://api.github.com/repos/saleh-a11y/Salah-App/releases/tags/latest',APK='https://github.com/saleh-a11y/Salah-App/releases/download/latest/SalahTracker.apk';
+/* two editions from this one file: public (release "latest") and master (the owner's own, release "master"). The build stamps EDITION; unstamped = public */
+const EDITION='__EDITION__',MASTER=EDITION==='master',TAG=MASTER?'master':'latest';
+const BUILD='__BUILD__',REL='https://api.github.com/repos/saleh-a11y/Salah-App/releases/tags/'+TAG,APK='https://github.com/saleh-a11y/Salah-App/releases/download/'+TAG+'/SalahTracker.apk';
+const SHARE_APK='https://github.com/saleh-a11y/Salah-App/releases/download/latest/SalahTracker.apk'; // the Share message always gives the public app
 /* web requests: the WebView's fetch first (on the phone Capacitor routes it natively), the native HTTP plugin as a backup */
 async function httpGet(url,headers){
   const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
@@ -1258,7 +1277,7 @@ async function httpGet(url,headers){
 }
 async function getJSON(url){const h={Accept:'application/vnd.github+json'};if(TOK&&url.startsWith('https://api.github.com/'))h.Authorization='Bearer '+TOK;return JSON.parse(await httpGet(url,h))}
 /* newest build: a small version.json published beside the APK (no GitHub API limits), the API as a fallback */
-const VJ='https://github.com/saleh-a11y/Salah-App/releases/download/latest/version.json';
+const VJ='https://github.com/saleh-a11y/Salah-App/releases/download/'+TAG+'/version.json';
 async function latestBuild(){
   if(!TOK)try{const o=JSON.parse(await httpGet(VJ+'?t='+Date.now()));if(o&&+o.build>0)return +o.build}catch(e){} // private repo: only the signed-in API works
   const j=await getJSON(REL),m=/Build (\d+)/.exec((j&&j.body)||''),hasApk=(j.assets||[]).some(a=>a.name==='SalahTracker.apk');
@@ -1404,8 +1423,8 @@ async function renderNotif(next){
   if(!LN){st.textContent='Notifications work in the Android app.';$('#nopts').hidden=true;$('#non').hidden=true;$('#nex').hidden=true;$('#nadt').hidden=true;return}
   ['adh','pre','jam','end','jum','rm'].forEach(k=>{$('#n_'+k).checked=NP[k];$('#n_'+k).disabled=!NP.on});$('#nadt').hidden=!NP.on;
   $('#nsilr').hidden=!AP||!NP.on;$('#nsil').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(NP.sil||'')));
-  $('#n_adh_s').textContent=(S.board?'At '+(S.bname||'your masjid')+'’s adhān times':'When each prayer time starts')+(AP?(NP.sil==='a'?' · plays even on silent':NP.sil==='f'?' · Fajr plays even on silent':' · quiet on silent'):'');
-  if(!S.board){$('#n_jam').disabled=true;$('#n_jam_s').textContent='Needs a masjid board · add one in settings (⚙︎)'}else $('#n_jam_s').textContent='Also before the Jumu’ah khutbah';
+  $('#n_adh_s').textContent=(S.um?'When each prayer time starts in '+UM[S.um].n:S.board?'At '+(S.bname||'your masjid')+'’s adhān times':'When each prayer time starts')+(AP?(NP.sil==='a'?' · plays even on silent':NP.sil==='f'?' · Fajr plays even on silent':' · quiet on silent'):'');
+  if(!S.board){$('#n_jam').disabled=true;$('#n_jam_s').textContent='Needs a masjid board · add one in settings (⚙︎)'}else $('#n_jam_s').textContent=S.um?'Paused while Umrah mode is on':'Also before the Jumu’ah khutbah';
   $('#non').hidden=NP.on;
   let exact=true;try{exact=(await LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){}
   $('#nex').hidden=!NP.on||exact;
@@ -1549,6 +1568,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:33,d:'20 Dec 2026',t:'Technical fixes',new:[],fix:[
+  'Two editions from one code base: public (release latest) and master (release master, owner only). The Share message always links the public app.',
+  'Umrah mode (Madinah / Makkah / Home) in the master edition only. Umm al-Qura times worked out on the phone, boards and live stream paused while on, Home restores everything.']},
   {n:32,d:'13 Dec 2026',t:'Technical fixes',new:[],fix:[
   'The silent user count now updates once a day (was weekly), starts 4 seconds after opening and again when the app comes back to the front, and also counts people who opened the app but have not finished setup (the issue body says “Setup: done / not finished”).']},
   {n:31,d:'8 Dec 2026',t:'Live stream finds your masjid',new:[
@@ -1701,9 +1723,9 @@ function showTip(t){
   const d=document.createElement('div');d.className='tip';d.innerHTML='<span>'+TIPS[t]+'</span><button aria-label="Got it">✕</button>';
   d.querySelector('button').onclick=()=>{lsSet('salah_tip_'+t,'1');d.remove()};p.prepend(d)}
 /* share the app: the download link and install steps only, never anyone's own setup */
-$('#shapp').onclick=async()=>{const t='Salah Tracker: prayer times and the adhān from your masjid (live too), a salāh tracker, qaḍā and the Qur’ān.\n\nTo install it on an Android phone:\n1. Open this link in Chrome: '+APK+'\n2. When it has downloaded, tap Open, then Install. If asked, allow Chrome to install apps.\n3. Open the app and choose your own masjid.';
+$('#shapp').onclick=async()=>{const t='Salah Tracker: prayer times and the adhān from your masjid (live too), a salāh tracker, qaḍā and the Qur’ān.\n\nTo install it on an Android phone:\n1. Open this link in Chrome: '+SHARE_APK+'\n2. When it has downloaded, tap Open, then Install. If asked, allow Chrome to install apps.\n3. Open the app and choose your own masjid.';
   try{if(SHP){await SHP.share({title:'Salah Tracker',text:t,dialogTitle:'Share the app'});return}}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
-  try{await navigator.clipboard.writeText(t);$('#shmsg').textContent='Copied. Paste it into a message.'}catch(e){$('#shmsg').textContent=APK}};
+  try{await navigator.clipboard.writeText(t);$('#shmsg').textContent='Copied. Paste it into a message.'}catch(e){$('#shmsg').textContent=SHARE_APK}};
 /* ---- report a problem: the person's words plus the details needed to fix it, posted as an issue in a private reports repository ---- */
 const RPT='__RPT__',RPKEY=/^__/.test(RPT)?'':RPT,RPREPO='saleh-a11y/salah-reports'; // the key (Issues only, that repository only) is put in by the build
 let RPK='';
@@ -1770,7 +1792,7 @@ const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.
 let LV={s:{},o:{},pr:[0,0,0,0,0],jm:0,ot:0,up:true},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
 try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(o.o&&typeof o.o==='object')LV.o=o.o;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);LV.up=o.up!==false;const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
-const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
+const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{if(S.um)return'';const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
 const LM_SKIP=/^(www|images?|img|css|js|assets?|includes?|api|php|activestream|activetakbeer|activemanzil|newstream|conduct|status-json|embed|player|stream|streams|live|index|about|contact|login|register|recordings?|wp-content|favicon)$/i;
 function liveFromConfig(html){ /* the board's own settings: liveStreamP "Livemasjid,SmartBilal" with liveStreamURL "bilaalbenoni,https://…" (same order). Names on the board and on LiveMasjid often differ, this is the exact answer */
   const p=/liveStreamP\s*:\s*"([^"]*)"/.exec(html||''),u=/liveStreamURL\s*:\s*"([^"]*)"/.exec(html||'');
@@ -1842,7 +1864,7 @@ function liveWin(){ // salāh windows (s) and Jumu'ah bayān + khutbah (j) for t
       out.push([a-5*M,j+20*M,'s'])}}
   return out}
 function liveCfg(){ // the background listener always follows the main masjid
-  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=o&&o.slug||'',x={slug,name:b&&b.name||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false};
+  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=S.um?'':o&&o.slug||'',x={slug,name:b&&b.name||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false};
   if(isMain())try{x.win=liveWin()}catch(e){}
   try{LSP.config(x)}catch(e){}}
 async function liveCheck(force){ // on air now? (checked at most once a minute while the app is open)
@@ -1865,6 +1887,7 @@ async function liveToggle(){
   cdKey='';try{renderCountdown()}catch(e){}renderLive();setTimeout(()=>liveCheck(true),4000)}
 function renderLive(){
   const c=$('#lvcard');if(!c)return;c.hidden=!LSP;if(!LSP)return;
+  if(S.um){$('#lvst').textContent='Paused while Umrah mode is on.';$('#lvplay').disabled=true;$('#lvchg').hidden=true;return}
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o&&LV.o&&LV.o[S.board]){$('#lvst').textContent=nm+' broadcasts on '+LV.o[S.board]+', which this app can’t play. If it is also on LiveMasjid, tap Change stream to find it.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
@@ -2099,11 +2122,11 @@ function renderCountdown(){
     cdKey=key;
     const cur=dayPrayers(today0()).concat(dayPrayers(addDays(today0(),-1))).find(y=>y.start<=now&&now<y.end);
     const tm=x.d>today0(),jl=x.name==="Jumu'ah"?'Khutbah':"Jamā'ah",lw=live?{a:'Adhān in',j:jl+' in',s:'Starts in'}[live.k]:'';
-    el.innerHTML='<div class="cd-top"><span class="lbl">Next prayer'+(tm?' · tomorrow':'')+'</span>'+(S.board?'<span class="cd-src">'+esc(S.bname||'Your masjid')+'</span>':'<span class="cd-src">Calculated</span>')+'</div>'
+    el.innerHTML='<div class="cd-top"><span class="lbl">Next prayer'+(tm?' · tomorrow':'')+'</span>'+(S.um||S.board?'<span class="cd-src">'+esc(S.um?UM[S.um].m:S.bname||'Your masjid')+'</span>':'<span class="cd-src">Calculated</span>')+'</div>'
       +'<div class="cd-name">'+esc(x.name)+'<span class="ar">'+arOf(x)+'</span></div>'
       +'<div class="cd-big'+(live?'':' done')+'"><small>'+(live?lw:'')+'</small><span class="cd-c" data-k="'+(live?live.k:'-')+'">'+(live?'':'✓ called')+'</span></div>'
       +'<div class="cd-pills">'+boxes.map(b=>'<span class="cd-p'+(b===live?' live':'')+(b.at<=now?' past':'')+'">'+(b.at<=now?'✓ ':'')+b.label+' <b>'+clock(b.at)+'</b>'+(b!==live&&b.at>now?'<span class="cd-pc" data-k="'+b.k+'"></span>':'')+'</span>').join('')+'</div>'
-      +(S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()||LVPLAY?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
+      +(S.um?'':S.board&&!(x.adhan||x.jam)?'<div class="cd-foot">Board not read yet, so calculated times are shown</div>':S.board?'<div class="cd-foot">'+(/ days? ago| yesterday|⚠/.test(freshTxt())?'<span>Times '+freshTxt()+'</span>':'')+(LVON&&liveSlug()||LVPLAY?'<button class="lvchip'+(LVPLAY?' on':'')+'" id="lvchip"><i></i>'+(LVPLAY?'Playing · Stop':'Live · Listen')+'</button>':'')+'<button class="alltimes" id="mjopen">All times ›</button></div>':'')
       +(S.trv>0&&x.jam&&x.jam>now?'<div class="cd-foot">Leave by <b>'+clock(new Date(x.jam-(S.trv+2)*6e4))+'</b> to catch '+(x.name==="Jumu'ah"?'the khutbah':"jamā'ah")+'</div>':'')
       +(cur?'<div class="cd-cur" id="cdcur" data-s="'+(+cur.start)+'" data-e="'+(+cur.end)+'" data-i="'+cur.i+'" data-d="'+ymd(cur.d)+'"></div>':'');
     renderToday();
@@ -2152,7 +2175,7 @@ function pushWidget(){clearTimeout(WGT);WGT=setTimeout(async()=>{
     const days=[0,1,2].map(k=>{const d=addDays(today0(),k);return{d:ymd(d),h:hj(d),m:getMask(d)|getEx(d),p:dayPrayers(d).map(x=>({n:x.name,ar:arOf(x),s:+x.start,a:x.adhan?+x.adhan:0,j:x.jam?+x.jam:0,jl:x.name==="Jumu'ah"?'Khutbah':"Jamā'ah"}))}});
     let foot='';try{const C=qzCalc();if(C.rt)foot='Qaḍā '+pctTxt(C.pct)+'% made up · finish '+monthYear(finishDate(C.rt,qzPace()))}catch(e){}
     try{const h=hijriOf(today0());if(h)foot=(foot?foot+' · ':'')+hFmt(h)}catch(e){}
-    await AP.widget({data:{days,masjid:S.board?(S.bname||''):'',foot}});
+    await AP.widget({data:{days,masjid:S.um?UM[S.um].m:S.board?(S.bname||''):'',foot}});
   }catch(e){}
 },1500)}
 function dotState(d,i,now){
@@ -3079,7 +3102,7 @@ function qbPlace(){
   if(QB.gps)return;
   QB.lat=LAT;QB.lon=LON;
   const c=CITIES.find(x=>x[0]===S.loc);
-  QB.src=S.loc==='gps'&&S.glat!=null?'your location':S.loc==='board'&&S.blat!=null?(S.bname||'your masjid')+(S.btown?', '+S.btown:''):c?c[1]:'Johannesburg';
+  QB.src=S.um?UM[S.um].m:S.loc==='gps'&&S.glat!=null?'your location':S.loc==='board'&&S.blat!=null?(S.bname||'your masjid')+(S.btown?', '+S.btown:''):c?c[1]:'Johannesburg';
 }
 function qbDial(){
   /* ring with ticks every 10°, letters, and the Kaaba at the Qibla bearing; the whole ring turns with the phone */
@@ -3500,14 +3523,15 @@ function renderBChg(){
   el.hidden=false;el.innerHTML='<b>'+esc(o.name)+' changed its times</b><ul>'+o.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><button id="bchgx">OK</button>';
 }
 function loadBoardCache(){
+  if(S.um)return;
   try{const c=boardCache()[S.board];
     if(c&&c.t&&c.m&&(c.asr||'hanafi')===S.asr){LIVE={date:c.date,t:c.t};Object.assign(MASJID,c.m,{asOf:c.date,upd:c.u||0,status:'Saved from the board on '+fmt(parse(c.date))+'. Refreshing\u2026'})}}catch(e){}
 }
 let pulled=0;
 async function pullBoard(){
-  if(!S.board||Date.now()-pulled<6e5)return;pulled=Date.now();
+  if(S.um||!S.board||Date.now()-pulled<6e5)return;pulled=Date.now();
   try{
-    const html=await getBoard(),R=parseRows(boardRows(html)),c=sunCalc(today0()),bm=boardMeta(html);
+    const html=await getBoard();if(S.um)return;const R=parseRows(boardRows(html)),c=sunCalc(today0()),bm=boardMeta(html);
     try{const b0=S.boards.find(x=>x.url===S.board)||{url:S.board,name:S.bname||bm.name,town:S.btown||bm.town};detectLive(b0,html)}catch(e){}
     const be=S.boards.find(x=>x.url===S.board);
     if(bm.name&&!S.bname){S.bname=bm.name;S.btown=bm.town;if(be){be.name=bm.name;be.town=bm.town}saveSettings();renderSwitch()}
@@ -3518,6 +3542,7 @@ async function pullBoard(){
     if(!R.ok||exact&&['sr','ss'].some(k=>Math.abs(R.t[k]-c[k])>120) /* only a gross-mistake check: sunrise and sunset. Fajr, Isha and Asr depend on each masjid's own angle and Asr method, and a masjid's map pin can be a little off */)throw new Error('unreadable');
     applyBoard(R);
   }catch(e){
+    if(S.um)return;
     if(!MASJID.rows.length&&!pullBoard.retried){pullBoard.retried=1;setTimeout(()=>{pulled=0;pullBoard()},30000)}
     MASJID.status=MASJID.rows.length?'Couldn\u2019t reach the board, so saved times and calculated windows are in use ('+fmt(parse(MASJID.asOf))+').':'Couldn\u2019t read the board yet, so calculated times are in use.';renderMasjid();
   }
@@ -3551,7 +3576,7 @@ function wTick(d){
 }
 
 /* make-up (qada) prayers: counts per prayer, kept with the settings */
-const setDoc=()=>({gd:S.gd,hold:S.hold,qr:S.qr,rd:S.rd,rn:S.rn,trv:S.trv,pub:S.pub,q:S.q,qt:S.qt,ql:S.ql,qz:S.qz,qh:S.qh,qe:S.qe,qa:S.qa,fz:S.fz,ts:S.ts,asr:S.asr,boards:S.boards,board:S.board,bname:S.bname,btown:S.btown,loc:S.loc,blat:S.blat,blon:S.blon,glat:S.glat,glon:S.glon});
+const setDoc=()=>({gd:S.gd,hold:S.hold,qr:S.qr,rd:S.rd,rn:S.rn,trv:S.trv,pub:S.pub,q:S.q,qt:S.qt,ql:S.ql,qz:S.qz,qh:S.qh,qe:S.qe,qa:S.qa,fz:S.fz,ts:S.ts,asr:S.asr,boards:S.boards,board:S.board,bname:S.bname,btown:S.btown,loc:S.loc,blat:S.blat,blon:S.blon,glat:S.glat,glon:S.glon,um:S.um||''});
 async function saveSettings(){stat('Saving…');try{await save('settings',setDoc());stat('Saved ✓')}catch(e){stat('Couldn’t save')}}
 let sq=Promise.resolve();
 function qada(sign){
@@ -3696,7 +3721,7 @@ async function resetAll(){
       else try{localStorage.removeItem('salah_'+k)}catch(e){}
     }
   }catch(e){stat('Couldn’t reset, please try again');return}
-  S.pub=null;S.gd='';S.hold=null;S.yrs={};S.yl={};S.q=[0,0,0,0,0,0];S.ts=null;S.qz=null;S.qh=false;S.qe=[];S.qa={};S.fz=null;S.rd={};S.rn={};S.qr={p:{},k:0};S.edit=false;D.clear();Object.assign(S,{asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null,qt:5,ql:{},boards:[]});LIVE=null;try{localStorage.removeItem('salah_board')}catch(e){}applyLoc();resetMasjid();queueNotifs();
+  S.pub=null;S.um='';S.gd='';S.hold=null;S.yrs={};S.yl={};S.q=[0,0,0,0,0,0];S.ts=null;S.qz=null;S.qh=false;S.qe=[];S.qa={};S.fz=null;S.rd={};S.rn={};S.qr={p:{},k:0};S.edit=false;D.clear();Object.assign(S,{asr:'hanafi',board:'',bname:'',btown:'',loc:'jhb',blat:null,blon:null,qt:5,ql:{},boards:[]});LIVE=null;try{localStorage.removeItem('salah_board')}catch(e){}applyLoc();resetMasjid();queueNotifs();
   stat('Reset done');boot();
 }
 let rt;
@@ -3764,7 +3789,7 @@ function gpsNow(fresh){return new Promise(res=>{if(!navigator.geolocation)return
 async function getGps(fresh){const p=await gpsNow(fresh);if(p){S.glat=p.lat;S.glon=p.lon}return p}
 const kmBetween=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
 async function gpsRefresh(){ // on opening: if they moved more than 3 km, times follow them
-  if(S.loc!=='gps')return;const o=[S.glat,S.glon],p=await getGps(false);if(!p)return;
+  if(S.um||S.loc!=='gps')return;const o=[S.glat,S.glon],p=await getGps(false);if(!p)return;
   if(o[0]==null||kmBetween(o[0],o[1],p.lat,p.lon)>3){applyLoc();saveSettings();refreshViews();queueNotifs()}}
 $('#ps').onclick=async()=>{
   const first=!S.pub,v=$('#pd').value||(first?ymd(today0()):''); // a new install starts today; the qaḍā calculator asks for the baligh date later
@@ -3803,7 +3828,7 @@ function boot(){
   $('#qp').innerHTML='<option value="all">All 5 prayers</option>'+P.map((p,i)=>'<option value="'+i+'">'+p+' only</option>').join('');
   renderMasjid();$('#foot').textContent=(ref?'Saved privately to your account.':'Saved on this device only.')+(/^\d+$/.test(BUILD)?' · Version 1.'+BUILD:'');
   all();renderBackup();
-  renderSwitch();
+  renderSwitch();umRender();
   $('#tabs').hidden=false;document.body.classList.add('has-tabs');showTab(TAB,true);startCountdown();
 }
 (async()=>{
@@ -3811,6 +3836,7 @@ function boot(){
   const st=await load('settings');if(st&&st.pub)S.pub=st.pub;
   loadRm(S,st);loadQz(S,st);if(st&&Number.isInteger(st.trv)&&st.trv>=0&&st.trv<=120)S.trv=st.trv;
   if(st&&typeof st.ts==='string')S.ts=st.ts;
+  S.um=MASTER&&st&&(st.um==='mad'||st.um==='mak')?st.um:'';
   if(st&&(st.gd==='m'||st.gd==='f'))S.gd=st.gd;if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.hold||''))S.hold=st.hold;
   if(st&&st.ql&&typeof st.ql==='object')for(const [k,v] of Object.entries(st.ql))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&+v>0)S.ql[k]=Math.floor(+v);
   if(st&&st.pub&&st.asr===undefined){Object.assign(S,{asr:'hanafi',board:LAKE.url,bname:LAKE.name,btown:LAKE.town,blat:LAKE.lat,blon:LAKE.lon,loc:'board'});saveSettings()}

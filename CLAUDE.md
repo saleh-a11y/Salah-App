@@ -27,6 +27,12 @@ in the same commit as the change:
 - New installs start "up to date" and only see entries added after they installed.
 - Settings › What's new opens every entry in its own panel (`#wnov`), not on Today.
 
+## Two editions
+
+- Two editions: public (`latest`) and master (owner only). Hidden features check `MASTER`. Share message always links the public app.
+- The build stamps `const EDITION` (matrix in `android-apk.yml`); an unstamped file counts as public. Same app id and signing key.
+- A master-only feature gets a fix-only What's new entry, so family never see it.
+
 ## Report a problem
 
 - More › Report a problem (`#rpov`) posts the person's words plus app details as an issue in the **private**
