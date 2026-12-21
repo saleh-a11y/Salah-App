@@ -1175,7 +1175,7 @@ const LAKE={url:'https://masjidboardlive.com/boards/?id=lakefield-ansaar',name:'
 const CITIES=[['jhb','Johannesburg',-26.2041,28.0473],['pta','Pretoria',-25.7479,28.2293],['dbn','Durban',-29.8587,31.0218],['cpt','Cape Town',-33.9249,18.4241],['gqb','Gqeberha (Port Elizabeth)',-33.9608,25.6022],['bfn','Bloemfontein',-29.0852,26.1596],['pmb','Pietermaritzburg',-29.6006,30.3794],['plk','Polokwane',-23.9045,29.4689],['mbo','Mbombela (Nelspruit)',-25.4753,30.9694],['ksd','Kimberley',-28.7282,24.7499]];
 let LAT=LAKE.lat,LON=LAKE.lon;const ANG=18;
 /* Umrah mode (master edition only): the two Harams, Umm al-Qura times worked out on the phone */
-const UM={mad:{n:'Madinah',m:'Masjid an-Nabawi',lat:24.4672,lon:39.6111},mak:{n:'Makkah',m:'Masjid al-Haram',lat:21.4225,lon:39.8262}};
+const UM={mad:{n:'Madinah',m:'Masjid an-Nabawi',lat:24.4672,lon:39.6111,ls:'medina'},mak:{n:'Makkah',m:'Masjid al-Haram',lat:21.4225,lon:39.8262,ls:'makkah'}}; // ls: the LiveMasjid stream of each Haram
 /* the Haram times exactly as haramain.info works them out (same sun formula, its small per-prayer minutes, rounded up), in Saudi time, then moved to the phone's clock */
 const UM_ADJ={mak:[.3,1,-.15,1,0],mad:[.3,.9,-.15,.95,-.05]};
 function umTimes(d,key){
@@ -1252,7 +1252,7 @@ function umSet(v){
   if(!MASTER||(S.um||'')===v)return;
   S.um=v;applyLoc();LIVE=null;resetMasjid();if(!v){loadBoardCache();pulled=0}
   cdKey='';renderMasjid();renderSwitch();umRender();refreshViews();renderNotif();queueNotifs();pushWidget();liveCfg();renderLive();saveSettings();
-  if(!v){pullBoard();liveCheck(true)}else if(LVPLAY)liveToggle(); // a live stream that is playing stops
+  if(!v)pullBoard();if(LVPLAY)liveToggle();else liveCheck(true); // a stream that is playing stops; the new place's stream is checked
   try{if(QB.on)qbPlace()}catch(e){}}
 $('#umsw').onclick=e=>{const b=e.target.closest('[data-um]');if(b)umSet(b.dataset.um)};
 $('#msw').onclick=e=>{const b=e.target.closest('[data-mu]');if(b)return switchMasjid(b.dataset.mu);if(e.target.closest('#madd'))openFinder(addFromToday,S.boards.map(b=>b.url))};
@@ -1368,7 +1368,7 @@ function planNotifs(){
     for(let i=0;i<5;i++){
       const base=k*100+i*10,st=W[i][0],en=W[i][1],add=(n,t,title,body,x)=>{if(t.getTime()>now+30000)out.push(Object.assign({id:base+n,title,body,schedule:{at:t,allowWhileIdle:true}},x||{}))};
       const dd=ymd(d);
-      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&ba!=null&&liveSlug()&&isMain());if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+(nm==="Jumu'ah"?'الجمعة':AR[i]),(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv,loud:NP.sil==='a'||NP.sil==='f'&&i===0})}}
+      {const ba=boardAdhan(i,fri,d),lv=!!(AP&&LSP&&LV.pr[i]&&(S.um?true:ba!=null&&liveSlug()&&isMain()));if(NP.adh||lv){const nm=fri&&i===1&&S.board&&MASJID.jumuah?"Jumu'ah":P[i],am=ba!=null?ba:st;add(4,at(lv?am-2:am),nm+' adhān · '+(nm==="Jumu'ah"?'الجمعة':AR[i]),(ba!=null?(S.bname||'Your masjid')+' · ':'')+'Time for '+nm+' ('+hm(am)+').',{channelId:'adhan1',d:dd,p:i,live:lv,loud:NP.sil==='a'||NP.sil==='f'&&i===0})}}
       if(NP.pre)add(1,at(st-15),P[i]+' in 15 minutes',P[i]+' time starts at '+hm(st)+'.');
       if(NP.jam){const j=jamaah(i,fri,d);if(j){if(S.trv>0)add(2,at(j.t-S.trv-2),'Leave now for '+j.label,j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid')+' is about '+S.trv+' min away.');else add(2,at(j.t-8),j.label+' in 8 minutes',j.label+' at '+hm(j.t)+' · '+(S.bname||'your masjid'));}}
       if(NP.end&&!(m>>i&1)&&!(getEx(d)>>i&1)&&k<3)add(3,at(en-10),P[i]+' time ends in 10 minutes','Not ticked yet. '+P[i]+' ends at '+hm(en)+'.',{d:dd,p:i});
@@ -1582,6 +1582,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:35,d:'21 Dec 2026',t:'Technical fixes',new:[],fix:[
+  'Umrah mode (master edition only): the live card and live adhān use LiveMasjid’s Haram streams (livemasjid.com/medina and /makkah) instead of being paused. Jumu’ah and other bayān alerts stay off in Umrah mode.']},
   {n:34,d:'21 Dec 2026',t:'Technical fixes',new:[],fix:[
   'Umrah mode (master edition only): Madinah and Makkah times now worked out exactly the way haramain.info does (its small per-prayer minutes, rounded up), so they match the Haram to the minute; was up to 2 minutes early.']},
   {n:33,d:'20 Dec 2026',t:'Technical fixes',new:[],fix:[
@@ -1808,7 +1810,7 @@ const LSP=typeof Capacitor!=='undefined'&&Capacitor.isNativePlatform&&Capacitor.
 let LV={s:{},o:{},pr:[0,0,0,0,0],jm:0,ot:0,up:true},LVON=false,LVPLAY=false,LVT=0,LVDET='',LVSL='',LVNOTE=''; // LVSL: the stream that's actually playing
 try{const o=JSON.parse(localStorage.getItem('salah_live'));if(o&&typeof o==='object'){if(o.s&&typeof o.s==='object')LV.s=o.s;if(o.o&&typeof o.o==='object')LV.o=o.o;if(Array.isArray(o.pr))LV.pr=[0,1,2,3,4].map(i=>o.pr[i]?1:0);LV.up=o.up!==false;const m=v=>[0,1,2].includes(+v)?+v:0;LV.jm=o.always?2:m(o.jm);LV.ot=o.always?2:m(o.ot)}}catch(e){}
 const saveLV=()=>{try{localStorage.setItem('salah_live',JSON.stringify(LV))}catch(e){}};
-const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{if(S.um)return'';const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
+const liveOf=u=>LV.s[u||S.board]||null,liveSlug=()=>{if(S.um)return UM[S.um].ls;const o=liveOf();return o&&o.slug||''},mainB=()=>S.boards[0]||(S.board?{url:S.board,name:S.bname}:null),isMain=()=>{const b=mainB();return!!b&&b.url===S.board};
 const LM_SKIP=/^(www|images?|img|css|js|assets?|includes?|api|php|activestream|activetakbeer|activemanzil|newstream|conduct|status-json|embed|player|stream|streams|live|index|about|contact|login|register|recordings?|wp-content|favicon)$/i;
 function liveFromConfig(html){ /* the board's own settings: liveStreamP "Livemasjid,SmartBilal" with liveStreamURL "bilaalbenoni,https://…" (same order). Names on the board and on LiveMasjid often differ, this is the exact answer */
   const p=/liveStreamP\s*:\s*"([^"]*)"/.exec(html||''),u=/liveStreamURL\s*:\s*"([^"]*)"/.exec(html||'');
@@ -1880,8 +1882,8 @@ function liveWin(){ // salāh windows (s) and Jumu'ah bayān + khutbah (j) for t
       out.push([a-5*M,j+20*M,'s'])}}
   return out}
 function liveCfg(){ // the background listener always follows the main masjid
-  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=S.um?'':o&&o.slug||'',x={slug,name:b&&b.name||'Your masjid',jm:LV.jm,ot:LV.ot,up:LV.up!==false};
-  if(isMain())try{x.win=liveWin()}catch(e){}
+  if(!LSP)return;const b=mainB(),o=b&&LV.s[b.url],slug=S.um?UM[S.um].ls:o&&o.slug||'',x={slug,name:S.um?UM[S.um].m:b&&b.name||'Your masjid',jm:S.um?0:LV.jm,ot:S.um?0:LV.ot,up:LV.up!==false};
+  if(isMain()||S.um)try{x.win=liveWin()}catch(e){}
   try{LSP.config(x)}catch(e){}}
 async function liveCheck(force){ // on air now? (checked at most once a minute while the app is open)
   if(!LSP||!(liveSlug()||LVPLAY)||(!force&&Date.now()-LVT<6e4))return;LVT=Date.now();
@@ -1899,11 +1901,17 @@ async function liveFollow(){ // live was playing when another masjid was tapped:
   cdKey='';try{renderCountdown()}catch(e){}renderLive();setTimeout(()=>liveCheck(true),4000)}
 async function liveToggle(){
   if(!LSP||!(liveSlug()||LVPLAY))return;
-  LVNOTE='';if(LVPLAY){await LSP.stop();LVPLAY=false;LVSL=''}else{await LSP.play({slug:liveSlug(),name:S.bname||'Your masjid'});LVPLAY=true;LVSL=liveSlug()}
+  LVNOTE='';if(LVPLAY){await LSP.stop();LVPLAY=false;LVSL=''}else{await LSP.play({slug:liveSlug(),name:S.um?UM[S.um].m:S.bname||'Your masjid'});LVPLAY=true;LVSL=liveSlug()}
   cdKey='';try{renderCountdown()}catch(e){}renderLive();setTimeout(()=>liveCheck(true),4000)}
 function renderLive(){
   const c=$('#lvcard');if(!c)return;c.hidden=!LSP;if(!LSP)return;
-  if(S.um){$('#lvst').textContent='Paused while Umrah mode is on.';$('#lvplay').disabled=true;$('#lvchg').hidden=true;return}
+  if(S.um){const U=UM[S.um];$('#lvst').innerHTML='<span class="lvdot'+(LVON?' on':'')+'"></span><b>'+U.m+'</b> · '+(LVON?'live now':/^couldn/.test(LVDET)?'<span style="color:#b4552d">can’t reach the stream</span>':'off air');
+    $('#lvplay').disabled=false;$('#lvchg').hidden=true;$('#lvplay').textContent=LVPLAY?'■ Stop':'▶ Listen live';try{$('#lvcur').textContent='Now: livemasjid.com/'+U.ls;$('#lvtrow').hidden=true}catch(e){}
+    $('#lvot').innerHTML='';$('#lvots').textContent='';$('#lvuprow').hidden=true;
+    $('#lvpr').innerHTML=P.slice(0,5).map((p,i)=>'<div class="lvr"><span>'+p+' <span class="mu" style="font-size:13px">'+AR[i]+'</span></span><span class="sg" data-i="'+i+'"><button data-v="0" class="'+(LV.pr[i]?'':'on')+'">Recorded</button><button data-v="1" class="'+(LV.pr[i]?'on':'')+'">Live</button></span></div>').join('');
+    const all=LV.pr.slice(0,5),mixed=all.some(v=>v)&&!all.every(v=>v);
+    $('#lvall').innerHTML='<button data-v="0"'+(!mixed&&!all[0]?' class="on"':'')+'>Recorded</button><button data-v="1"'+(!mixed&&all[0]?' class="on"':'')+'>Live</button>';
+    $('#lvprs').textContent=!NP.on?'Turn on prayer notifications for this to work.':'Live plays '+U.m+'’s own adhān from LiveMasjid. If it isn’t on air, the recording plays.';return}
   const o=liveOf(),nm=S.bname||'your masjid';
   if(!S.board){$('#lvst').textContent='Add your masjid in settings (⚙︎) to listen to its live broadcast.';$('#lvplay').disabled=true;$('#lvchg').hidden=true}
   else if(!o&&LV.o&&LV.o[S.board]){$('#lvst').textContent=nm+' broadcasts on '+LV.o[S.board]+', which this app can’t play. If it is also on LiveMasjid, tap Change stream to find it.';$('#lvplay').disabled=true;$('#lvchg').hidden=false}
