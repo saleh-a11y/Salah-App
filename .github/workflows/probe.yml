@@ -1,0 +1,23 @@
+name: Probe haramain.info (read-only, no build)
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch page and its scripts
+        run: |
+          mkdir out && cd out
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36'
+          curl -sSL -A "$UA" https://haramain.info/ -o index.html; ls -l index.html
+          for u in $(grep -oE 'src="[^"]+\.m?js[^"]*"' index.html | sed 's/src="//;s/"$//' | sort -u); do
+            case "$u" in http*) f="$u";; //*) f="https:$u";; /*) f="https://haramain.info$u";; *) f="https://haramain.info/$u";; esac
+            n=$(echo "$u" | tr '/?=&' '____'); curl -sSL -A "$UA" "$f" -o "js_$n"; echo "$f $(wc -c < js_$n)"
+          done
+          for u in $(grep -ohE '"(/|https://haramain\.info/)[^" ]+\.m?js"' js_* 2>/dev/null | tr -d '"' | sort -u | head -40); do
+            case "$u" in http*) f="$u";; *) f="https://haramain.info$u";; esac
+            n=$(echo "$u" | tr '/?=&' '____'); [ -f "js_$n" ] || { curl -sSL -A "$UA" "$f" -o "js_$n"; echo "sub $f $(wc -c < js_$n)"; }
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haramain
+          path: out
