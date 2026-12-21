@@ -17,10 +17,13 @@ jobs:
             case "$u" in http*) f="$u";; *) f="https://haramain.info$u";; esac
             n=$(echo "$u" | tr '/?=&' '____'); [ -f "js_$n" ] || { curl -sSL -A "$UA" "$f" -o "js_$n"; echo "sub $f $(wc -c < js_$n)"; }
           done
-      - name: Show where the times are
+      - name: Show the time code
         run: |
           cd out
-          echo "== times in the page"; grep -oE '.{0,220}(05:3[0-9]|12:2[0-9]|17:4[0-9]|19:1[0-9]).{0,220}' index.html | head -8
-          echo "== keys"; grep -ohE '"[a-zA-Z_]*(prayer|Prayer|times|Times|adhan|Adhan|salah|Salah)[a-zA-Z_]*"' index.html js_* | sort | uniq -c | sort -rn | head -40
-          echo "== code"; grep -ohE '.{0,250}(ummalqura|UmmAlQura|umm_al_qura|Umm al|ishaInterval|fajrAngle|18\.5|90\*6e4|aladhan|/api/[a-z/]+).{0,250}' js_* index.html | head -25
-          echo "== urls"; grep -ohE '"/(api|data)/[^"]{0,80}"|https://[a-z0-9.-]+/[^" ]{0,60}(times|prayer|salah)[^" ]{0,40}' js_* index.html | sort -u | head -30
+          f=$(grep -l 'fajr:5,sunrise:6' js_* | head -1); echo "file $f"
+          python3 - "$f" <<'P'
+          import sys,re
+          s=open(sys.argv[1],encoding='utf-8',errors='replace').read();i=s.index('fajr:5,sunrise:6')
+          t=s[max(0,i-3500):i+3500]
+          for k in range(0,len(t),400):print('|',t[k:k+400])
+          P
