@@ -1176,17 +1176,31 @@ const CITIES=[['jhb','Johannesburg',-26.2041,28.0473],['pta','Pretoria',-25.7479
 let LAT=LAKE.lat,LON=LAKE.lon;const ANG=18;
 /* Umrah mode (master edition only): the two Harams, Umm al-Qura times worked out on the phone */
 const UM={mad:{n:'Madinah',m:'Masjid an-Nabawi',lat:24.4672,lon:39.6111},mak:{n:'Makkah',m:'Masjid al-Haram',lat:21.4225,lon:39.8262}};
+/* the Haram times exactly as haramain.info works them out (same sun formula, its small per-prayer minutes, rounded up), in Saudi time, then moved to the phone's clock */
+const UM_ADJ={mak:[.3,1,-.15,1,0],mad:[.3,.9,-.15,.95,-.05]};
+function umTimes(d,key){
+  const R=Math.PI/180,rad=a=>a*R,deg=a=>a/R,md=(a,b)=>a-b*Math.floor(a/b),g=UM[key].lat,l=UM[key].lon,A=UM_ADJ[key];
+  const k=t=>{const b=t-2451545,c=md(357.529+.98560028*b,360),q=md(280.459+.98564736*b,360),e=md(q+1.915*Math.sin(rad(c))+.02*Math.sin(rad(2*c)),360),f=23.439-36e-8*b,ra=deg(Math.atan2(Math.cos(rad(f))*Math.sin(rad(e)),Math.cos(rad(e))))/15;return[deg(Math.asin(Math.sin(rad(f))*Math.sin(rad(e)))),q/15-md(ra,24)]};
+  let y=d.getFullYear(),m=d.getMonth()+1;const day=d.getDate();if(m<=2){y-=1;m+=12}
+  const C=Math.floor(y/100),n=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+day+(2-C+Math.floor(C/4))-1524.5-l/360;
+  const o=a=>md(12-k(n+a)[1],24),p=(a,b,c)=>{const dd=k(n+b)[0],e=deg(Math.acos(Math.max(-1,Math.min(1,(-Math.sin(rad(a))-Math.sin(rad(dd))*Math.sin(rad(g)))/(Math.cos(rad(dd))*Math.cos(rad(g)))))))/15;return o(b)+(c?-e:e)},q=a=>p(-deg(Math.atan(1/(1+Math.tan(rad(Math.abs(g-k(n+a)[0])))))),a);
+  let r={fajr:5,sunrise:6,dhuhr:12,asr:13,sunset:18};
+  for(let i=0;i<2;i++)r={fajr:p(18.5,r.fajr/24,true),sunrise:p(.833,r.sunrise/24,true),dhuhr:o(r.dhuhr/24),asr:q(r.asr/24),sunset:p(.833,r.sunset/24)};
+  const sa=a=>(a+3-l/15)*60,ss=sa(r.sunset),mv=-180-d.getTimezoneOffset(); // Saudi time (UTC+3) to the phone's own clock
+  return{fj:Math.ceil(sa(r.fajr)+A[0])+mv,sr:Math.floor(sa(r.sunrise))+mv,zw:Math.ceil(sa(r.dhuhr)+A[1])+mv,as:Math.ceil(sa(r.asr)+A[2])+mv,ss:Math.ceil(ss+A[3])+mv,is:Math.ceil(ss+(umRamadan(d)?120:90)+A[4])+mv};
+}
 function umRamadan(d){try{return+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'}).formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)).find(x=>x.type==='month').value===9}catch(e){return false}}
 const hm=m=>{m=Math.round(((m%1440)+1440)%1440);return pad(Math.floor(m/60))+':'+pad(m%60)};
 let LIVE=null; /* today's exact times from the board, when it has been read */
 function sun(d){const c=sunCalc(d),L=LIVE;if(!S.um&&L&&L.date===ymd(d))for(const k in L.t)if(L.t[k]!=null)c[k]=L.t[k];return c}
 function sunCalc(d){
+  if(S.um&&UM[S.um])return umTimes(d,S.um);
   const R=Math.PI/180,g=2*Math.PI/365*doy(d);
   const eq=229.18*(7.5e-5+1.868e-3*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
   const dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+9.07e-4*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
-  const um=!!S.um,noon=720-4*LON-eq-d.getTimezoneOffset(),af=um||S.asr==='shafii'?1:2,AN=um?18.5:ANG;
+  const noon=720-4*LON-eq-d.getTimezoneOffset(),af=S.asr==='shafii'?1:2;
   const ha=a=>Math.acos(Math.max(-1,Math.min(1,(Math.sin(a*R)-Math.sin(LAT*R)*Math.sin(dc))/(Math.cos(LAT*R)*Math.cos(dc)))))/R*4;
-  return{fj:noon-ha(-AN),sr:noon-ha(-.833),zw:um?noon:noon+5,as:noon+ha(Math.atan(1/(af+Math.tan(Math.abs(LAT*R-dc))))/R),ss:noon+ha(-.833),is:um?noon+ha(-.833)+(umRamadan(d)?120:90):noon+ha(-ANG)};
+  return{fj:noon-ha(-ANG),sr:noon-ha(-.833),zw:noon+5,as:noon+ha(Math.atan(1/(af+Math.tan(Math.abs(LAT*R-dc))))/R),ss:noon+ha(-.833),is:noon+ha(-ANG)};
 }
 function win(d){const a=sun(d),b=sun(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1));return[[a.fj,a.sr],[a.zw,a.as],[a.as,a.ss],[a.ss,a.is],[a.is,1440+b.fj]]}
 /* Masjid board times: saved defaults, replaced by the live board whenever it can be reached */
@@ -1248,7 +1262,7 @@ const bShort=u=>{try{return new URL(u).search.replace(/^\?(id=)?/,'')||new URL(u
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderMasjid(){
   const M=MASJID;
-  if(S.um){$('#mj').innerHTML='<small>Umrah mode · '+UM[S.um].m+', '+UM[S.um].n+'. Times by the Umm al-Qura method, worked out on your phone. Masjid boards are paused.</small>';return}
+  if(S.um){$('#mj').innerHTML='<small>Umrah mode · '+UM[S.um].m+', '+UM[S.um].n+'. Times as announced at the Haram (Umm al-Qura), worked out on your phone. Masjid boards are paused.</small>';return}
   if(!S.board){$('#mj').innerHTML='<p class="mu">No masjid added. Tap “+ Add your masjid” above to see its jamā\'ah times here and get jamā\'ah reminders.</p>';return}
   if(!M.rows.length){$('#mj').innerHTML='<small>'+esc(bLabel())+'. '+(M.status||'Times will appear once the board has been read.')+'</small><br><a href="'+esc(M.url)+'" target="_blank" rel="noopener">Open the live board ↗</a>';return}
   $('#mj').innerHTML='<small>'+esc(bLabel())+'. '+(M.status||'Saved times from '+fmt(parse(M.asOf))+'.')+'</small>'
@@ -1568,6 +1582,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
    at the TOP with the next number (n), the date and a short title, in plain words. ---- */
 /* What's new: new = features people will notice (one short line each); fix = bug fixes, folded away under "Fixes" */
 const NEWS=[
+  {n:34,d:'21 Dec 2026',t:'Technical fixes',new:[],fix:[
+  'Umrah mode (master edition only): Madinah and Makkah times now worked out exactly the way haramain.info does (its small per-prayer minutes, rounded up), so they match the Haram to the minute; was up to 2 minutes early.']},
   {n:33,d:'20 Dec 2026',t:'Technical fixes',new:[],fix:[
   'Two editions from one code base: public (release latest) and master (release master, owner only). The Share message always links the public app.',
   'Umrah mode (Madinah / Makkah / Home) in the master edition only. Umm al-Qura times worked out on the phone, boards and live stream paused while on, Home restores everything.']},
